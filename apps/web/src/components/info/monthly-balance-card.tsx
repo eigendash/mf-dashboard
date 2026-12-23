@@ -1,7 +1,8 @@
 import { getLatestMonthlySummary } from "@mf-dashboard/db";
 import { getTransactionsByMonth } from "@mf-dashboard/db";
 import { Calendar } from "lucide-react";
-import { formatDateShort } from "../../lib/format";
+import { formatDateShort, formatMonth } from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { EmptyState } from "../ui/empty-state";
@@ -16,7 +17,7 @@ export async function MonthlyBalanceCard({ className, groupId }: MonthlyBalanceC
   const summary = await getLatestMonthlySummary(groupId);
 
   if (!summary) {
-    return <EmptyState icon={Calendar} title="今月の収支" />;
+    return <EmptyState icon={Calendar} title="This Month" />;
   }
 
   const { totalIncome, totalExpense, netIncome } = summary;
@@ -29,24 +30,24 @@ export async function MonthlyBalanceCard({ className, groupId }: MonthlyBalanceC
   return (
     <Card href={`${basePath}/${summary.month}/`} className={className}>
       <CardHeader>
-        <CardTitle icon={Calendar}>今月の収支</CardTitle>
+        <CardTitle icon={Calendar}>{formatMonth(summary.month)}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-1">
         <div className="flex justify-between text-sm">
-          <MetricLabel title="収入" />
+          <MetricLabel title="Income" />
           <AmountDisplay amount={totalIncome} type="income" size="sm" />
         </div>
         <div className="flex justify-between text-sm">
-          <MetricLabel title="支出" />
+          <MetricLabel title="Expenses" />
           <AmountDisplay amount={totalExpense} type="expense" size="sm" />
         </div>
         <div className="flex justify-between text-sm pt-1 border-t">
-          <MetricLabel title="収支" />
+          <MetricLabel title="Net" />
           <AmountDisplay amount={netIncome} type="balance" size="sm" weight="bold" />
         </div>
         {recentTransactions.length > 0 && (
           <div className="pt-3 mt-2 space-y-4">
-            <p className="text-sm font-bold">最近の収入・支出</p>
+            <p className="text-sm font-medium">Latest transactions</p>
             <div className="space-y-2">
               {recentTransactions.map((t) => (
                 <div key={t.id} className="flex items-center justify-between text-sm">
@@ -54,7 +55,9 @@ export async function MonthlyBalanceCard({ className, groupId }: MonthlyBalanceC
                     <span className="text-muted-foreground shrink-0">
                       {formatDateShort(t.date)}
                     </span>
-                    <span className="truncate">{t.description ?? t.category ?? "不明"}</span>
+                    <span className="truncate">
+                      {t.description || displayLabel(t.category) || "Unknown"}
+                    </span>
                   </div>
                   <AmountDisplay
                     amount={t.amount}

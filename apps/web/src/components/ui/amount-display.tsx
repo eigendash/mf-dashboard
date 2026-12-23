@@ -106,7 +106,7 @@ function AmountDisplay({
 
   const sign = showSign && amount > 0 ? "+" : "";
 
-  const formattedAmount = showUnit ? formatCurrency(amount) : amount.toLocaleString("ja-JP");
+  const formattedAmount = showUnit ? formatCurrency(amount) : amount.toLocaleString("en-US");
 
   const percentageColorClass = type === "neutral" ? "text-muted-foreground" : colorClass;
 

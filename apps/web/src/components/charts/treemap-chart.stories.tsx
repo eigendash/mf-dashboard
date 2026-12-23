@@ -23,56 +23,56 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     data: [
-      { name: "項目A", value: 5000000, color: "var(--color-chart-1)" },
-      { name: "項目B", value: 3000000, color: "var(--color-chart-2)" },
-      { name: "項目C", value: 2000000, color: "var(--color-chart-3)" },
-      { name: "項目D", value: 500000, color: "var(--color-chart-4)" },
+      { name: "ItemA", value: 5000000, color: "var(--color-chart-1)" },
+      { name: "ItemB", value: 3000000, color: "var(--color-chart-2)" },
+      { name: "ItemC", value: 2000000, color: "var(--color-chart-3)" },
+      { name: "ItemD", value: 500000, color: "var(--color-chart-4)" },
     ],
     height: 200,
   },
 };
 
 export const LongNames: Story = {
-  name: "長い名前",
+  name: "Long Names",
   args: {
     data: [
       {
-        name: "eMAXIS Slim 全世界株式(オール・カントリー)",
+        name: "eMAXIS Slim All-World Equity (All Country)",
         value: 5000000,
         color: "var(--color-chart-1)",
       },
       {
-        name: "楽天・全米株式インデックス・ファンド",
+        name: "Rakuten US Equity Index Fund",
         value: 3000000,
         color: "var(--color-chart-2)",
       },
-      { name: "SBI・V・S&P500インデックス", value: 2000000, color: "var(--color-chart-3)" },
+      { name: "SBI V S&P500 Index", value: 2000000, color: "var(--color-chart-3)" },
     ],
     height: 200,
   },
 };
 
 export const ManyItems: Story = {
-  name: "多数の項目",
+  name: "Many Items",
   args: {
     data: [
-      { name: "項目A", value: 3000000, color: "var(--color-chart-1)" },
-      { name: "項目B", value: 2500000, color: "var(--color-chart-2)" },
-      { name: "項目C", value: 2000000, color: "var(--color-chart-3)" },
-      { name: "項目D", value: 1500000, color: "var(--color-chart-4)" },
-      { name: "項目E", value: 1200000, color: "var(--color-chart-5)" },
-      { name: "項目F", value: 1000000, color: "var(--color-chart-1)" },
-      { name: "項目G", value: 800000, color: "var(--color-chart-2)" },
-      { name: "項目H", value: 600000, color: "var(--color-chart-3)" },
+      { name: "ItemA", value: 3000000, color: "var(--color-chart-1)" },
+      { name: "ItemB", value: 2500000, color: "var(--color-chart-2)" },
+      { name: "ItemC", value: 2000000, color: "var(--color-chart-3)" },
+      { name: "ItemD", value: 1500000, color: "var(--color-chart-4)" },
+      { name: "ItemE", value: 1200000, color: "var(--color-chart-5)" },
+      { name: "ItemF", value: 1000000, color: "var(--color-chart-1)" },
+      { name: "ItemG", value: 800000, color: "var(--color-chart-2)" },
+      { name: "ItemH", value: 600000, color: "var(--color-chart-3)" },
     ],
     height: 250,
   },
 };
 
 export const SingleItem: Story = {
-  name: "1項目のみ",
+  name: "Single Item",
   args: {
-    data: [{ name: "メイン項目", value: 10000000, color: "var(--color-chart-1)" }],
+    data: [{ name: "Main Item", value: 10000000, color: "var(--color-chart-1)" }],
     height: 200,
   },
 };

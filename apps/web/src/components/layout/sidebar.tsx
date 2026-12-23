@@ -4,6 +4,8 @@ import {
   LayoutDashboard,
   TrendingUp,
   PiggyBank,
+  ReceiptText,
+  Target,
   Landmark,
   Calculator,
   Lightbulb,
@@ -31,32 +33,41 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    title: "ダッシュボード",
+    title: "Dashboard",
     path: "",
     icon: LayoutDashboard,
   },
   {
-    title: "収支",
+    title: "Cash Flow",
     path: "cf",
     icon: TrendingUp,
   },
+  // Backed by a local-only database that the static demo never has.
+  ...(process.env.NEXT_PUBLIC_STATIC_DEMO_BUILD === "true"
+    ? []
+    : [{ title: "True Cash Flow", path: "true-cf" as const, icon: ReceiptText }]),
   {
-    title: "資産",
+    title: "Budget",
+    path: "budget",
+    icon: Target,
+  },
+  {
+    title: "Assets",
     path: "bs",
     icon: PiggyBank,
   },
   {
-    title: "インサイト",
+    title: "Insights",
     path: "insights",
     icon: Lightbulb,
   },
   {
-    title: "連携サービス",
+    title: "Linked Services",
     path: "accounts",
     icon: Landmark,
   },
   {
-    title: "シミュレーター",
+    title: "Simulator",
     path: "simulator",
     icon: Calculator,
   },
@@ -85,11 +96,11 @@ export function Sidebar() {
       {isOpen && (
         <aside className="fixed left-0 top-0 z-50 h-dvh w-72 bg-card shadow-2xl lg:hidden animate-[slideIn_0.25s_ease-out] flex flex-col">
           <div className="flex h-14 items-center justify-between border-b px-4 shrink-0">
-            <span className="font-semibold text-foreground">メニュー</span>
+            <span className="font-semibold text-foreground">Menu</span>
             <IconButton
               icon={<X className="h-5 w-5" />}
               onClick={close}
-              ariaLabel="メニューを閉じる"
+              ariaLabel="Close menu"
               className="-mr-2"
             />
           </div>
@@ -112,7 +123,7 @@ function NavContent({ onItemClick }: NavContentProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <nav className="space-y-1 p-4 flex-1">
+      <nav aria-label="Main" className="space-y-1 p-3 flex-1">
         {navItems.map((item) => {
           const href = buildGroupPath(groupId, item.path);
           const isActive = isNavItemActive(pathname, item.path, groupId);
@@ -121,15 +132,16 @@ function NavContent({ onItemClick }: NavContentProps) {
               key={item.path}
               href={href as Route}
               onClick={onItemClick}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-md"
-                  : "text-foreground/70 hover:bg-muted hover:text-foreground",
+                  ? "bg-foreground/8 text-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
               scroll
             >
-              <item.icon className="h-5 w-5" />
+              <item.icon className="size-4" aria-hidden="true" />
               {item.title}
             </Link>
           );

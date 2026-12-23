@@ -22,13 +22,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    name: "個人資産",
+    name: "個人Assets",
   },
 };
 
 export const LongName: Story = {
   args: {
-    name: "非常に長いグループ名のテスト",
+    name: "非常に長いGroup名のテスト",
   },
 };
 

@@ -7,7 +7,7 @@ import { Badge } from "../../components/ui/badge";
 import { AccountListClient } from "./account-list.client";
 
 export const metadata: Metadata = {
-  title: "連携サービス一覧",
+  title: "Linked Services",
 };
 
 interface GroupedAccounts {
@@ -30,10 +30,13 @@ function AccountStatusBadges({ groupedAccounts }: { groupedAccounts: GroupedAcco
   const okCount = autoAccounts.filter((a) => a.status === "ok").length;
   const errorCount = autoAccounts.filter((a) => a.status === "error").length;
 
+  // Manual accounts have no sync status to report.
+  if (autoAccounts.length === 0) return null;
+
   return (
     <>
-      <Badge variant="success">正常: {okCount}件</Badge>
-      <Badge variant="destructive">エラー: {errorCount}件</Badge>
+      <Badge variant="success">OK: {okCount}</Badge>
+      {errorCount > 0 && <Badge variant="destructive">Errors: {errorCount}</Badge>}
     </>
   );
 }
@@ -43,7 +46,7 @@ export async function AccountsContent({ groupId }: { groupId?: string }) {
 
   return (
     <PageLayout
-      title="連携サービス一覧"
+      title="Linked Services"
       href={mfUrls.accounts}
       options={<AccountStatusBadges groupedAccounts={groupedAccounts} />}
     >

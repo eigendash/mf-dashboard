@@ -7,6 +7,9 @@ import { sortByAmountDescending } from "../../lib/amount-order";
 import { CHART_INITIAL_DIMENSION } from "../../lib/chart";
 import { getChartColorArray } from "../../lib/colors";
 import { formatCurrency, formatPercent } from "../../lib/format";
+import { positionLabels } from "../../lib/holdings-display";
+import { displayLabel } from "../../lib/i18n-labels";
+import { displayName } from "../../lib/i18n-names";
 import { cn } from "../../lib/utils";
 import { chartTooltipStyle } from "../charts/chart-tooltip";
 import { AmountDisplay, getAmountColorClass } from "../ui/amount-display";
@@ -173,9 +176,10 @@ function CategoryCard({
 
   // Colors are generated for all items (for chart consistency)
   const colors = getChartColorArray(items.length);
+  const positions = positionLabels(items);
 
   const chartData = items.map((item, i) => ({
-    name: item.name,
+    name: displayName(item.name),
     value: item.amount || 0,
     color: colors[i],
   }));
@@ -192,8 +196,8 @@ function CategoryCard({
       {/* Category header */}
       <div className="flex flex-col gap-0.5 px-4 py-2.5 bg-muted/50 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-foreground">{category}</span>
-          <span className="text-sm text-muted-foreground">({items.length}件)</span>
+          <span className="font-bold text-foreground">{displayLabel(category)}</span>
+          <span className="text-sm text-muted-foreground">({items.length})</span>
         </div>
         <AmountDisplay amount={categoryTotal} weight="bold" />
       </div>
@@ -243,6 +247,7 @@ function CategoryCard({
                   color={colors[originalIndex]}
                   ratio={ratio}
                   hideAccountName={hideAccountName}
+                  position={positions[originalIndex]}
                 />
               );
             })}
@@ -268,11 +273,14 @@ function HoldingRow({
   color,
   ratio,
   hideAccountName,
+  position,
 }: {
   holding: HoldingItem;
   color: string;
   ratio: number;
   hideAccountName: boolean;
+  /** Tells holdings with the same name apart, for example "1 of 2". */
+  position: string | null;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -297,13 +305,23 @@ function HoldingRow({
         <button
           type="button"
           className="flex items-center gap-2 w-full text-left cursor-pointer"
+          aria-expanded={isExpanded}
           onClick={() => setIsExpanded(!isExpanded)}
         >
           <div
             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
             style={{ backgroundColor: color }}
           />
-          <span className="font-medium flex-1 min-w-0 truncate">{holding.name}</span>
+          <span className="font-medium flex-1 min-w-0 truncate">
+            {displayName(holding.name)}
+            {position && (
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {[!hideAccountName && displayName(holding.accountName), position]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+            )}
+          </span>
           <div className="flex items-center gap-1 shrink-0">
             <div className="text-right tabular-nums">
               {holding.amount ? (
@@ -333,7 +351,16 @@ function HoldingRow({
             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
             style={{ backgroundColor: color }}
           />
-          <span className="font-medium flex-1 min-w-0 truncate">{holding.name}</span>
+          <span className="font-medium flex-1 min-w-0 truncate">
+            {displayName(holding.name)}
+            {position && (
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {[!hideAccountName && displayName(holding.accountName), position]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+            )}
+          </span>
           <div className="text-right shrink-0 tabular-nums">
             {holding.amount ? (
               <AmountDisplay
@@ -356,7 +383,7 @@ function HoldingRow({
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 lg:grid-cols-4">
             {holding.unrealizedGain !== null && (
               <div className="flex flex-col">
-                <span className="text-muted-foreground">含み損益</span>
+                <span className="text-muted-foreground">Unrealized G/L</span>
                 <AmountDisplay
                   amount={holding.unrealizedGain}
                   type="balance"
@@ -368,7 +395,7 @@ function HoldingRow({
             )}
             {holding.unrealizedGainPct !== null && (
               <div className="flex flex-col">
-                <span className="text-muted-foreground">評価損益率</span>
+                <span className="text-muted-foreground">Return</span>
                 <span
                   className={cn(
                     "font-medium tabular-nums",
@@ -381,7 +408,7 @@ function HoldingRow({
             )}
             {holding.dailyChange !== null && (
               <div className="flex flex-col">
-                <span className="text-muted-foreground">前日比</span>
+                <span className="text-muted-foreground">Daily Change</span>
                 <AmountDisplay
                   amount={holding.dailyChange}
                   type="balance"
@@ -392,7 +419,7 @@ function HoldingRow({
               </div>
             )}
             <div className="sm:hidden">
-              <DetailItem label="割合" value={formatPercent(ratio)} />
+              <DetailItem label="Share" value={formatPercent(ratio)} />
             </div>
           </div>
         </div>
@@ -405,26 +432,32 @@ function HoldingRow({
             // 含み損益等がある場合：平均取得単価、現在単価、数量、保有金融機関
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 lg:grid-cols-4">
               {holding.avgCostPrice !== null && (
-                <DetailItem label="平均取得単価" value={holding.avgCostPrice.toLocaleString()} />
+                <DetailItem
+                  label="Avg. Cost"
+                  value={holding.avgCostPrice.toLocaleString("en-US")}
+                />
               )}
               {holding.unitPrice !== null && (
-                <DetailItem label="現在単価" value={holding.unitPrice.toLocaleString()} />
+                <DetailItem
+                  label="Current Price"
+                  value={holding.unitPrice.toLocaleString("en-US")}
+                />
               )}
               {holding.quantity !== null && (
-                <DetailItem label="数量" value={holding.quantity.toLocaleString()} />
+                <DetailItem label="Quantity" value={holding.quantity.toLocaleString("en-US")} />
               )}
               {!hideAccountName && holding.accountName && (
-                <DetailItem label="保有金融機関" value={holding.accountName} truncate />
+                <DetailItem label="Institution" value={displayName(holding.accountName)} truncate />
               )}
             </div>
           ) : (
             // 含み損益等がない場合：割合（モバイルのみ）と保有金融機関を横並び
             <div className="flex gap-x-4 text-sm">
               <div className="sm:hidden">
-                <DetailItem label="割合" value={formatPercent(ratio)} />
+                <DetailItem label="Share" value={formatPercent(ratio)} />
               </div>
               {!hideAccountName && holding.accountName && (
-                <DetailItem label="保有金融機関" value={holding.accountName} truncate />
+                <DetailItem label="Institution" value={displayName(holding.accountName)} truncate />
               )}
             </div>
           )}

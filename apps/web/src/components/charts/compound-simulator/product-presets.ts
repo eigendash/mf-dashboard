@@ -1,8 +1,8 @@
 export const PRODUCT_PRESETS = [
-  { value: "custom", label: "カスタム" },
+  { value: "custom", label: "Custom" },
   {
     value: "all-country",
-    label: "オルカン",
+    label: "All-Country (ACWI)",
     annualReturnRate: 7.5,
     expenseRatio: 0.05775,
     volatility: 15,
@@ -23,7 +23,7 @@ export const PRODUCT_PRESETS = [
   },
   {
     value: "nikkei225",
-    label: "日経平均",
+    label: "Nikkei 225",
     annualReturnRate: 7.5,
     expenseRatio: 0.143,
     volatility: 20,

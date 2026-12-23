@@ -44,7 +44,7 @@ function NumberField({
       largeStep={largeStep}
       disabled={disabled}
       id={id}
-      locale="ja-JP"
+      locale="en-US"
       className={cn("flex flex-col", className)}
     >
       <BaseNumberField.Group
@@ -60,7 +60,7 @@ function NumberField({
             "hover:bg-muted hover:text-foreground",
             "disabled:pointer-events-none disabled:opacity-50",
           )}
-          aria-label="減らす"
+          aria-label="Decrease"
         >
           <Minus className="size-3" />
         </BaseNumberField.Decrement>
@@ -79,7 +79,7 @@ function NumberField({
             "hover:bg-muted hover:text-foreground",
             "disabled:pointer-events-none disabled:opacity-50",
           )}
-          aria-label="増やす"
+          aria-label="Increase"
         >
           <Plus className="size-3" />
         </BaseNumberField.Increment>

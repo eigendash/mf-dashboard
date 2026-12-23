@@ -10,6 +10,8 @@ import { PageLayout } from "../../../components/layout/page-layout";
 import { AccountStatusBadge } from "../../../components/ui/account-status-badge";
 import { Badge } from "../../../components/ui/badge";
 import { formatLastUpdated } from "../../../lib/format";
+import { displayLabel } from "../../../lib/i18n-labels";
+import { displayName } from "../../../lib/i18n-names";
 
 export async function generateStaticParams() {
   if (!isDatabaseAvailable()) return [{ id: "_" }];
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/accounts/[id]">):
   const { id } = await params;
   const account = await getAccountByMfId(id);
   return {
-    title: account?.name ?? "アカウント詳細",
+    title: displayName(account?.name) ?? "Account Details",
   };
 }
 
@@ -37,15 +39,15 @@ export async function AccountDetailContent({ id, groupId }: { id: string; groupI
 
   return (
     <PageLayout
-      title={account.name}
+      title={displayName(account.name)}
       href={mfUrl}
       options={
         <>
           {account.type !== "手動" && <AccountStatusBadge status={account.status} />}
-          <Badge variant="outline">{account.categoryName}</Badge>
-          {account.type !== "手動" && formatLastUpdated(account.lastUpdated, true) && (
+          <Badge variant="outline">{displayLabel(account.categoryName)}</Badge>
+          {formatLastUpdated(account.lastUpdated, true) && (
             <span className="text-sm text-muted-foreground">
-              最終更新: {formatLastUpdated(account.lastUpdated, true)}
+              Last updated: {formatLastUpdated(account.lastUpdated, true)}
             </span>
           )}
         </>

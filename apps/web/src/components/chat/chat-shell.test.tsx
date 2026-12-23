@@ -15,7 +15,7 @@ const assistantMessage = {
   parts: [
     {
       type: "text" as const,
-      text: "6月10日の支出は3,200円です。\n\n[6月の収支を確認](/group-a/cf/2026-06)",
+      text: "6月10日のExpenseは3,200円です。\n\n[6月のCash Flowを確認](/group-a/cf/2026-06)",
     },
     {
       type: "tool-getFinanceDashboardRoute" as const,
@@ -35,7 +35,7 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    expect(screen.getByLabelText("家計AIチャット").getAttribute("style")).toContain(
+    expect(screen.getByLabelText("Finance AI chat").getAttribute("style")).toContain(
       "--chat-panel-width: 640px",
     );
   });
@@ -57,7 +57,7 @@ describe("ChatShell", () => {
     render(<ChatShell />);
 
     expect(screen.getByRole("alert").textContent).toContain(
-      "回答を取得できませんでした。AI設定と接続状況を確認してください。",
+      "Could not get a response. Check your AI settings and connection.",
     );
     expect(screen.queryByText("secret provider response")).toBeNull();
   });
@@ -78,9 +78,7 @@ describe("ChatShell", () => {
 
     render(<ChatShell />);
 
-    expect(screen.getByRole("alert").textContent).toContain(
-      "ページを再読み込みして新しい会話を始めてください。",
-    );
+    expect(screen.getByRole("alert").textContent).toContain("Reload the page to start a new one.");
   });
 
   it("shows retry guidance when chat concurrency is full", () => {
@@ -99,9 +97,7 @@ describe("ChatShell", () => {
 
     render(<ChatShell />);
 
-    expect(screen.getByRole("alert").textContent).toContain(
-      "しばらく待ってからもう一度お試しください。",
-    );
+    expect(screen.getByRole("alert").textContent).toContain("Please wait a moment and try again.");
   });
 
   it("blocks another submission while a response is in progress", () => {
@@ -120,11 +116,11 @@ describe("ChatShell", () => {
 
     render(<ChatShell />);
 
-    const submit = screen.getByRole("button", { name: "メッセージを送信" });
+    const submit = screen.getByRole("button", { name: "Send message" });
     expect((submit as HTMLButtonElement).disabled).toBe(true);
     fireEvent.submit(submit.closest("form")!);
     expect(addUserMessage).not.toHaveBeenCalled();
-    expect(screen.getByRole("status", { name: "家計データを分析中" })).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Analyzing your finances" })).toBeTruthy();
   });
 
   it("follows streaming updates only while the user remains near the bottom", () => {
@@ -210,21 +206,21 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    const trigger = screen.getByRole("button", { name: "家計AIチャットを開く" });
+    const trigger = screen.getByRole("button", { name: "Open finance AI chat" });
     fireEvent.click(trigger);
 
     await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByLabelText("家計AIへのメッセージ")),
+      expect(document.activeElement).toBe(screen.getByLabelText("Message to finance AI")),
     );
-    fireEvent.keyDown(screen.getByLabelText("家計AIへのメッセージ"), {
+    fireEvent.keyDown(screen.getByLabelText("Message to finance AI"), {
       key: "Escape",
       isComposing: true,
       keyCode: 229,
     });
-    expect(screen.getByLabelText("家計AIチャット").getAttribute("aria-hidden")).toBe("false");
-    fireEvent.keyDown(screen.getByLabelText("家計AIへのメッセージ"), { key: "Escape" });
+    expect(screen.getByLabelText("Finance AI chat").getAttribute("aria-hidden")).toBe("false");
+    fireEvent.keyDown(screen.getByLabelText("Message to finance AI"), { key: "Escape" });
 
-    expect(screen.getByLabelText("家計AIチャット").getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getByLabelText("Finance AI chat").getAttribute("aria-hidden")).toBe("true");
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
@@ -242,13 +238,13 @@ describe("ChatShell", () => {
       setDraft: vi.fn<(draft: string) => void>(),
     });
 
-    render(<ChatShell suggestedPrompts={["食費を確認", "資産を確認"]} />);
+    render(<ChatShell suggestedPrompts={["食費を確認", "Assetsを確認"]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "資産を確認" }));
+    fireEvent.click(screen.getByRole("button", { name: "Assetsを確認" }));
 
-    expect(addUserMessage).toHaveBeenCalledWith("資産を確認");
-    expect(screen.queryByRole("button", { name: "先月より増えた支出カテゴリは？" })).toBeNull();
-    expect(screen.getByLabelText("質問の候補")).toBeTruthy();
+    expect(addUserMessage).toHaveBeenCalledWith("Assetsを確認");
+    expect(screen.queryByRole("button", { name: "先月より増えたExpenseカテゴリは？" })).toBeNull();
+    expect(screen.getByLabelText("Suggested questions")).toBeTruthy();
   });
 
   it("does not render an overlong suggested prompt", () => {
@@ -265,10 +261,10 @@ describe("ChatShell", () => {
       setDraft: vi.fn<(draft: string) => void>(),
     });
 
-    render(<ChatShell suggestedPrompts={["x".repeat(8_001), "資産を確認"]} />);
+    render(<ChatShell suggestedPrompts={["x".repeat(8_001), "Assetsを確認"]} />);
 
     expect(screen.queryByRole("button", { name: "x".repeat(8_001) })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "資産を確認" }));
+    fireEvent.click(screen.getByRole("button", { name: "Assetsを確認" }));
     expect(addUserMessage).toHaveBeenCalledOnce();
   });
 
@@ -279,15 +275,15 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    const separator = screen.getByRole("button", { name: "チャットの幅を変更" });
+    const separator = screen.getByRole("button", { name: "Resize chat" });
     fireEvent.pointerDown(separator, { pointerId: 1 });
     fireEvent.pointerMove(separator, { clientX: 400, pointerId: 1 });
     fireEvent.pointerUp(separator, { pointerId: 1 });
 
     expect(
-      screen.getByRole("complementary", { name: "家計AIチャット" }).getAttribute("style"),
+      screen.getByRole("complementary", { name: "Finance AI chat" }).getAttribute("style"),
     ).toContain("--chat-panel-width: 624px");
-    expect(screen.getByLabelText("家計AIチャット").getAttribute("style")).toContain(
+    expect(screen.getByLabelText("Finance AI chat").getAttribute("style")).toContain(
       "--chat-panel-width: 624px",
     );
   });
@@ -309,7 +305,7 @@ describe("ChatShell", () => {
 
     render(<ChatShell />);
 
-    const input = screen.getByLabelText("家計AIへのメッセージ");
+    const input = screen.getByLabelText("Message to finance AI");
     expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
     expect(addUserMessage).toHaveBeenCalledWith("送信するメッセージ");
     expect(setDraft).toHaveBeenCalledWith("");
@@ -338,10 +334,10 @@ describe("ChatShell", () => {
 
     render(<ChatShell />);
 
-    const input = screen.getByLabelText("家計AIへのメッセージ") as HTMLTextAreaElement;
+    const input = screen.getByLabelText("Message to finance AI") as HTMLTextAreaElement;
     expect(input.maxLength).toBe(8_000);
     expect(
-      (screen.getByRole("button", { name: "メッセージを送信" }) as HTMLButtonElement).disabled,
+      (screen.getByRole("button", { name: "Send message" }) as HTMLButtonElement).disabled,
     ).toBe(true);
     fireEvent.submit(input.closest("form")!);
 
@@ -368,7 +364,7 @@ describe("ChatShell", () => {
 
     render(<ChatShell />);
 
-    fireEvent.keyDown(screen.getByLabelText("家計AIへのメッセージ"), {
+    fireEvent.keyDown(screen.getByLabelText("Message to finance AI"), {
       key: "Enter",
       ...keyboardState,
     });
@@ -384,8 +380,8 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "家計AIチャットを開く" }));
-    const input = screen.getByLabelText("家計AIへのメッセージ");
+    fireEvent.click(screen.getByRole("button", { name: "Open finance AI chat" }));
+    const input = screen.getByLabelText("Message to finance AI");
     fireEvent.change(input, { target: { value: "入力途中" } });
 
     rerender(
@@ -395,10 +391,10 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    expect((screen.getByLabelText("家計AIへのメッセージ") as HTMLTextAreaElement).value).toBe(
+    expect((screen.getByLabelText("Message to finance AI") as HTMLTextAreaElement).value).toBe(
       "入力途中",
     );
-    fireEvent.submit(screen.getByLabelText("家計AIへのメッセージ").closest("form")!);
+    fireEvent.submit(screen.getByLabelText("Message to finance AI").closest("form")!);
     await waitFor(() => expect(screen.getByText("入力途中")).toBeTruthy());
   });
 
@@ -411,8 +407,8 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "家計AIチャットを開く" }));
-    fireEvent.change(screen.getByLabelText("家計AIへのメッセージ"), {
+    fireEvent.click(screen.getByRole("button", { name: "Open finance AI chat" }));
+    fireEvent.change(screen.getByLabelText("Message to finance AI"), {
       target: { value: "保存しないメッセージ" },
     });
 
@@ -427,8 +423,8 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    expect(screen.getByText("6月10日の支出は3,200円です。")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "6月の収支を確認" }).getAttribute("href")).toBe(
+    expect(screen.getByText("6月10日のExpenseは3,200円です。")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "6月のCash Flowを確認" }).getAttribute("href")).toBe(
       "/group-a/cf/2026-06",
     );
   });
@@ -446,18 +442,18 @@ describe("ChatShell", () => {
                 toolCallId: "chart-a",
                 state: "output-available",
                 input: {
-                  title: "月別の支出",
+                  title: "月別のExpense",
                   chartType: "bar",
-                  series: [{ name: "支出", amountType: "expense" }],
+                  series: [{ name: "Expense", amountType: "expense" }],
                   data: [
                     { label: "6月", values: [280_000] },
                     { label: "7月", values: [310_000] },
                   ],
                 },
                 output: {
-                  title: "月別の支出",
+                  title: "月別のExpense",
                   chartType: "bar",
-                  series: [{ name: "支出", amountType: "expense" }],
+                  series: [{ name: "Expense", amountType: "expense" }],
                   data: [
                     { label: "6月", values: [280_000] },
                     { label: "7月", values: [310_000] },
@@ -473,8 +469,8 @@ describe("ChatShell", () => {
       </ChatProvider>,
     );
 
-    expect(screen.getByRole("figure", { name: "月別の支出" })).toBeTruthy();
-    expect(screen.getByText("6月: 支出: 280,000円")).toBeTruthy();
+    expect(screen.getByRole("figure", { name: "月別のExpense" })).toBeTruthy();
+    expect(screen.getByText("6月: Expense: ¥280,000")).toBeTruthy();
   });
 
   it("renders the latest response while streaming", () => {
@@ -493,12 +489,12 @@ describe("ChatShell", () => {
 
     const { rerender } = render(<ChatShell />);
 
-    expect(screen.getByText("6月10日の支出は3,200円です。")).toBeTruthy();
+    expect(screen.getByText("6月10日のExpenseは3,200円です。")).toBeTruthy();
 
     chatState.isSubmitting = false;
     rerender(<ChatShell />);
 
-    expect(screen.getByText("6月10日の支出は3,200円です。")).toBeTruthy();
+    expect(screen.getByText("6月10日のExpenseは3,200円です。")).toBeTruthy();
   });
 
   it("does not expose queryDatabase details after completion", () => {

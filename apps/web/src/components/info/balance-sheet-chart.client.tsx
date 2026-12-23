@@ -6,6 +6,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } fro
 import { sortByAmountDescending } from "../../lib/amount-order";
 import { CHART_INITIAL_DIMENSION } from "../../lib/chart";
 import { getAssetCategoryColor, semanticColors } from "../../lib/colors";
+import { formatCompactCurrency } from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
 import { ChartTooltipContent } from "../charts/chart-tooltip";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
@@ -45,7 +47,7 @@ export function BalanceSheetTooltip({
 
   return (
     <ChartTooltipContent>
-      <div className="font-bold mb-2">{label}</div>
+      <div className="font-bold mb-2">{displayLabel(label ?? "")}</div>
       {sortByAmountDescending(
         payload.filter((item) => Number.isFinite(item.value)),
         (item) => item.value,
@@ -54,7 +56,7 @@ export function BalanceSheetTooltip({
         <div key={item.name} className="flex justify-between gap-4">
           <span className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: item.fill }} />
-            {item.name}
+            {displayLabel(item.name)}
           </span>
           <AmountDisplay
             amount={item.value}
@@ -65,7 +67,7 @@ export function BalanceSheetTooltip({
         </div>
       ))}
       <div className="flex justify-between gap-4 mt-2 pt-2 border-t font-bold">
-        <span>合計</span>
+        <span>Total</span>
         <span className="flex items-baseline">
           <AmountDisplay amount={total} weight="bold" fixedWidth />
           <span aria-hidden="true" className="ml-1 inline-block min-w-14" />
@@ -138,14 +140,14 @@ export function BalanceSheetChartClient({
 
   const chartData = [assetData, liabilityData];
   const getLegendOrder = (name: string) => {
-    const index = legendKeys.indexOf(name);
+    const index = legendKeys.findIndex((key) => displayLabel(key) === name);
     return index === -1 ? Number.MAX_SAFE_INTEGER : index;
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={Scale}>バランスシート</CardTitle>
+        <CardTitle icon={Scale}>Balance Sheet</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer
@@ -160,12 +162,13 @@ export function BalanceSheetChartClient({
           >
             <XAxis
               dataKey="name"
+              tickFormatter={(value) => displayLabel(String(value))}
               tick={{ fontSize: 12, fill: "#4B5563", fontWeight: 500 }}
               axisLine={{ stroke: "#E2E8F0" }}
               tickLine={false}
             />
             <YAxis
-              tickFormatter={(value) => `${(value / 10000).toFixed(0)}万`}
+              tickFormatter={(value) => formatCompactCurrency(value)}
               tick={{ fontSize: 12, fill: "#4B5563" }}
               axisLine={{ stroke: "#E2E8F0" }}
               tickLine={false}
@@ -197,7 +200,7 @@ export function BalanceSheetChartClient({
                 dataKey={key}
                 stackId="stack"
                 fill={getAssetCategoryColor(key)}
-                name={key}
+                name={displayLabel(key)}
               />
             ))}
             {/* 負債・純資産 */}
@@ -207,7 +210,7 @@ export function BalanceSheetChartClient({
                 dataKey={key}
                 stackId="stack"
                 fill={key === "負債" ? semanticColors.liability : semanticColors.netAssets}
-                name={key}
+                name={displayLabel(key)}
               />
             ))}
           </BarChart>

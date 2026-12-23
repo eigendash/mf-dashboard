@@ -40,7 +40,7 @@ export const WithInitialAmount: Story = {
 export const WithLargeInitialAmount: Story = {
   args: {
     defaultInitialAmount: 5000000,
-    title: "投資信託シミュレーション",
+    title: "Mutual Fund Simulation",
   },
 };
 
@@ -50,9 +50,9 @@ export const WithPortfolioContext: Story = {
     defaultMonthlyContribution: 50000,
     defaultAnnualReturnRate: 7.2,
     portfolioContext: {
-      initialAmountSource: "あなたの投資総額",
-      monthlyContributionSource: "月の余剰額(100,000円)の50%から推定",
-      annualReturnRateSource: "過去12ヶ月の実績年率",
+      initialAmountSource: "Your total investments",
+      monthlyContributionSource: "Estimated from 50% of monthly surplus (¥100,000)",
+      annualReturnRateSource: "Annualized return over the past 12 months",
       currentTotalAssets: 8000000,
       savingsRate: 25,
     },
@@ -64,7 +64,7 @@ export const WithPartialContext: Story = {
     defaultInitialAmount: 2000000,
     defaultMonthlyContribution: 30000,
     portfolioContext: {
-      initialAmountSource: "あなたの投資総額",
+      initialAmountSource: "Your total investments",
       currentTotalAssets: 5000000,
     },
   },
@@ -76,9 +76,9 @@ export const LowSavingsRate: Story = {
     defaultMonthlyContribution: 10000,
     defaultAnnualReturnRate: 3,
     portfolioContext: {
-      initialAmountSource: "あなたの投資総額",
-      monthlyContributionSource: "月の余剰額(20,000円)の50%から推定",
-      annualReturnRateSource: "過去12ヶ月の実績年率",
+      initialAmountSource: "Your total investments",
+      monthlyContributionSource: "Estimated from 50% of monthly surplus (¥20,000)",
+      annualReturnRateSource: "Annualized return over the past 12 months",
       currentTotalAssets: 1500000,
       savingsRate: 5,
     },

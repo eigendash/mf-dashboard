@@ -64,8 +64,8 @@ const settingsArgs: SettingsPanelProps = {
   inflationAdjustedWithdrawal: false,
   onInflationAdjustedWithdrawalChange: () => {},
   portfolioContext: {
-    monthlyContributionSource: "月の余剰額から推定",
-    annualReturnRateSource: "テスト用の推定値",
+    monthlyContributionSource: "Estimated from monthly surplus",
+    annualReturnRateSource: "Estimate for testing",
   },
 };
 
@@ -146,26 +146,26 @@ export const Default: Story = {
         inflationAdjustedWithdrawal={inflationAdjustedWithdrawal}
         onInflationAdjustedWithdrawalChange={setInflationAdjustedWithdrawal}
         portfolioContext={{
-          monthlyContributionSource: "月の余剰額から推定",
-          annualReturnRateSource: "テスト用の推定値",
+          monthlyContributionSource: "Estimated from monthly surplus",
+          annualReturnRateSource: "Estimate for testing",
         }}
       />
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("slider", { name: "インフレ率" })).toHaveAttribute(
+    await expect(canvas.getByRole("slider", { name: "Inflation rate" })).toHaveAttribute(
       "aria-valuenow",
       "2",
     );
 
-    const volatilitySlider = canvas.getByRole("slider", { name: "ボラティリティ" });
+    const volatilitySlider = canvas.getByRole("slider", { name: "Volatility" });
     await userEvent.click(volatilitySlider);
     await userEvent.keyboard("{ArrowRight}");
 
     await expect(volatilitySlider).toHaveAttribute("aria-valuenow", "16");
-    await expect(canvas.getByRole("combobox", { name: "商品プリセット" })).toHaveTextContent(
-      "カスタム",
+    await expect(canvas.getByRole("combobox", { name: "Product preset" })).toHaveTextContent(
+      "Custom",
     );
   },
 };

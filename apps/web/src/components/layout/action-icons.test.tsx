@@ -110,10 +110,10 @@ describe("ActionIcons", () => {
       <ActionIcons variant="header" lastScrapedAt="2025-04-30T01:30:00.000Z" />,
     );
 
-    const time = screen.getByText("4/30 10:30");
+    const time = screen.getByText("Apr 30, 10:30", { exact: false });
     expect(time.tagName).toBe("TIME");
     expect(time.getAttribute("datetime")).toBe("2025-04-30T01:30:00.000Z");
-    expect(screen.getByLabelText("最終更新 4/30 10:30")).toBe(time);
+    expect(time.textContent).toBe("Synced Apr 30, 10:30");
     expect(time.closest(".border-l")).toBeNull();
     expect(screen.queryByText("更新")).toBeNull();
     expect(container.querySelectorAll("time")).toHaveLength(1);
@@ -128,11 +128,13 @@ describe("ActionIcons", () => {
   it("describes the in-app AI assistant in the help dialog", () => {
     render(<ActionIcons variant="header" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "ヘルプ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Help" }));
 
-    expect(screen.getByText("AI アシスタント")).not.toBeNull();
+    expect(screen.getByText("AI assistant")).not.toBeNull();
     expect(
-      screen.getByText("Webアプリ内で家計・資産・投資データを自然言語で照会できます。"),
+      screen.getByText(
+        "Query your household, asset, and investment data in natural language within the web app.",
+      ),
     ).not.toBeNull();
     expect(screen.queryByText("MCP 連携")).toBeNull();
   });
@@ -140,12 +142,12 @@ describe("ActionIcons", () => {
   it("moves the repository link from the header into the help dialog", () => {
     render(<ActionIcons variant="header" />);
 
-    expect(screen.queryByRole("link", { name: "GitHub リポジトリ" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "GitHub repository" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "ヘルプ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Help" }));
 
-    const repositoryLink = screen.getByRole("link", { name: "GitHub リポジトリ" });
-    const issuesLink = screen.getByRole("link", { name: "バグ報告・機能要望" });
+    const repositoryLink = screen.getByRole("link", { name: "GitHub repository" });
+    const issuesLink = screen.getByRole("link", { name: "Report bugs / request features" });
 
     expect(repositoryLink.getAttribute("href")).toBe("https://github.com/hiroppy/mf-dashboard");
     expect(repositoryLink.querySelector("svg")).not.toBeNull();
@@ -164,7 +166,7 @@ describe("ActionIcons", () => {
   it("does not show the updating state while loading the initial status", async () => {
     const { unmount } = render(<ActionIcons variant="header" />);
 
-    const refreshButton = screen.getByRole("button", { name: "更新サービス未接続" });
+    const refreshButton = screen.getByRole("button", { name: "Refresh service not connected" });
     expect(refreshButton.querySelector("svg")?.getAttribute("class")).not.toContain("animate-spin");
     const events = EventSourceMock.instances.at(-1);
     expect(events?.url).toBe("/api/crawler/refresh/");
@@ -183,7 +185,9 @@ describe("ActionIcons", () => {
     expect(EventSourceMock.instances.at(-1)?.url).toBe("/dashboard/api/crawler/refresh/");
     await emitStatus({ running: false });
 
-    fireEvent.click(await screen.findByRole("button", { name: "金融機関データを更新" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Refresh financial institution data" }),
+    );
 
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith("/dashboard/api/crawler/refresh/", {
@@ -200,7 +204,9 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false });
 
-    const refreshButton = await screen.findByRole("button", { name: "金融機関データを更新" });
+    const refreshButton = await screen.findByRole("button", {
+      name: "Refresh financial institution data",
+    });
     expect((refreshButton as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.click(refreshButton);
@@ -221,16 +227,18 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false });
 
-    fireEvent.click(screen.getByRole("button", { name: "金融機関データを更新" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh financial institution data" }));
     await emitStatus({ running: false, latestRun: successfulLatestRun });
 
-    expect(screen.getByRole("button", { name: "同期タイムラインを表示" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show sync timeline" })).toBeTruthy();
 
     await act(async () => {
       resolvePost?.(jsonResponse({ available: true, running: true }, 202));
     });
 
-    expect(await screen.findByRole("button", { name: "金融機関データを更新" })).toBeTruthy();
+    expect(
+      await screen.findByRole("button", { name: "Refresh financial institution data" }),
+    ).toBeTruthy();
     expect(refreshMock).toHaveBeenCalledTimes(1);
   });
 
@@ -244,14 +252,14 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false });
 
-    fireEvent.click(screen.getByRole("button", { name: "金融機関データを更新" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh financial institution data" }));
     await emitStatus({ running: false });
 
     await act(async () => {
       resolvePost?.(jsonResponse({ available: true, running: true }, 202));
     });
 
-    expect(screen.getByRole("button", { name: "同期タイムラインを表示" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show sync timeline" })).toBeTruthy();
     expect(refreshMock).not.toHaveBeenCalled();
   });
 
@@ -262,18 +270,20 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false });
 
-    fireEvent.click(screen.getByRole("button", { name: "金融機関データを更新" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh financial institution data" }));
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith("/api/crawler/refresh/", { method: "POST" }),
     );
     // Under full-suite load, React may commit the failed POST recovery after the fetch resolves.
     // Wait for that recovery before sending the SSE event that reconciles the ambiguous request.
-    expect(await screen.findByRole("button", { name: "金融機関データを更新" })).toBeTruthy();
+    expect(
+      await screen.findByRole("button", { name: "Refresh financial institution data" }),
+    ).toBeTruthy();
 
     await emitStatus({ running: false });
 
     expect(refreshMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "金融機関データを更新" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Refresh financial institution data" })).toBeTruthy();
   });
 
   it("preserves buffered running and terminal statuses when the refresh POST fails", async () => {
@@ -286,7 +296,7 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false });
 
-    fireEvent.click(screen.getByRole("button", { name: "金融機関データを更新" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh financial institution data" }));
     await emitStatus({ running: true });
     await emitStatus({ running: false });
 
@@ -295,7 +305,7 @@ describe("ActionIcons", () => {
     });
 
     expect(refreshMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "金融機関データを更新" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Refresh financial institution data" })).toBeTruthy();
   });
 
   it("starts another refresh after the latest run succeeded", async () => {
@@ -320,13 +330,15 @@ describe("ActionIcons", () => {
       },
     });
 
-    const refreshButton = await screen.findByRole("button", { name: "金融機関データを更新" });
+    const refreshButton = await screen.findByRole("button", {
+      name: "Refresh financial institution data",
+    });
     fireEvent.click(refreshButton);
 
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith("/api/crawler/refresh/", { method: "POST" }),
     );
-    expect(screen.queryByText("同期失敗")).toBeNull();
+    expect(screen.queryByText("Sync failed")).toBeNull();
   });
 
   it("refreshes the dashboard after the crawler run finishes", async () => {
@@ -336,7 +348,7 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false });
 
-    fireEvent.click(screen.getByRole("button", { name: "金融機関データを更新" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh financial institution data" }));
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith("/api/crawler/refresh/", { method: "POST" }),
     );
@@ -352,7 +364,7 @@ describe("ActionIcons", () => {
     await emitStatus({ running: false, latestRun: failedLatestRun });
 
     expect(refreshMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "同期失敗の詳細を表示" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show sync failure details" })).toBeTruthy();
   });
 
   it("opens the latest running timeline without starting another refresh", async () => {
@@ -424,7 +436,7 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus(status);
 
-    const refreshButton = await screen.findByRole("button", { name: "同期タイムラインを表示" });
+    const refreshButton = await screen.findByRole("button", { name: "Show sync timeline" });
     expect((refreshButton as HTMLButtonElement).disabled).toBe(false);
     expect(refreshButton.querySelector("svg")?.getAttribute("class")).toContain(
       "animate-spin text-primary/90",
@@ -433,18 +445,18 @@ describe("ActionIcons", () => {
 
     fireEvent.click(refreshButton);
 
-    const timelineDialog = await screen.findByRole("dialog", { name: "同期タイムライン" });
+    const timelineDialog = await screen.findByRole("dialog", { name: "Sync timeline" });
     expect(timelineDialog.className).toContain("h-[min(32rem,calc(100dvh-2rem))]");
-    expect(screen.queryByRole("heading", { name: "同期タイムライン" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Sync timeline" })).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();
-    expect(screen.getAllByText("実行中")).toHaveLength(1);
+    expect(screen.getAllByText("Running")).toHaveLength(1);
     expect(screen.getByText("金融機関データを一括更新").closest("li")?.className).toContain(
       "bg-muted/40",
     );
-    expect(screen.getByText("完了").className).toContain("font-semibold text-success");
+    expect(screen.getByText("Done").className).toContain("font-semibold text-success");
     const accountsStep = screen.getByText("登録口座を取得").closest("li");
-    expect(accountsStep?.textContent).not.toContain("実行中");
-    expect(screen.getByText("残り 1件: 金融機関 A")).toBeTruthy();
+    expect(accountsStep?.textContent).not.toContain("Running");
+    expect(screen.getByText("1 remaining: 金融機関 A")).toBeTruthy();
     const authenticationStep = screen.getByText("認証").closest("li");
     expect(accountsStep).not.toBeNull();
     expect(authenticationStep).not.toBeNull();
@@ -459,14 +471,14 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: true, latestRun: failedLatestRun });
 
-    const refreshButton = await screen.findByRole("button", { name: "同期タイムラインを表示" });
-    expect(screen.queryByText("同期失敗")).toBeNull();
+    const refreshButton = await screen.findByRole("button", { name: "Show sync timeline" });
+    expect(screen.queryByText("Sync failed")).toBeNull();
 
     fireEvent.click(refreshButton);
 
-    expect(await screen.findByText("タイムラインはまだありません。")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "同期タイムライン" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "再度更新" })).toBeNull();
+    expect(await screen.findByText("No timeline yet.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Sync timeline" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Refresh again" })).toBeNull();
   });
 
   it("shows baseline progress immediately after starting a refresh", async () => {
@@ -479,9 +491,11 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false });
 
-    fireEvent.click(await screen.findByRole("button", { name: "金融機関データを更新" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Refresh financial institution data" }),
+    );
 
-    expect(await screen.findByRole("button", { name: "同期タイムラインを表示" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Show sync timeline" })).toBeTruthy();
 
     await act(async () => {
       resolvePost?.(jsonResponse({ available: true, running: true }, 202));
@@ -497,17 +511,17 @@ describe("ActionIcons", () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false, latestRun: failedLatestRun });
 
-    const refreshButton = await screen.findByRole("button", { name: "同期失敗の詳細を表示" });
+    const refreshButton = await screen.findByRole("button", { name: "Show sync failure details" });
     expect((refreshButton as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.queryByText("同期失敗")).toBeNull();
+    expect(screen.queryByText("Sync failed")).toBeNull();
 
     fireEvent.click(refreshButton);
 
-    expect(await screen.findByRole("heading", { name: "同期に失敗しました" })).toBeTruthy();
-    expect(screen.getByText(/開始 .+ \(00:10\)/)).toBeTruthy();
-    expect(screen.getByText("失敗").className).toContain("font-semibold text-destructive");
+    expect(await screen.findByRole("heading", { name: "Sync failed" })).toBeTruthy();
+    expect(screen.getByText(/Started .+ \(00:10\)/)).toBeTruthy();
+    expect(screen.getByText("Failed").className).toContain("font-semibold text-destructive");
     expect(screen.getAllByText("認証できませんでした")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "再度更新" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh again" }));
 
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith("/api/crawler/refresh/", { method: "POST" }),
@@ -520,8 +534,10 @@ describe("ActionIcons", () => {
       EventSourceMock.instances.at(-1)?.onerror?.(new Event("error"));
     });
 
-    const refreshButton = await screen.findByRole("button", { name: "更新サービス未接続" });
-    expect(refreshButton.getAttribute("title")).toBe("更新サービス未接続");
+    const refreshButton = await screen.findByRole("button", {
+      name: "Refresh service not connected",
+    });
+    expect(refreshButton.getAttribute("title")).toBe("Refresh service not connected");
     expect((refreshButton as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -535,23 +551,23 @@ describe("ActionIcons", () => {
     await emitStatus({ running: false });
 
     expect(refreshMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "金融機関データを更新" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Refresh financial institution data" })).toBeTruthy();
   });
 
   it("recovers after an unavailable SSE handshake event", async () => {
     render(<ActionIcons variant="header" />);
     await emitStatus({ running: false, available: false });
 
-    expect(screen.getByRole("button", { name: "更新サービス未接続" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Refresh service not connected" })).toBeTruthy();
 
     await emitStatus({ running: false });
 
-    expect(screen.getByRole("button", { name: "金融機関データを更新" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Refresh financial institution data" })).toBeTruthy();
   });
 
   it("does not render the refresh button in the mobile sidebar actions", () => {
     render(<ActionIcons variant="sidebar" />);
 
-    expect(screen.queryByLabelText("金融機関データを更新")).toBeNull();
+    expect(screen.queryByLabelText("Refresh financial institution data")).toBeNull();
   });
 });

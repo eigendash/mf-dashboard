@@ -56,7 +56,7 @@ export function CompoundSimulator({
   defaultBasePension = envNum(process.env.NEXT_PUBLIC_SIMULATOR_BASE_PENSION) ?? 0,
   defaultPensionStartAge = envNum(process.env.NEXT_PUBLIC_SIMULATOR_PENSION_START_AGE) ?? 65,
   defaultMonthlyOtherIncome = envNum(process.env.NEXT_PUBLIC_SIMULATOR_MONTHLY_OTHER_INCOME) ?? 0,
-  title = "複利シミュレーター",
+  title = "Compound Interest Simulator",
   portfolioContext,
 }: CompoundSimulatorProps) {
   const simulator = useCompoundSimulator({

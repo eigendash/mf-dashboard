@@ -12,7 +12,7 @@ export async function DailyChangeCard({ className, groupId }: DailyChangeCardPro
   const holdings = await getHoldingsWithDailyChange(groupId);
 
   if (holdings.length === 0) {
-    return <EmptyState icon={ArrowUpDown} title="前日比ランキング" />;
+    return <EmptyState icon={ArrowUpDown} title="Daily Change Ranking" />;
   }
 
   const holdingsData = holdings.map((h) => ({

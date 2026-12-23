@@ -9,8 +9,8 @@ async function resetCrawler(request: APIRequestContext): Promise<void> {
 
 async function startRefresh(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: "金融機関データを更新" }).click();
-  await expect(page.getByRole("button", { name: "同期タイムラインを表示" })).toBeVisible();
+  await page.getByRole("button", { name: "Refresh financial institution data" }).click();
+  await expect(page.getByRole("button", { name: "Show sync timeline" })).toBeVisible();
 }
 
 test.describe("Crawler refresh flow", () => {
@@ -23,19 +23,19 @@ test.describe("Crawler refresh flow", () => {
   });
 
   test("starts and completes a refresh through the web proxy", async ({ page, request }) => {
-    const startButton = page.getByRole("button", { name: "金融機関データを更新" });
+    const startButton = page.getByRole("button", { name: "Refresh financial institution data" });
     await page.goto("/");
     await expect(startButton).toBeEnabled();
     await startButton.click();
 
-    const timelineButton = page.getByRole("button", { name: "同期タイムラインを表示" });
+    const timelineButton = page.getByRole("button", { name: "Show sync timeline" });
     await expect(timelineButton).toBeVisible();
     await timelineButton.click();
 
-    const timeline = page.locator('[aria-label="同期タイムライン"]');
+    const timeline = page.locator('[aria-label="Sync timeline"]');
     await expect(timeline).toBeVisible();
     await expect(timeline.getByText("MoneyForward に認証")).toBeVisible();
-    await expect(timeline.getByText("実行中")).toBeVisible();
+    await expect(timeline.getByText("Running")).toBeVisible();
 
     const completeResponse = await request.post(`${mockCrawlerUrl}/__test/complete`);
     expect(completeResponse.ok()).toBe(true);
@@ -64,16 +64,16 @@ test.describe("Crawler refresh flow", () => {
     const failResponse = await request.post(`${mockCrawlerUrl}/__test/fail`);
     expect(failResponse.ok()).toBe(true);
 
-    const failedButton = page.getByRole("button", { name: "同期失敗の詳細を表示" });
+    const failedButton = page.getByRole("button", { name: "Show sync failure details" });
     await expect(failedButton).toBeVisible();
     await failedButton.click();
 
-    const details = page.locator('[aria-label="同期失敗の詳細"]');
-    await expect(details.getByRole("heading", { name: "同期に失敗しました" })).toBeVisible();
-    await expect(details.getByText("E2E用の認証エラー")).toBeVisible();
-    await details.getByRole("button", { name: "再度更新" }).click();
+    const details = page.locator('[aria-label="Sync failure details"]');
+    await expect(details.getByRole("heading", { name: "Sync failed" })).toBeVisible();
+    await expect(details.getByText("E2E authentication error")).toBeVisible();
+    await details.getByRole("button", { name: "Refresh again" }).click();
 
-    await expect(page.getByRole("button", { name: "同期タイムラインを表示" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Show sync timeline" })).toBeVisible();
     await expect
       .poll(async () => {
         const response = await request.get(`${mockCrawlerUrl}/__test/state`);

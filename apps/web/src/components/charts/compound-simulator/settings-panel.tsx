@@ -105,10 +105,10 @@ export function SettingsPanel({
   return (
     <div className="rounded-lg border p-4 space-y-4">
       <FormField
-        label="現在の年齢"
+        label="Current age"
         htmlFor="simulator-current-age"
         className="sm:max-w-48"
-        description="設定すると、グラフやサマリーが年齢で表示され、年金の受給設定が有効になります"
+        description="When set, charts and the summary are shown by age and pension settings are enabled"
       >
         <NumberField
           id="simulator-current-age"
@@ -117,7 +117,7 @@ export function SettingsPanel({
           min={0}
           max={100}
           step={1}
-          suffix="歳"
+          suffix="yrs"
         />
       </FormField>
       <InteractiveTimelineBar
@@ -131,7 +131,7 @@ export function SettingsPanel({
       />
 
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">積立設定</h2>
+        <h2 className="text-base font-semibold">Contribution settings</h2>
         <div className="w-36">
           <Select
             options={PRODUCT_PRESETS.map((p) => ({
@@ -140,15 +140,15 @@ export function SettingsPanel({
             }))}
             value={selectedPreset}
             onChange={onPresetChange}
-            aria-label="商品プリセット"
+            aria-label="Product preset"
           />
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         <FormField
-          label="初期投資額"
+          label="Initial investment"
           htmlFor="simulator-initial-amount"
-          description="一括で投資する金額。0円でも積立のみで運用できます"
+          description="Lump sum invested up front. You can also start from 0 and only contribute monthly"
         >
           <NumberField
             id="simulator-initial-amount"
@@ -157,14 +157,14 @@ export function SettingsPanel({
             min={0}
             step={10000}
             largeStep={100000}
-            suffix="円"
+            suffix="JPY"
           />
         </FormField>
 
         <FormField
-          label="月額積立額"
+          label="Monthly contribution"
           htmlFor="simulator-monthly-contribution"
-          description="毎月定額で積み立てる金額"
+          description="Fixed amount contributed every month"
         >
           <NumberField
             id="simulator-monthly-contribution"
@@ -173,7 +173,7 @@ export function SettingsPanel({
             min={0}
             step={1000}
             largeStep={10000}
-            suffix="円"
+            suffix={contributionYears === 0 ? undefined : "JPY"}
             disabled={contributionYears === 0}
           />
           {portfolioContext?.monthlyContributionSource && (
@@ -186,38 +186,38 @@ export function SettingsPanel({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <MetricLabel
-              title="想定利回り"
+              title="Expected return"
               description={
                 <div className="space-y-1.5">
-                  <p>配当再投資込みのトータルリターン（年率）を入力してください。</p>
+                  <p>Enter the annual total return, including reinvested dividends.</p>
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b">
-                        <th className="pb-1 text-left font-medium">指数</th>
-                        <th className="pb-1 text-right font-medium">過去平均</th>
+                        <th className="pb-1 text-left font-medium">Index</th>
+                        <th className="pb-1 text-right font-medium">Historical average</th>
                       </tr>
                     </thead>
                     <tbody className="tabular-nums">
                       <tr>
-                        <td>S&amp;P500（配当込み）</td>
-                        <td className="text-right">約10%</td>
+                        <td>S&amp;P 500 (with dividends)</td>
+                        <td className="text-right">~10%</td>
                       </tr>
                       <tr>
-                        <td>全世界株式（配当込み）</td>
-                        <td className="text-right">約7〜8%</td>
+                        <td>Global equities (with dividends)</td>
+                        <td className="text-right">~7-8%</td>
                       </tr>
                       <tr>
-                        <td>バランス型（株60/債40）</td>
-                        <td className="text-right">約5〜6%</td>
+                        <td>Balanced (60% stocks / 40% bonds)</td>
+                        <td className="text-right">~5-6%</td>
                       </tr>
                       <tr>
-                        <td>債券中心</td>
-                        <td className="text-right">約2〜4%</td>
+                        <td>Bond-heavy</td>
+                        <td className="text-right">~2-4%</td>
                       </tr>
                     </tbody>
                   </table>
                   <p className="text-xs text-muted-foreground">
-                    ※過去実績であり将来を保証するものではありません
+                    * Past performance does not guarantee future results
                   </p>
                 </div>
               }
@@ -230,7 +230,7 @@ export function SettingsPanel({
             min={0}
             max={15}
             step={0.5}
-            aria-label="想定利回り"
+            aria-label="Expected return"
             ticks={[
               { value: 0, label: "0%" },
               { value: 5, label: "5%" },
@@ -248,46 +248,47 @@ export function SettingsPanel({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <MetricLabel
-              title="信託報酬"
+              title="Expense ratio"
               description={
                 <div className="space-y-1.5">
                   <p>
-                    投資信託の年間運用コスト。想定利回りから差し引かれて実質リターンを計算します。
+                    Annual cost of running a fund. It is deducted from the expected return to
+                    calculate the net return.
                   </p>
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b">
-                        <th className="pb-1 text-left font-medium">ファンド</th>
-                        <th className="pb-1 text-right font-medium">信託報酬</th>
+                        <th className="pb-1 text-left font-medium">Fund</th>
+                        <th className="pb-1 text-right font-medium">Expense ratio</th>
                       </tr>
                     </thead>
                     <tbody className="tabular-nums">
                       <tr>
-                        <td>eMAXIS Slim 全世界株式</td>
+                        <td>eMAXIS Slim All-World Equity</td>
                         <td className="text-right">0.05775%</td>
                       </tr>
                       <tr>
-                        <td>eMAXIS Slim S&amp;P500</td>
+                        <td>eMAXIS Slim S&amp;P 500</td>
                         <td className="text-right">0.0814%</td>
                       </tr>
                       <tr>
-                        <td>SBI・V・S&amp;P500</td>
+                        <td>SBI V S&amp;P 500</td>
                         <td className="text-right">0.0938%</td>
                       </tr>
                       <tr>
-                        <td>たわらノーロード 先進国株式</td>
+                        <td>Tawara No-Load Developed Country Equity</td>
                         <td className="text-right">0.0989%</td>
                       </tr>
                     </tbody>
                   </table>
-                  <p className="text-xs text-muted-foreground">※税込、2026年時点</p>
+                  <p className="text-xs text-muted-foreground">* Tax included, as of 2026</p>
                 </div>
               }
             />
             <span className="text-sm text-right">
               <span className="font-semibold text-primary">{expenseRatio}%</span>
               <span className="text-xs text-muted-foreground">
-                （実質 {(annualReturnRate - expenseRatio).toFixed(1)}%）
+                (net {(annualReturnRate - expenseRatio).toFixed(1)}%)
               </span>
             </span>
           </div>
@@ -297,7 +298,7 @@ export function SettingsPanel({
             min={0}
             max={3}
             step={0.01}
-            aria-label="信託報酬"
+            aria-label="Expense ratio"
             ticks={[
               { value: 0, label: "0%" },
               { value: 1, label: "1%" },
@@ -310,8 +311,8 @@ export function SettingsPanel({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <MetricLabel
-              title="インフレ率"
-              description="今の100万円が将来いくらの価値になるかに影響します。日本の直近インフレ率は約2〜3%です。名目リターンから差し引いて実質リターンを算出し、モンテカルロ・シミュレーションは購買力ベース（実質値）で表示されます"
+              title="Inflation rate"
+              description="Affects what today's ¥1,000,000 will be worth in the future. Japan's recent inflation rate is about 2-3%. It is subtracted from the nominal return to get the real return, and the Monte Carlo simulation is shown in purchasing-power (real) terms"
             />
             <span className="text-sm font-semibold text-primary">{inflationRate}%</span>
           </div>
@@ -321,7 +322,7 @@ export function SettingsPanel({
             min={0}
             max={10}
             step={0.5}
-            aria-label="インフレ率"
+            aria-label="Inflation rate"
             ticks={[
               { value: 0, label: "0%" },
               { value: 5, label: "5%" },
@@ -333,33 +334,36 @@ export function SettingsPanel({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <MetricLabel
-              title="ボラティリティ"
+              title="Volatility"
               description={
                 <div className="space-y-1.5">
-                  <p>年率の価格変動幅。値が大きいほどリターンのばらつきが大きくなります。</p>
+                  <p>
+                    Annualized price fluctuation. The higher the value, the wider the spread of
+                    returns.
+                  </p>
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b">
-                        <th className="pb-1 text-left font-medium">資産クラス</th>
-                        <th className="pb-1 text-right font-medium">目安</th>
+                        <th className="pb-1 text-left font-medium">Asset class</th>
+                        <th className="pb-1 text-right font-medium">Typical range</th>
                       </tr>
                     </thead>
                     <tbody className="tabular-nums">
                       <tr>
-                        <td>全世界株式 (MSCI ACWI)</td>
-                        <td className="text-right">14〜17%</td>
+                        <td>Global equities (MSCI ACWI)</td>
+                        <td className="text-right">14-17%</td>
                       </tr>
                       <tr>
-                        <td>先進国株式 (S&amp;P500等)</td>
-                        <td className="text-right">15〜19%</td>
+                        <td>Developed-market equities (e.g. S&amp;P 500)</td>
+                        <td className="text-right">15-19%</td>
                       </tr>
                       <tr>
-                        <td>バランス型 (株60/債40)</td>
-                        <td className="text-right">8〜11%</td>
+                        <td>Balanced (60% stocks / 40% bonds)</td>
+                        <td className="text-right">8-11%</td>
                       </tr>
                       <tr>
-                        <td>債券中心</td>
-                        <td className="text-right">3〜8%</td>
+                        <td>Bond-heavy</td>
+                        <td className="text-right">3-8%</td>
                       </tr>
                     </tbody>
                   </table>
@@ -374,7 +378,7 @@ export function SettingsPanel({
             min={5}
             max={30}
             step={1}
-            aria-label="ボラティリティ"
+            aria-label="Volatility"
             ticks={[
               { value: 5, label: "5%" },
               { value: 10, label: "10%" },
@@ -385,29 +389,30 @@ export function SettingsPanel({
         </div>
       </div>
 
-      <h2 className="text-base font-semibold">切り崩し設定</h2>
+      <h2 className="text-base font-semibold">Withdrawal settings</h2>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             {withdrawalMode === "rate" ? (
               <MetricLabel
-                title="年間引出率"
+                title="Annual withdrawal rate"
                 description={
                   <div className="space-y-1.5">
                     <p>
-                      切り崩し開始時の資産 ×
-                      引出率で初年度の引出額を決定し、翌年以降はインフレ率に応じて増額します（トリニティ・スタディ準拠）。
+                      The first-year withdrawal is set as assets at the start of withdrawals ×
+                      withdrawal rate, then increased each year with inflation (based on the Trinity
+                      Study).
                     </p>
                     <table className="w-full text-xs">
                       <tbody>
                         <tr>
-                          <td className="pr-2 text-muted-foreground">初年度</td>
-                          <td>開始時資産 × 引出率</td>
+                          <td className="pr-2 text-muted-foreground">Year 1</td>
+                          <td>Starting assets × withdrawal rate</td>
                         </tr>
                         <tr>
-                          <td className="pr-2 text-muted-foreground">N年目</td>
+                          <td className="pr-2 text-muted-foreground">Year N</td>
                           <td>
-                            初年度額 × (1+インフレ率)
+                            Year-1 amount × (1 + inflation rate)
                             <sup>N</sup>
                           </td>
                         </tr>
@@ -415,61 +420,70 @@ export function SettingsPanel({
                     </table>
                     {!taxFree && (
                       <>
-                        <p className="font-medium">税金の影響</p>
+                        <p className="font-medium">Impact of taxes</p>
                         <p>
-                          設定した引出率の分を手取りとして受け取りますが、引き出す際に利益部分へ課税（20.315%）されます。税金分もポートフォリオから差し引かれるため、ポートフォリオからの実際の引出率は設定値を上回ります。
+                          You receive the set withdrawal rate as take-home pay, but the gains
+                          portion is taxed (20.315%) when withdrawn. Because the tax is also drawn
+                          from the portfolio, the actual withdrawal rate from the portfolio is
+                          higher than the set value.
                         </p>
                         <p>
-                          例: 引出率4%・利益率30%の場合
-                          <br />→ 手取り4% + 税金(4%×30%×20.315%) ≈ 実質4.2%
+                          Example: 4% withdrawal rate, 30% gain ratio
+                          <br />→ 4% take-home + tax (4% × 30% × 20.315%) ≈ 4.2% effective
                         </p>
                       </>
                     )}
                     <p>
-                      米国株式中心・税引前が前提のため、日本では課税（20.315%）や為替リスクを考慮して3%程度に抑えると安全とされています。
+                      This assumes mostly US equities and pre-tax figures, so in Japan it is
+                      considered safer to keep the rate around 3% to allow for taxes (20.315%) and
+                      currency risk.
                     </p>
                     <p className="text-[10px] text-muted-foreground">
-                      モンテカルロの結果はインフレ調整済み（実質値）で表示
+                      Monte Carlo results are shown inflation-adjusted (real terms)
                     </p>
                   </div>
                 }
               />
             ) : (
               <MetricLabel
-                title="月額生活費総額"
+                title="Total monthly living expenses"
                 description={
                   <div className="space-y-1.5">
                     <p>
-                      毎月の消費支出額（食費・住居費・光熱費など実際に使う金額）。税金・社会保険料は含みません。ここから年金（手取り）等を差し引いた額がポートフォリオからの取崩し額になります
+                      Monthly consumption spending (actual amounts for food, housing, utilities,
+                      etc.), excluding taxes and social insurance premiums. After subtracting
+                      pension (take-home) and other income, the remainder is withdrawn from the
+                      portfolio
                     </p>
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="border-b">
-                          <th className="pb-1 text-left font-medium">水準</th>
-                          <th className="pb-1 text-right font-medium">独身</th>
-                          <th className="pb-1 text-right font-medium">夫婦</th>
+                          <th className="pb-1 text-left font-medium">Level</th>
+                          <th className="pb-1 text-right font-medium">Single</th>
+                          <th className="pb-1 text-right font-medium">Couple</th>
                         </tr>
                       </thead>
                       <tbody className="tabular-nums">
                         <tr>
-                          <td>最低限</td>
-                          <td className="text-right">12.0万</td>
-                          <td className="text-right">23.9万</td>
+                          <td>Minimum</td>
+                          <td className="text-right">¥120K</td>
+                          <td className="text-right">¥239K</td>
                         </tr>
                         <tr>
-                          <td>平均</td>
-                          <td className="text-right">14.9万</td>
-                          <td className="text-right">25.7万</td>
+                          <td>Average</td>
+                          <td className="text-right">¥149K</td>
+                          <td className="text-right">¥257K</td>
                         </tr>
                         <tr>
-                          <td>ゆとり</td>
-                          <td className="text-right">20.0万</td>
-                          <td className="text-right">39.1万</td>
+                          <td>Comfortable</td>
+                          <td className="text-right">¥200K</td>
+                          <td className="text-right">¥391K</td>
                         </tr>
                       </tbody>
                     </table>
                     <p className="text-xs text-muted-foreground">
-                      ※総務省家計調査(2024年)・生命保険文化センター調査(2025年度)ベース
+                      * Based on the Ministry of Internal Affairs and Communications Household
+                      Survey (2024) and the Life Insurance Culture Center survey (FY2025)
                     </p>
                   </div>
                 }
@@ -485,7 +499,7 @@ export function SettingsPanel({
                 }`}
                 onClick={() => onWithdrawalModeChange("amount")}
               >
-                金額指定
+                Amount
               </button>
               <button
                 type="button"
@@ -496,7 +510,7 @@ export function SettingsPanel({
                 }`}
                 onClick={() => onWithdrawalModeChange("rate")}
               >
-                %指定
+                Percent
               </button>
             </div>
           </div>
@@ -509,19 +523,19 @@ export function SettingsPanel({
                 max={20}
                 step={0.5}
                 suffix="%"
-                aria-label="年間引出率"
+                aria-label="Annual withdrawal rate"
               />
               <p className="text-xs text-muted-foreground">
-                初年度年額{" "}
-                <span className="font-semibold">約{formatCurrency(initialAnnualWithdrawal)}</span>（
-                {formatCurrency(initialMonthlyWithdrawal)}/月）
+                Year-1 annual{" "}
+                <span className="font-semibold">~{formatCurrency(initialAnnualWithdrawal)}</span> (
+                {formatCurrency(initialMonthlyWithdrawal)}/mo)
               </p>
               {currentAge != null && (adjustedMonthlyPension > 0 || monthlyOtherIncome > 0) && (
                 <p className="text-xs text-muted-foreground">
-                  取崩し {formatCurrency(monthlyWithdrawalForSummary)}/月 ={" "}
-                  {formatCurrency(initialMonthlyWithdrawal)} - 年金
+                  Withdrawal {formatCurrency(monthlyWithdrawalForSummary)}/mo ={" "}
+                  {formatCurrency(initialMonthlyWithdrawal)} - pension{" "}
                   {formatCurrency(adjustedMonthlyPension)}
-                  {monthlyOtherIncome > 0 && <> - その他{formatCurrency(monthlyOtherIncome)}</>}
+                  {monthlyOtherIncome > 0 && <> - other {formatCurrency(monthlyOtherIncome)}</>}
                 </p>
               )}
             </>
@@ -533,24 +547,24 @@ export function SettingsPanel({
                 min={0}
                 step={10000}
                 largeStep={50000}
-                suffix="円"
-                aria-label="月額生活費総額"
+                suffix="JPY"
+                aria-label="Total monthly living expenses"
               />
               <p className="text-xs text-muted-foreground">
-                年額 {formatCurrency(fixedMonthlyWithdrawal * 12)}
+                Annual {formatCurrency(fixedMonthlyWithdrawal * 12)}
               </p>
               {currentAge != null && (adjustedMonthlyPension > 0 || monthlyOtherIncome > 0) && (
                 <p className="text-xs font-medium text-muted-foreground">
-                  取崩し{" "}
+                  Withdrawal{" "}
                   {formatCurrency(
                     Math.max(
                       fixedMonthlyWithdrawal - adjustedMonthlyPension - monthlyOtherIncome,
                       0,
                     ),
                   )}
-                  /月 = {formatCurrency(fixedMonthlyWithdrawal)} - 年金
+                  /mo = {formatCurrency(fixedMonthlyWithdrawal)} - pension{" "}
                   {formatCurrency(adjustedMonthlyPension)}
-                  {monthlyOtherIncome > 0 && <> - その他{formatCurrency(monthlyOtherIncome)}</>}
+                  {monthlyOtherIncome > 0 && <> - other {formatCurrency(monthlyOtherIncome)}</>}
                 </p>
               )}
             </>
@@ -560,19 +574,19 @@ export function SettingsPanel({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <MetricLabel
-                title="年金月額(65歳基準)"
-                description="税引前の額面額を入力してください。手取り率85%を自動適用します。厚生年金の平均受給額は約14.6万円/月、国民年金のみの場合は約5.8万円/月が目安です（厚生労働省統計）"
+                title="Monthly pension (at age 65)"
+                description="Enter the pre-tax gross amount; an 85% take-home rate is applied automatically. The average Employees' Pension benefit is about ¥146,000/month, and about ¥58,000/month for the National Pension only (Ministry of Health, Labour and Welfare statistics)"
               />
               <div className="flex items-center gap-1">
                 {[
                   {
                     type: "single" as const,
-                    label: "独身",
+                    label: "Single",
                     pension: 146_000,
                   },
                   {
                     type: "couple" as const,
-                    label: "夫婦",
+                    label: "Couple",
                     pension: 292_000,
                   },
                 ].map(({ type, label, pension }) => (
@@ -598,24 +612,24 @@ export function SettingsPanel({
               min={0}
               step={10000}
               largeStep={50000}
-              suffix="円"
-              aria-label="年金月額(65歳基準)"
+              suffix={currentAge == null ? undefined : "JPY"}
+              aria-label="Monthly pension (at age 65)"
               disabled={currentAge == null}
             />
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <MetricLabel
-                title="受給開始年齢"
+                title="Pension start age"
                 description={
                   <div className="space-y-1">
-                    <p>繰上げ（60〜64歳）: 月あたり -0.4%</p>
-                    <p>繰下げ（66〜75歳）: 月あたり +0.7%</p>
-                    <p>65歳が標準受給開始年齢です</p>
+                    <p>Early (age 60-64): -0.4% per month</p>
+                    <p>Deferred (age 66-75): +0.7% per month</p>
+                    <p>Age 65 is the standard start age</p>
                   </div>
                 }
               />
-              <span className="text-sm font-semibold text-primary">{pensionStartAge}歳</span>
+              <span className="text-sm font-semibold text-primary">Age {pensionStartAge}</span>
             </div>
             <Slider
               value={pensionStartAge}
@@ -623,29 +637,30 @@ export function SettingsPanel({
               min={60}
               max={75}
               step={1}
-              aria-label="受給開始年齢"
+              aria-label="Pension start age"
               disabled={currentAge == null}
               ticks={[
-                { value: 60, label: "60歳" },
-                { value: 65, label: "65歳" },
-                { value: 70, label: "70歳" },
-                { value: 75, label: "75歳" },
+                { value: 60, label: "60" },
+                { value: 65, label: "65" },
+                { value: 70, label: "70" },
+                { value: 75, label: "75" },
               ]}
             />
           </div>
           {currentAge == null ? (
-            <p className="text-xs text-destructive">年齢を設定すると年金が有効になります</p>
+            <p className="text-xs text-destructive">Set your age to enable the pension</p>
           ) : (
             <p className="text-xs font-medium text-muted-foreground">
-              手取り {formatCurrency(adjustedMonthlyPension)}/月（額面の
-              {Math.round((adjustedMonthlyPension / (basePension || 1)) * 100)}% 税金控除後）
+              Take-home {formatCurrency(adjustedMonthlyPension)}/mo (
+              {Math.round((adjustedMonthlyPension / (basePension || 1)) * 100)}% of gross, after
+              tax)
             </p>
           )}
         </div>
         <FormField
-          label="その他の月収"
+          label="Other monthly income"
           htmlFor="simulator-monthly-other-income"
-          description="パート収入、家賃収入などの手取り額。切り崩し開始時から常に適用されます"
+          description="Take-home amount from part-time work, rental income, etc. Always applied from the start of withdrawals"
         >
           <NumberField
             id="simulator-monthly-other-income"
@@ -654,7 +669,7 @@ export function SettingsPanel({
             min={0}
             step={10000}
             largeStep={50000}
-            suffix="円"
+            suffix="JPY"
           />
         </FormField>
       </div>
@@ -663,11 +678,11 @@ export function SettingsPanel({
           <Switch
             checked={!taxFree}
             onCheckedChange={(v) => onTaxFreeChange(!v)}
-            aria-label="税金を含めて計算"
+            aria-label="Include taxes in calculation"
           />
           <MetricLabel
-            title="税金を含めて計算"
-            description="運用益にかかる税金（20.315%）を含めてシミュレーション"
+            title="Include taxes in calculation"
+            description="Simulate with the tax on investment gains (20.315%) included"
           />
         </div>
         {withdrawalMode === "amount" && (
@@ -675,17 +690,20 @@ export function SettingsPanel({
             <Switch
               checked={inflationAdjustedWithdrawal}
               onCheckedChange={onInflationAdjustedWithdrawalChange}
-              aria-label="引出額を物価上昇に連動"
+              aria-label="Index withdrawals to inflation"
             />
             <MetricLabel
-              title="引出額を物価上昇に連動"
+              title="Index withdrawals to inflation"
               description={
                 <div className="space-y-1">
                   <p>
-                    ONにすると、引出額が毎年インフレ率（{inflationRate}
-                    %）分だけ増額され、購買力を維持します。
+                    When ON, the withdrawal amount increases each year by the inflation rate (
+                    {inflationRate}%) to maintain purchasing power.
                   </p>
-                  <p>OFFの場合、引出額は名目で固定され、実質的な購買力は年々低下します。</p>
+                  <p>
+                    When OFF, the withdrawal amount stays fixed in nominal terms, so its real
+                    purchasing power declines each year.
+                  </p>
                 </div>
               }
             />

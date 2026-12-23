@@ -59,10 +59,10 @@ export const PeriodToggleTest: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button1m = canvas.getByText("1ヶ月");
+    const button1m = canvas.getByText("1M");
     await userEvent.click(button1m);
 
-    const buttonAll = canvas.getByText("全期間");
+    const buttonAll = canvas.getByText("All");
     await userEvent.click(buttonAll);
   },
 };

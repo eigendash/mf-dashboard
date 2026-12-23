@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 const DEMO_SITE_URL = "https://mf-dashboard-demo.vercel.app";
 const LOCAL_SITE_URL = "http://localhost:3000";
-const DASHBOARD_DESCRIPTION = "MoneyForward Me のデータを可視化するダッシュボード";
+const DASHBOARD_DESCRIPTION = "A dashboard that visualizes your MoneyForward Me data";
 
 export function createMetadataBase(
   environment: Record<string, string | undefined> = process.env,
@@ -54,7 +54,7 @@ export function createRootMetadata(
       title: "MoneyForward Me Dashboard",
       description: DASHBOARD_DESCRIPTION,
       type: "website",
-      locale: "ja_JP",
+      locale: "en_US",
       images: [
         {
           url: withBasePath("/logo.png"),

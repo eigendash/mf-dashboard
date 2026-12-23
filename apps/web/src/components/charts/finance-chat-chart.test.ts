@@ -5,14 +5,14 @@ import { getFinanceChartLineStroke, getFinanceChartSeriesColor } from "./finance
 describe("getFinanceChartSeriesColor", () => {
   it("uses the negative balance semantic for positive liability balances", () => {
     expect(
-      getFinanceChartSeriesColor({ name: "負債", amountType: "liability" }, [20_000_000]),
+      getFinanceChartSeriesColor({ name: "Liabilities", amountType: "liability" }, [20_000_000]),
     ).toBe(semanticColors.balanceNegative);
   });
 
   it("uses the negative balance semantic when balance values are negative or zero", () => {
-    expect(getFinanceChartSeriesColor({ name: "残高", amountType: "balance" }, [-10_000, 0])).toBe(
-      semanticColors.balanceNegative,
-    );
+    expect(
+      getFinanceChartSeriesColor({ name: "Balance", amountType: "balance" }, [-10_000, 0]),
+    ).toBe(semanticColors.balanceNegative);
   });
 });
 
@@ -20,7 +20,7 @@ describe("getFinanceChartLineStroke", () => {
   it("uses a gradient only for mixed-sign balance values", () => {
     expect(
       getFinanceChartLineStroke(
-        { name: "残高", amountType: "balance" },
+        { name: "Balance", amountType: "balance" },
         [10_000, -5_000],
         "balance-gradient",
       ),
@@ -30,7 +30,7 @@ describe("getFinanceChartLineStroke", () => {
   it("keeps mixed-sign liability values on the negative balance semantic", () => {
     expect(
       getFinanceChartLineStroke(
-        { name: "負債", amountType: "liability" },
+        { name: "Liabilities", amountType: "liability" },
         [10_000, -5_000],
         "unused-gradient",
       ),

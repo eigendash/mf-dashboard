@@ -62,7 +62,7 @@ export const NextPageTest: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const nextButton = canvas.getByLabelText("次のページ");
+    const nextButton = canvas.getByLabelText("Next page");
     await userEvent.click(nextButton);
     await expect(args.onPageChange).toHaveBeenCalledWith(3);
   },
@@ -78,7 +78,7 @@ export const PreviousPageTest: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const prevButton = canvas.getByLabelText("前のページ");
+    const prevButton = canvas.getByLabelText("Previous page");
     await userEvent.click(prevButton);
     await expect(args.onPageChange).toHaveBeenCalledWith(1);
   },

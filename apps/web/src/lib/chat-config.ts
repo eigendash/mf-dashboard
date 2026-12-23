@@ -1,10 +1,10 @@
 import { CHAT_MESSAGE_MAX_LENGTH } from "./chat-limits";
 
 export const DEFAULT_CHAT_SUGGESTED_PROMPTS = [
-  "先月より増えた支出カテゴリは？",
-  "今月の普段より大きい支出は？",
-  "削減効果が大きそうな支出は？",
-  "保有株で値動きや比率が気になる銘柄は？",
+  "Which spending categories increased compared to last month?",
+  "Which expenses this month are larger than usual?",
+  "Which expenses could be cut for the biggest savings?",
+  "Which of my holdings have notable price moves or allocation?",
 ] as const;
 
 export function normalizeChatSuggestedPrompts(prompts: readonly string[]): string[] {

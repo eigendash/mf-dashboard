@@ -1,11 +1,13 @@
 "use client";
 
 import { Menu } from "lucide-react";
+import type { Route } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { withBasePath } from "../../lib/base-path";
-import { extractGroupIdFromPath } from "../../lib/url";
+import { buildGroupPath, extractGroupIdFromPath } from "../../lib/url";
 import { IconButton } from "../ui/icon-button";
 import { ActionIcons } from "./action-icons";
 import { GroupSelectorDisplay, groupSelectorContainerClassName } from "./group-selector-display";
@@ -39,22 +41,27 @@ export function Header({ groups, defaultGroupId, notifications }: HeaderProps) {
   }
 
   return (
-    <header className="fixed top-0 z-50 w-full border-b bg-card text-foreground shadow-sm">
+    <header className="fixed top-0 z-50 w-full border-b bg-card text-foreground">
       <div className="flex h-14 items-center justify-between px-4 md:px-6">
         <div className="flex items-center min-w-0 gap-2">
           <IconButton
             icon={<Menu className="h-5 w-5" />}
             onClick={toggle}
-            ariaLabel="メニューを開く"
+            ariaLabel="Open menu"
             className="lg:hidden shrink-0"
           />
-          <Image
-            src={withBasePath("/logo.png")}
-            alt="Logo"
-            width={758}
-            height={708}
-            className="hidden h-auto w-8 shrink-0 lg:block"
-          />
+          <Link
+            href={buildGroupPath(urlGroupId, "") as Route}
+            className="hidden shrink-0 rounded-md lg:block"
+          >
+            <Image
+              src={withBasePath("/logo.png")}
+              alt="Go to dashboard"
+              width={758}
+              height={708}
+              className="h-auto w-8"
+            />
+          </Link>
           <div className="flex flex-col gap-0.5">{groupSelector}</div>
         </div>
         <ActionIcons

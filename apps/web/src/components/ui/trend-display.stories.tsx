@@ -19,5 +19,5 @@ export const Negative: Story = {
 };
 
 export const Inverse: Story = {
-  args: { value: 10000, label: "支出増", inverse: true },
+  args: { value: 10000, label: "Expense増", inverse: true },
 };

@@ -6,6 +6,7 @@ import { PieChart as RechartsPieChart, Pie, Cell, Tooltip, ResponsiveContainer }
 import { CHART_INITIAL_DIMENSION } from "../../lib/chart";
 import { getCategoryColor, getChartColorArray } from "../../lib/colors";
 import { formatCurrency } from "../../lib/format";
+import { displayLabel as translateLabel } from "../../lib/i18n-labels";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { chartTooltipStyle } from "./chart-tooltip";
@@ -16,6 +17,8 @@ interface PieChartProps {
   data: Array<{ name: string; value: number }>;
   height?: number;
   useCustomColors?: boolean;
+  /** Slice labels; turn off when long names would overlap (the legend lists every item) */
+  showLabels?: boolean;
   selectedName?: string;
   onSelect?: (name: string) => void;
 }
@@ -29,6 +32,7 @@ export function PieChart({
   data,
   height = 300,
   useCustomColors = true,
+  showLabels = true,
   selectedName,
   onSelect,
 }: PieChartProps) {
@@ -59,8 +63,8 @@ export function PieChart({
               dataKey="value"
               nameKey="name"
               label={({ name, percent }) =>
-                (percent ?? 0) >= MIN_LABEL_PERCENT
-                  ? `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
+                showLabels && (percent ?? 0) >= MIN_LABEL_PERCENT
+                  ? `${translateLabel(name ?? "")} ${((percent ?? 0) * 100).toFixed(0)}%`
                   : ""
               }
               labelLine={false}
@@ -81,7 +85,10 @@ export function PieChart({
               ))}
             </Pie>
             <Tooltip
-              formatter={(value, name) => [formatCurrency(value as number), name]}
+              formatter={(value, name) => [
+                formatCurrency(value as number),
+                translateLabel(String(name)),
+              ]}
               contentStyle={chartTooltipStyle}
             />
           </RechartsPieChart>
@@ -102,7 +109,7 @@ export function PieChart({
                 style={{ backgroundColor: colors[index] }}
               />
               <span className="text-muted-foreground">
-                {item.name}{" "}
+                {translateLabel(item.name)}{" "}
                 <span className="font-medium text-foreground">
                   {((item.value / total) * 100).toFixed(0)}%
                 </span>

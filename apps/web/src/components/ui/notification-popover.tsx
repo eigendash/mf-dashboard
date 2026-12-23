@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { MouseEvent } from "react";
+import { displayLabel } from "../../lib/i18n-labels";
 import type { BalanceForecastAlert } from "../info/account-notifications-data";
 import {
   BANK_FORECAST_ANCHOR_CHANGE_EVENT,
@@ -48,9 +49,9 @@ export function NotificationPopover({
   if (statusIssueCount === 0 && balanceAlerts.length === 0) {
     return (
       <div className="space-y-3">
-        <h3 className="font-semibold text-sm">通知</h3>
+        <h3 className="font-semibold text-sm">Notifications</h3>
         <div className="flex flex-col items-center justify-center py-6 text-center">
-          <p className="text-sm text-muted-foreground">通知はありません</p>
+          <p className="text-sm text-muted-foreground">No notifications</p>
         </div>
       </div>
     );
@@ -62,9 +63,9 @@ export function NotificationPopover({
         <section className="space-y-3" aria-labelledby="balance-alert-heading">
           <div className="flex items-center gap-2">
             <h4 id="balance-alert-heading" className="text-sm font-semibold">
-              残高注意
+              Low balance alerts
             </h4>
-            <span className="text-xs text-muted-foreground">({balanceAlerts.length}件)</span>
+            <span className="text-xs text-muted-foreground">({balanceAlerts.length})</span>
           </div>
           <div className="space-y-1 pl-2">
             {balanceAlerts.map((alert) => (
@@ -74,14 +75,15 @@ export function NotificationPopover({
                 onClick={handleBalanceAlertClick}
                 className="block rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted"
               >
-                <span className="block font-medium">{alert.accountName}</span>
+                <span className="block font-medium">{displayLabel(alert.accountName)}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">
-                  予測残高
+                  Forecast balance
                   <AmountDisplay
                     amount={alert.forecastBalance}
-                    type="balance"
                     size="sm"
-                    className="ml-1"
+                    weight="semibold"
+                    // Low is a warning even when the balance is above zero.
+                    className="ml-1 text-balance-negative"
                   />
                 </span>
               </Link>
@@ -94,15 +96,15 @@ export function NotificationPopover({
         <section className="space-y-3" aria-labelledby="status-alert-heading">
           <div className="flex items-center gap-2">
             <h4 id="status-alert-heading" className="text-sm font-semibold">
-              更新ステータス
+              Refresh status
             </h4>
-            <span className="text-xs text-muted-foreground">({statusIssueCount}件)</span>
+            <span className="text-xs text-muted-foreground">({statusIssueCount})</span>
           </div>
 
           <div className="space-y-3 pl-2">
             {errorAccounts.length > 0 && (
               <div className="space-y-2">
-                <Badge variant="destructive">エラー ({errorAccounts.length}件)</Badge>
+                <Badge variant="destructive">Error ({errorAccounts.length})</Badge>
                 <div className="space-y-1 pl-4">
                   {errorAccounts.map((account) => (
                     <Link
@@ -111,7 +113,7 @@ export function NotificationPopover({
                       onClick={onNavigate}
                       className="block px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors"
                     >
-                      {account.name}
+                      {displayLabel(account.name)}
                     </Link>
                   ))}
                 </div>
@@ -120,7 +122,7 @@ export function NotificationPopover({
 
             {updatingAccounts.length > 0 && (
               <div className="space-y-2">
-                <Badge variant="warning">更新中 ({updatingAccounts.length}件)</Badge>
+                <Badge variant="warning">Updating ({updatingAccounts.length})</Badge>
                 <div className="space-y-1 pl-4">
                   {updatingAccounts.map((account) => (
                     <Link
@@ -129,7 +131,7 @@ export function NotificationPopover({
                       onClick={onNavigate}
                       className="block px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors"
                     >
-                      {account.name}
+                      {displayLabel(account.name)}
                     </Link>
                   ))}
                 </div>

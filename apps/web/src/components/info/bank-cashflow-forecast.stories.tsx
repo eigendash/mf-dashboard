@@ -135,17 +135,21 @@ export const Default: Story = {
   args: { forecasts },
   async play({ canvasElement }) {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "表示の見方" }));
+    await userEvent.click(canvas.getByRole("button", { name: "How to read this view" }));
     const guide = await within(canvasElement.ownerDocument.body).findByRole("dialog", {
-      name: "表示の見方",
+      name: "How to read this view",
     });
     await expect(
-      within(guide).getByText(/今月末までの実績と予測.*将来月の手入力予定は、その月になる/),
+      within(guide).getByText(
+        /Shows actuals and forecast through the end of this month.*Manual entries for future months are reflected/,
+      ),
     ).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "表示の見方" }));
-    await userEvent.click(canvas.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
+    await userEvent.click(canvas.getByRole("button", { name: "How to read this view" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open transaction details for 銀行 A" }),
+    );
     const details = await within(canvasElement.ownerDocument.body).findByRole("dialog", {
-      name: "銀行 Aの入出金詳細",
+      name: "銀行 A transaction details",
     });
     await waitFor(() => expect(details).toBeVisible());
 

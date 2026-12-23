@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { CHART_INITIAL_DIMENSION } from "../../../lib/chart";
-import { formatCurrency } from "../../../lib/format";
+import { formatCompactCurrency, formatCurrency } from "../../../lib/format";
 import { chartTooltipStyle } from "../chart-tooltip";
 import type { YearlyProjection } from "./calculate-compound";
 import { formatYAxisAmount, getLabelMap } from "./compound-simulator-utils";
@@ -43,14 +43,14 @@ export function formatProjectionLabel(
 
   const entry = projections.find((projection) => projection.year === label);
   let phase = "";
-  if (entry?.isContributing && entry.isWithdrawing) phase = "積立+切り崩し";
-  else if (entry?.isWithdrawing) phase = "切り崩し";
+  if (entry?.isContributing && entry.isWithdrawing) phase = "contributing + withdrawing";
+  else if (entry?.isWithdrawing) phase = "withdrawing";
 
-  const phaseSuffix = phase ? `（${phase}）` : "";
+  const phaseSuffix = phase ? ` (${phase})` : "";
   if (currentAge != null) {
-    return `${currentAge + label}歳（${label}年後${phase ? `・${phase}` : ""}）`;
+    return `Age ${currentAge + label} (year ${label}${phase ? ` · ${phase}` : ""})`;
   }
-  return `${label}年後${phaseSuffix}`;
+  return `Year ${label}${phaseSuffix}`;
 }
 
 export function ProjectionChart({
@@ -77,7 +77,7 @@ export function ProjectionChart({
             tickLine={false}
             axisLine={false}
             tickFormatter={(value) =>
-              currentAge != null ? `${currentAge + value}歳` : `${value}年`
+              currentAge != null ? `Age ${currentAge + value}` : `Yr ${value}`
             }
           />
           <YAxis
@@ -127,8 +127,8 @@ export function ProjectionChart({
               label={{
                 value:
                   currentAge != null
-                    ? `積立終了（${currentAge + contributionYears}歳）`
-                    : "積立終了",
+                    ? `Contributions end (age ${currentAge + contributionYears})`
+                    : "Contributions end",
                 position: "top",
                 fontSize: 11,
                 fill: "var(--color-muted-foreground)",
@@ -143,8 +143,8 @@ export function ProjectionChart({
               label={{
                 value:
                   currentAge != null
-                    ? `切り崩し開始（${currentAge + withdrawalStartYear}歳）`
-                    : "切り崩し開始",
+                    ? `Withdrawals start (age ${currentAge + withdrawalStartYear})`
+                    : "Withdrawals start",
                 position: "top",
                 fontSize: 11,
                 fill: "var(--color-muted-foreground)",
@@ -159,7 +159,7 @@ export function ProjectionChart({
               strokeDasharray="6 4"
               strokeOpacity={0.5}
               label={{
-                value: `${(m / 10_000).toLocaleString("ja-JP")}万円`,
+                value: formatCompactCurrency(m),
                 position: "right",
                 fontSize: 11,
                 fill: "var(--color-muted-foreground)",
@@ -173,7 +173,7 @@ export function ProjectionChart({
               strokeDasharray="6 4"
               strokeOpacity={0.6}
               label={{
-                value: "現在の総資産",
+                value: "Current total assets",
                 position: "insideBottomLeft",
                 fontSize: 11,
                 fill: "var(--color-primary)",
@@ -184,8 +184,8 @@ export function ProjectionChart({
         </ComposedChart>
       </ResponsiveContainer>
       <p className="text-xs text-muted-foreground">
-        ※
-        このグラフは名目値（将来の金額そのもの）で表示しています。インフレによる購買力の変化は反映されていません
+        * This chart shows nominal values (the actual future amounts). Changes in purchasing power
+        due to inflation are not reflected.
       </p>
     </>
   );

@@ -12,26 +12,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    title: "支出内訳",
+    title: "Spending Breakdown",
     data: [
-      { name: "食費", value: 80000 },
-      { name: "住居費", value: 120000 },
-      { name: "光熱費", value: 20000 },
-      { name: "通信費", value: 15000 },
-      { name: "交通費", value: 10000 },
-      { name: "趣味・娯楽", value: 30000 },
+      { name: "Food", value: 80000 },
+      { name: "Housing", value: 120000 },
+      { name: "Utilities", value: 20000 },
+      { name: "Communication", value: 15000 },
+      { name: "Transportation", value: 10000 },
+      { name: "Hobbies & Entertainment", value: 30000 },
     ],
   },
 };
 
 export const WithDefaultColors: Story = {
   args: {
-    title: "資産構成",
+    title: "Asset Allocation",
     useCustomColors: false,
     data: [
-      { name: "預金", value: 5000000 },
-      { name: "株式", value: 3000000 },
-      { name: "投資信託", value: 2000000 },
+      { name: "Deposits", value: 5000000 },
+      { name: "Stocks", value: 3000000 },
+      { name: "Mutual Funds", value: 2000000 },
+    ],
+  },
+};
+
+export const LegendOnly: Story = {
+  args: {
+    title: "Spending Breakdown",
+    showLabels: false,
+    data: [
+      { name: "A category with a long name", value: 80000 },
+      { name: "Another category with a long name", value: 120000 },
     ],
   },
 };

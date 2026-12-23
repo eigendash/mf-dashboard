@@ -15,7 +15,7 @@ export async function AccountSummaryCard({ mfId, groupId }: AccountSummaryCardPr
   const account = await getAccountByMfId(mfId, groupId);
 
   if (!account) {
-    return <EmptyState icon={WalletIcon} title="サマリー" />;
+    return <EmptyState icon={WalletIcon} title="Summary" />;
   }
 
   const holdings = await getHoldingsByAccountId(account.id, groupId);
@@ -28,19 +28,19 @@ export async function AccountSummaryCard({ mfId, groupId }: AccountSummaryCardPr
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={WalletIcon}>サマリー</CardTitle>
+        <CardTitle icon={WalletIcon}>Summary</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div>
-            <MetricLabel title="総資産" />
+            <MetricLabel title="Total Assets" />
             <div>
               <AmountDisplay amount={account.totalAssets} size="2xl" weight="bold" />
             </div>
           </div>
           {holdingsTotal > 0 && (
             <div>
-              <MetricLabel title="保有資産" />
+              <MetricLabel title="Holdings" />
               <div>
                 <AmountDisplay amount={holdingsTotal} size="xl" weight="semibold" />
               </div>
@@ -48,7 +48,7 @@ export async function AccountSummaryCard({ mfId, groupId }: AccountSummaryCardPr
           )}
           {liabilitiesTotal > 0 && (
             <div>
-              <MetricLabel title="負債" />
+              <MetricLabel title="Liabilities" />
               <div>
                 <AmountDisplay
                   amount={-liabilitiesTotal}

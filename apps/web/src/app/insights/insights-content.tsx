@@ -8,6 +8,7 @@ import { InsightsSavingsCard } from "../../components/info/insights-savings-card
 import { InsightsSpendingCard } from "../../components/info/insights-spending-card";
 import { PageLayout } from "../../components/layout/page-layout";
 import { Card, CardContent } from "../../components/ui/card";
+import { formatDate } from "../../lib/format";
 
 interface InsightsContentProps {
   groupId?: string;
@@ -18,12 +19,12 @@ export async function InsightsContent({ groupId }: InsightsContentProps) {
 
   if (!analytics) {
     return (
-      <PageLayout title="財務インサイト">
+      <PageLayout title="Financial Insights">
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
             <Lightbulb className="mx-auto h-12 w-12 mb-4 opacity-50" />
-            <p>分析データがありません。</p>
-            <p className="text-sm mt-2">Crawler を実行すると財務分析が利用できます。</p>
+            <p>No analysis data available.</p>
+            <p className="text-sm mt-2">Run the crawler to enable financial analysis.</p>
           </CardContent>
         </Card>
       </PageLayout>
@@ -34,13 +35,17 @@ export async function InsightsContent({ groupId }: InsightsContentProps) {
 
   return (
     <PageLayout
-      title="財務インサイト"
-      options={date && <span className="text-sm text-muted-foreground">分析日: {date}</span>}
+      title="Financial Insights"
+      options={
+        date && (
+          <span className="text-sm text-muted-foreground">Analyzed on: {formatDate(date)}</span>
+        )
+      }
     >
       {insights?.summary && (
-        <Card className="mb-6 border-primary/20 bg-primary/5">
-          <CardContent className="py-4">
-            <p className="text-sm">{insights.summary}</p>
+        <Card>
+          <CardContent className="pt-4 sm:pt-6">
+            <p className="max-w-prose text-sm leading-relaxed">{insights.summary}</p>
           </CardContent>
         </Card>
       )}

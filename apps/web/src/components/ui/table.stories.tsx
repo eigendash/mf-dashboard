@@ -57,7 +57,7 @@ export const Empty: Story = {
       <TableBody>
         <TableRow>
           <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
-            データがありません
+            No data available
           </TableCell>
         </TableRow>
       </TableBody>

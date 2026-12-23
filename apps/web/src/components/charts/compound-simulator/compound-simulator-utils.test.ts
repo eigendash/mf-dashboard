@@ -22,28 +22,28 @@ import type { MonteCarloYearData } from "./simulate-monte-carlo";
 describe("getLabelMap", () => {
   test("returns tax-free labels when taxFree is true", () => {
     const map = getLabelMap(true);
-    expect(map.principal).toBe("元本");
-    expect(map.interest).toBe("運用益");
-    expect(map.tax).toBe("税金");
+    expect(map.principal).toBe("Principal");
+    expect(map.interest).toBe("Gains");
+    expect(map.tax).toBe("Tax");
   });
 
   test("returns taxed labels when taxFree is false", () => {
     const map = getLabelMap(false);
-    expect(map.interest).toBe("運用益（税引後）");
+    expect(map.interest).toBe("Gains (after tax)");
   });
 });
 
 describe("formatYAxisAmount", () => {
   test.each([
-    [0, "0万"],
-    [-1_000, "0万"],
-    [-5_000, "-1万"],
-    [99_999_999, "10000万"],
-    [-99_999_999, "-10000万"],
-    [100_000_000, "1億"],
-    [-100_000_000, "-1億"],
-    [125_000_000, "1.3億"],
-    [1_000_000_000, "10億"],
+    [0, "¥0"],
+    [-1_000, "-¥1K"],
+    [-5_000, "-¥5K"],
+    [99_999_999, "¥100M"],
+    [-99_999_999, "-¥100M"],
+    [100_000_000, "¥100M"],
+    [-100_000_000, "-¥100M"],
+    [125_000_000, "¥125M"],
+    [1_000_000_000, "¥1B"],
   ])("formats %d as %s", (value, expected) => {
     expect(formatYAxisAmount(value)).toBe(expected);
   });
@@ -80,29 +80,33 @@ describe("selectMilestones", () => {
 
 describe("getTimelinePattern", () => {
   test("contribution only", () => {
-    expect(getTimelinePattern(20, 20, 0)).toBe("積立のみ（積立20年）");
+    expect(getTimelinePattern(20, 20, 0)).toBe("Contribute only (Contributing 20 yr)");
   });
 
   test("contribution then withdrawal", () => {
-    expect(getTimelinePattern(20, 20, 25)).toBe("積立 → 切り崩し（積立20年・切り崩し25年）");
+    expect(getTimelinePattern(20, 20, 25)).toBe(
+      "Contribute → Withdraw (Contributing 20 yr · Withdrawing 25 yr)",
+    );
   });
 
   test("contribution then idle then withdrawal", () => {
     expect(getTimelinePattern(20, 30, 25)).toBe(
-      "積立 → 据え置き → 切り崩し（積立20年・据え置き10年・切り崩し25年）",
+      "Contribute → Hold → Withdraw (Contributing 20 yr · Holding 10 yr · Withdrawing 25 yr)",
     );
   });
 
   test("immediate withdrawal only (no contribution)", () => {
-    expect(getTimelinePattern(0, 0, 30)).toBe("切り崩しのみ（切り崩し30年）");
+    expect(getTimelinePattern(0, 0, 30)).toBe("Withdraw only (Withdrawing 30 yr)");
   });
 
   test("overlap: contribution and withdrawal at the same time", () => {
-    expect(getTimelinePattern(20, 10, 20)).toBe("積立+切り崩し（積立20年・切り崩し20年）");
+    expect(getTimelinePattern(20, 10, 20)).toBe(
+      "Contribute + Withdraw (Contributing 20 yr · Withdrawing 20 yr)",
+    );
   });
 
-  test("zero everything returns 積立のみ", () => {
-    expect(getTimelinePattern(0, 0, 0)).toBe("積立のみ");
+  test("zero everything returns Contribute only", () => {
+    expect(getTimelinePattern(0, 0, 0)).toBe("Contribute only");
   });
 });
 
@@ -472,28 +476,28 @@ describe("computeSecurityScore", () => {
 });
 
 describe("getSecurityLabel", () => {
-  test("returns 非常に安心 for score >= 95", () => {
-    expect(getSecurityLabel(95)).toEqual({ label: "非常に安心", level: "safe" });
-    expect(getSecurityLabel(100)).toEqual({ label: "非常に安心", level: "safe" });
+  test("returns Very Safe for score >= 95", () => {
+    expect(getSecurityLabel(95)).toEqual({ label: "Very Safe", level: "safe" });
+    expect(getSecurityLabel(100)).toEqual({ label: "Very Safe", level: "safe" });
   });
 
-  test("returns 安心 for score >= 80", () => {
-    expect(getSecurityLabel(80)).toEqual({ label: "安心", level: "safe" });
-    expect(getSecurityLabel(94)).toEqual({ label: "安心", level: "safe" });
+  test("returns Safe for score >= 80", () => {
+    expect(getSecurityLabel(80)).toEqual({ label: "Safe", level: "safe" });
+    expect(getSecurityLabel(94)).toEqual({ label: "Safe", level: "safe" });
   });
 
-  test("returns やや注意 for score >= 60", () => {
-    expect(getSecurityLabel(60)).toEqual({ label: "やや注意", level: "caution" });
-    expect(getSecurityLabel(79)).toEqual({ label: "やや注意", level: "caution" });
+  test("returns Slight Caution for score >= 60", () => {
+    expect(getSecurityLabel(60)).toEqual({ label: "Slight Caution", level: "caution" });
+    expect(getSecurityLabel(79)).toEqual({ label: "Slight Caution", level: "caution" });
   });
 
-  test("returns 注意 for score >= 40", () => {
-    expect(getSecurityLabel(40)).toEqual({ label: "注意", level: "warning" });
-    expect(getSecurityLabel(59)).toEqual({ label: "注意", level: "warning" });
+  test("returns Caution for score >= 40", () => {
+    expect(getSecurityLabel(40)).toEqual({ label: "Caution", level: "warning" });
+    expect(getSecurityLabel(59)).toEqual({ label: "Caution", level: "warning" });
   });
 
-  test("returns 要見直し for score < 40", () => {
-    expect(getSecurityLabel(39)).toEqual({ label: "要見直し", level: "danger" });
-    expect(getSecurityLabel(0)).toEqual({ label: "要見直し", level: "danger" });
+  test("returns Needs Review for score < 40", () => {
+    expect(getSecurityLabel(39)).toEqual({ label: "Needs Review", level: "danger" });
+    expect(getSecurityLabel(0)).toEqual({ label: "Needs Review", level: "danger" });
   });
 });

@@ -40,8 +40,9 @@ export function createBreakdowns(
   categories: NamedValue[],
   type: "income" | "expense",
   transactions: BreakdownTransaction[],
+  maxItems?: number,
 ): CategoryBreakdown[] {
-  const consolidated = consolidateCategories(categories);
+  const consolidated = consolidateCategories(categories, maxItems);
   const visibleNames = new Set(
     consolidated.filter((category) => category.name !== "その他").map((category) => category.name),
   );

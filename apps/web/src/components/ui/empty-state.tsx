@@ -12,7 +12,7 @@ interface EmptyStateProps {
 export function EmptyState({
   icon,
   title,
-  message = "データがありません",
+  message = "No data available",
   className,
 }: EmptyStateProps) {
   const body = (

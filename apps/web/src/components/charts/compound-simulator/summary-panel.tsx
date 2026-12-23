@@ -1,6 +1,6 @@
 import { CircleHelp } from "lucide-react";
 import type { ReactNode } from "react";
-import { formatCurrency } from "../../../lib/format";
+import { formatCompactCurrency, formatCurrency } from "../../../lib/format";
 import { MetricLabel } from "../../ui/metric-label";
 import { Tooltip as UiTooltip } from "../../ui/tooltip";
 import type { YearlyProjection } from "./calculate-compound";
@@ -85,18 +85,21 @@ export function SummaryPanel({
 
         <div className={`grid gap-4 grid-cols-2 ${taxFree ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
           <div>
-            <MetricLabel title="元本合計" description="初期投資額 + 月額積立額の合計" />
+            <MetricLabel
+              title="Total principal"
+              description="Initial investment + total monthly contributions"
+            />
             <div className="text-lg font-semibold">
               {formatCurrency(contributionEnd?.principal ?? 0)}
             </div>
           </div>
           <div>
             <MetricLabel
-              title={taxFree ? "運用益" : "運用益（税引後）"}
+              title={taxFree ? "Gains" : "Gains (after tax)"}
               description={
                 taxFree
-                  ? "複利で得られる利益（非課税）"
-                  : "複利で得られる利益から税金を差し引いた額"
+                  ? "Profit earned through compounding (tax-free)"
+                  : "Profit earned through compounding, minus taxes"
               }
             />
             <div className="text-lg font-semibold text-balance-positive">
@@ -106,12 +109,12 @@ export function SummaryPanel({
           {!taxFree && (
             <div>
               <MetricLabel
-                title="税金"
+                title="Tax"
                 description={
                   <>
-                    運用益 × 20.315%
+                    Gains × 20.315%
                     <br />
-                    （所得税15.315% + 住民税5%）
+                    (Income tax 15.315% + resident tax 5%)
                   </>
                 }
               />
@@ -122,8 +125,10 @@ export function SummaryPanel({
           )}
           <div>
             <MetricLabel
-              title={taxFree ? "合計" : "手取り合計"}
-              description={taxFree ? "元本合計 + 運用益" : "元本合計 + 運用益（税引後）"}
+              title={taxFree ? "Total" : "Total after tax"}
+              description={
+                taxFree ? "Total principal + gains" : "Total principal + gains (after tax)"
+              }
             />
             <div className="text-lg font-semibold">
               {formatCurrency(contributionEnd?.total ?? 0)}
@@ -138,8 +143,8 @@ export function SummaryPanel({
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
                 <MetricLabel
-                  title="切り崩し後の残額"
-                  description="5,000回モンテカルロ・シミュレーションの結果。選択したパーセンタイルに応じた残額を表示します"
+                  title="Remaining balance after withdrawals"
+                  description="Result of a 5,000-run Monte Carlo simulation. Shows the remaining balance for the selected percentile"
                 />
                 <div className="text-lg font-semibold">
                   {formatCurrency(mcDrawdownEndValue ?? 0)}
@@ -147,8 +152,8 @@ export function SummaryPanel({
               </div>
               <div>
                 <MetricLabel
-                  title="総引出額"
-                  description="各年の引出額の合計（税引前の手取り額）"
+                  title="Total withdrawn"
+                  description="Sum of each year's withdrawals (take-home amount, before tax)"
                 />
                 <div className="text-lg font-semibold text-expense">
                   {formatCurrency(totalWithdrawalAmount)}
@@ -156,8 +161,8 @@ export function SummaryPanel({
               </div>
               <div>
                 <MetricLabel
-                  title="元本割れ確率"
-                  description="投資した元本を回収できない確率。5,000回シミュレーションのうち、残額と累計引出額の合計が投入元本を下回ったシナリオの割合"
+                  title="Probability of loss"
+                  description="Probability of not recovering the invested principal. The share of the 5,000 simulations in which the remaining balance plus cumulative withdrawals ended below the principal invested"
                 />
                 <div
                   className={`text-lg font-semibold ${
@@ -173,24 +178,31 @@ export function SummaryPanel({
               </div>
               <div>
                 <MetricLabel
-                  title="枯渇確率"
+                  title="Depletion probability"
                   description={
                     <div className="space-y-1.5">
                       <p>
-                        資金が完全にゼロになる確率。5,000回シミュレーションのうち、切り崩し期間中に資金がゼロになったシナリオの割合。
+                        Probability that funds run out completely. The share of the 5,000
+                        simulations in which funds hit zero during the withdrawal period.
                       </p>
-                      <p className="font-medium">枯渇リスクが高まる要因</p>
+                      <p className="font-medium">What raises depletion risk</p>
                       <ul className="list-disc space-y-0.5 pl-3">
-                        {!taxFree && <li>手取り額に加え課税分が追加で引かれ、実引出率が上昇</li>}
+                        {!taxFree && (
+                          <li>
+                            Taxes are withdrawn on top of the take-home amount, raising the
+                            effective withdrawal rate
+                          </li>
+                        )}
                         <li>
-                          実質リターン = 名目リターン − インフレ率 − σ²/2
-                          のため、見た目の利回りより低い
+                          Real return = nominal return − inflation − σ²/2, so it is lower than the
+                          headline yield
                         </li>
-                        <li>引出率が実質リターンを上回ると元本が目減り</li>
-                        <li>30年超の長期では下落の影響が累積</li>
+                        <li>Principal shrinks when the withdrawal rate exceeds the real return</li>
+                        <li>Over horizons beyond 30 years, the impact of downturns accumulates</li>
                       </ul>
                       <p className="text-muted-foreground">
-                        4%ルールは米国株式中心・30年・税引前が前提です
+                        The 4% rule assumes mostly US equities, a 30-year horizon, and pre-tax
+                        figures
                       </p>
                     </div>
                   }
@@ -234,7 +246,7 @@ function PercentileSelector({
 }) {
   return (
     <div className="flex items-center justify-end gap-1">
-      <span className="mr-1 text-xs text-muted-foreground">悲観</span>
+      <span className="mr-1 text-xs text-muted-foreground">Pessimistic</span>
       {(["p10", "p25", "p50", "p75", "p90"] as const).map((p) => (
         <button
           key={p}
@@ -249,10 +261,10 @@ function PercentileSelector({
           {p}
         </button>
       ))}
-      <span className="ml-1 text-xs text-muted-foreground">楽観</span>
+      <span className="ml-1 text-xs text-muted-foreground">Optimistic</span>
       <UiTooltip
-        content="p50（中央値）は半数のシナリオがこの値以上になることを意味します。p10は最悪に近いケース、p90は最良に近いケースです"
-        aria-label="パーセンタイルの説明"
+        content="p50 (median) means half of the scenarios end at or above this value. p10 is close to the worst case and p90 is close to the best case"
+        aria-label="About percentiles"
       >
         <CircleHelp className="ml-1 h-3.5 w-3.5 text-muted-foreground/60" />
       </UiTooltip>
@@ -274,7 +286,7 @@ function DistributionBars({
   return (
     <div className="mt-4">
       <p className="mb-2 text-xs font-medium text-muted-foreground">
-        シミュレーション終了時の資産分布（5,000パス）
+        Distribution of assets at the end of the simulation (5,000 paths)
       </p>
       <div key={distribution.map((b) => b.count).join(",")} className="space-y-0.5">
         {bins.map((bin, i) => {
@@ -282,10 +294,10 @@ function DistributionBars({
           const isActive = i === activeBinIdx;
           const isLastBin = !bin.isDepleted && i === bins.length - 1;
           const label = bin.isDepleted
-            ? "0円(枯渇)"
+            ? "¥0 (depleted)"
             : isLastBin
-              ? `${formatBin(bin.rangeEnd)}〜`
-              : `〜${formatBin(bin.rangeEnd)}`;
+              ? `${formatBin(bin.rangeEnd)}+`
+              : `≤${formatBin(bin.rangeEnd)}`;
           return (
             <div key={i} className="flex items-center gap-2 text-xs">
               <span
@@ -333,7 +345,5 @@ function findActiveDistributionBin(
 }
 
 function formatBin(value: number): string {
-  return value >= 100_000_000
-    ? `${(value / 100_000_000).toFixed(1)}億`
-    : `${Math.round(value / 10_000).toLocaleString("ja-JP")}万`;
+  return formatCompactCurrency(value);
 }

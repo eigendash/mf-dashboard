@@ -50,7 +50,7 @@ describe("Header", () => {
       </SidebarProvider>,
     );
 
-    expect(screen.getByRole("button", { name: "更新サービス未接続" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Refresh service not connected" })).not.toBeNull();
   });
 
   it("shows the update time for the group selected by the URL", () => {
@@ -66,7 +66,7 @@ describe("Header", () => {
     expect(
       screen.getByText((_content, element) => element?.tagName === "TIME").getAttribute("datetime"),
     ).toBe("2025-04-30T15:20:00");
-    expect(screen.getByRole("button", { name: "更新サービス未接続" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Refresh service not connected" })).not.toBeNull();
   });
 
   it("falls back to the default group when the URL group is unknown", () => {
@@ -82,7 +82,7 @@ describe("Header", () => {
     expect(
       screen.getByText((_content, element) => element?.tagName === "TIME").getAttribute("datetime"),
     ).toBe("2025-04-30T10:30:00");
-    expect(screen.getByRole("button", { name: "更新サービス未接続" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Refresh service not connected" })).not.toBeNull();
   });
 
   it("uses the configured base path for the logo", () => {
@@ -95,7 +95,7 @@ describe("Header", () => {
     );
 
     const imageUrl = new URL(
-      screen.getByRole("img", { name: "Logo" }).getAttribute("src") ?? "",
+      screen.getByRole("img", { name: "Go to dashboard" }).getAttribute("src") ?? "",
       "http://localhost",
     );
     expect(imageUrl.searchParams.get("url")).toBe("/dashboard/logo.png");

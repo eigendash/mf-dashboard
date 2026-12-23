@@ -16,21 +16,22 @@ export default function Error({
         <CardContent className="text-center py-12 space-y-5">
           <Image
             src={withBasePath("/cry.png")}
-            alt="エラーが発生しました"
+            alt="An error occurred"
             width={120}
             height={120}
             loading="eager"
             className="mx-auto mb-4 rounded-full"
           />
-          <h1 className="text-2xl font-bold text-foreground">エラーが発生しました</h1>
+          <h1 className="text-2xl font-bold text-foreground">An error occurred</h1>
           <p className="text-muted-foreground">
-            データの読み込み中にエラーが発生しました。データベースが正しく設定されているか確認してください。
+            An error occurred while loading data. Please check that the database is set up
+            correctly.
           </p>
           <button
             onClick={reset}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            再試行
+            Try again
           </button>
         </CardContent>
       </Card>

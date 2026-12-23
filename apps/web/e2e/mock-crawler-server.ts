@@ -15,7 +15,7 @@ const currentAuthentication = {
   timelineItemId: "authentication",
   ...authenticationDetails,
 };
-const authenticationFailure = { code: "auth_failed", message: "E2E用の認証エラー" } as const;
+const authenticationFailure = { code: "auth_failed", message: "E2E authentication error" } as const;
 
 type MockState = Record<string, unknown> & { running: boolean };
 

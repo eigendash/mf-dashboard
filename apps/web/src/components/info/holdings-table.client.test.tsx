@@ -173,9 +173,9 @@ describe("filterCategories", () => {
 
 describe("HoldingsTableTotal", () => {
   it.each([
-    ["全件", "__all__", "800円"],
-    ["一致する金融機関", "金融機関 A", "300円"],
-    ["一致しない金融機関", "金融機関 C", "0円"],
+    ["全件", "__all__", "¥800"],
+    ["一致する金融機関", "金融機関 A", "¥300"],
+    ["一致しない金融機関", "金融機関 C", "¥0"],
   ])("%sの合計を表示する", (_label, selectedFilter, expected) => {
     render(
       <HoldingsFilterProvider>
@@ -207,7 +207,7 @@ describe("HoldingsTableTotal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "含み損に絞る" }));
 
-    expect(screen.getByText("100円")).not.toBeNull();
+    expect(screen.getByText("¥100")).not.toBeNull();
   });
 });
 
@@ -265,7 +265,7 @@ describe("HoldingsTableClient", () => {
       </HoldingsFilterProvider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "次のページ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(screen.getByText("絞り込み後の銘柄")).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "金融機関 B に絞る" }));
@@ -273,7 +273,7 @@ describe("HoldingsTableClient", () => {
     await waitFor(() => {
       expect(screen.getByText("絞り込み後の銘柄")).not.toBeNull();
     });
-    expect(screen.queryByRole("button", { name: "次のページ" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
   });
 });
 
@@ -323,7 +323,7 @@ describe("UnrealizedGainCardClient", () => {
   });
 
   it.each([
-    ["損益すべて", "all" as const, 3],
+    ["All gains & losses", "all" as const, 3],
     ["含み益", "gain" as const, 6],
     ["含み損", "loss" as const, 6],
   ])("%sではランキング上限を切り替える", (_label, gainFilter, expected) => {
@@ -375,10 +375,10 @@ describe("UnrealizedGainCardClient", () => {
 
     const selects = screen.getAllByRole("combobox");
     expect(selects).toHaveLength(2);
-    expect(selects[0].getAttribute("aria-label")).toBe("損益を選択");
-    expect(selects[0].textContent).toBe("損益すべて");
-    expect(selects[1].getAttribute("aria-label")).toBe("金融機関を選択");
-    expect(selects[1].textContent).toBe("金融機関すべて");
+    expect(selects[0].getAttribute("aria-label")).toBe("Select gain/loss filter");
+    expect(selects[0].textContent).toBe("All gains & losses");
+    expect(selects[1].getAttribute("aria-label")).toBe("Select institution");
+    expect(selects[1].textContent).toBe("All institutions");
     expect(selects[0].parentElement?.classList.contains("self-end")).toBe(true);
     expect(selects[0].parentElement?.classList.contains("sm:self-auto")).toBe(true);
   });

@@ -1,3 +1,7 @@
+"use client";
+
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { cn } from "../../lib/utils";
 
 interface PeriodToggleOption<T extends string> {
@@ -19,21 +23,26 @@ export function PeriodToggle<T extends string>({
   className,
 }: PeriodToggleProps<T>) {
   return (
-    <div className={cn("flex flex-wrap gap-1", className)}>
-      {options.map((opt) => (
-        <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
+    <ToggleGroup
+      aria-label="Period"
+      value={[value]}
+      // One option always stays selected.
+      onValueChange={(next) => next[0] && onChange(next[0] as T)}
+      className={cn("inline-flex flex-wrap rounded-lg bg-muted p-1", className)}
+    >
+      {options.map((option) => (
+        <Toggle
+          key={option.value}
+          value={option.value}
           className={cn(
-            "px-3 py-1 text-xs rounded-md transition-colors font-semibold cursor-pointer whitespace-nowrap",
-            value === opt.value
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted text-muted-foreground hover:bg-muted/80",
+            "h-7 cursor-pointer rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors",
+            "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "data-[pressed]:bg-background data-[pressed]:text-foreground data-[pressed]:shadow-sm",
           )}
         >
-          {opt.label}
-        </button>
+          {option.label}
+        </Toggle>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }

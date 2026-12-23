@@ -12,8 +12,8 @@ interface CategoryBreakdownProps {
 }
 
 const CONFIG = {
-  income: { title: "収入内訳" },
-  expense: { title: "支出内訳" },
+  income: { title: "Income Breakdown" },
+  expense: { title: "Expense Breakdown" },
 } as const;
 
 function getPreviousMonth(monthStr: string): string {

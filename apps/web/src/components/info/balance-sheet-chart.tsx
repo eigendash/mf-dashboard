@@ -17,7 +17,7 @@ export async function BalanceSheetChart({ groupId }: BalanceSheetChartProps) {
   const totalAssets = await getLatestTotalAssets(groupId);
 
   if (totalAssets === null) {
-    return <EmptyState icon={Scale} title="バランスシート" />;
+    return <EmptyState icon={Scale} title="Balance Sheet" />;
   }
 
   const totalLiabilities = liabilities.reduce((sum, l) => sum + l.amount, 0);

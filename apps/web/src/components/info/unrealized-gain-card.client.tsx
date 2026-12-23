@@ -2,6 +2,7 @@
 
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { displayName } from "../../lib/i18n-names";
 import { TreemapChart } from "../charts/treemap-chart";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
@@ -74,9 +75,9 @@ function groupSmallHoldings(
 
 const ALL_FILTER = "__all__";
 const GAIN_FILTER_OPTIONS: Array<{ value: GainFilter; label: string }> = [
-  { value: "all", label: "損益すべて" },
-  { value: "gain", label: "含み益" },
-  { value: "loss", label: "含み損" },
+  { value: "all", label: "All gains & losses" },
+  { value: "gain", label: "Unrealized gains" },
+  { value: "loss", label: "Unrealized losses" },
 ];
 
 export function matchesGainFilter(gain: number | null, gainFilter: GainFilter): boolean {
@@ -188,7 +189,7 @@ export function UnrealizedGainCardClient({
 
   const treemapData = groupSmallHoldings(filteredHoldings, totalMarketValue);
 
-  const selectOptions = [{ value: ALL_FILTER, label: "金融機関すべて" }, ...filterOptions];
+  const selectOptions = [{ value: ALL_FILTER, label: "All institutions" }, ...filterOptions];
   const rankingLimit = getRankingLimit(gainFilter);
 
   // Sort by gain for top/bottom lists
@@ -203,7 +204,7 @@ export function UnrealizedGainCardClient({
     <Card>
       <CardHeader>
         <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-          <CardTitle icon={TrendingUp}>含み損益</CardTitle>
+          <CardTitle icon={TrendingUp}>Unrealized Gain/Loss</CardTitle>
           {!hideFilter && (
             <div className="flex items-center gap-2 self-end sm:self-auto">
               <Select
@@ -211,7 +212,7 @@ export function UnrealizedGainCardClient({
                 value={gainFilter}
                 onChange={(value) => setGainFilter(value as GainFilter)}
                 className="w-auto min-w-[100px] h-8 text-xs"
-                aria-label="損益を選択"
+                aria-label="Select gain/loss filter"
               />
               {filterOptions.length > 1 && (
                 <Select
@@ -219,7 +220,7 @@ export function UnrealizedGainCardClient({
                   value={selectedFilter}
                   onChange={setSelectedFilter}
                   className="w-auto min-w-[140px] h-8 text-xs"
-                  aria-label="金融機関を選択"
+                  aria-label="Select institution"
                 />
               )}
             </div>
@@ -230,7 +231,7 @@ export function UnrealizedGainCardClient({
         {/* Summary row */}
         <div className="grid grid-cols-3 gap-4 text-xs sm:text-sm">
           <div>
-            <MetricLabel title="含み損益合計" className="text-xs sm:text-sm" />
+            <MetricLabel title="Total Unrealized Gain/Loss" className="text-xs sm:text-sm" />
             <AmountDisplay
               amount={totalGain}
               type="balance"
@@ -240,11 +241,11 @@ export function UnrealizedGainCardClient({
             />
           </div>
           <div>
-            <MetricLabel title="評価額合計" className="text-xs sm:text-sm" />
+            <MetricLabel title="Total Market Value" className="text-xs sm:text-sm" />
             <AmountDisplay amount={totalMarketValue} size="lg" className="text-base sm:text-lg" />
           </div>
           <div>
-            <MetricLabel title="取得価額合計" className="text-xs sm:text-sm" />
+            <MetricLabel title="Total Cost Basis" className="text-xs sm:text-sm" />
             <AmountDisplay amount={totalCostBasis} size="lg" className="text-base sm:text-lg" />
           </div>
         </div>
@@ -253,7 +254,7 @@ export function UnrealizedGainCardClient({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Treemap */}
           <div>
-            <p className="text-sm font-bold mb-2">保有銘柄 (評価額)</p>
+            <p className="text-sm font-bold mb-2">Holdings (Market Value)</p>
             <TreemapChart data={treemapData} height={180} />
           </div>
 
@@ -264,12 +265,12 @@ export function UnrealizedGainCardClient({
               <div>
                 <p className="text-sm font-bold mb-2 flex items-center gap-1">
                   <TrendingUp className="h-3 w-3 text-balance-positive" />
-                  含み益上位
+                  Top Gainers
                 </p>
                 <div className="space-y-1.5">
                   {topGainers.map((h, i) => (
                     <div key={`${h.name}-${i}`} className="flex items-center text-sm">
-                      <span className="truncate min-w-0 flex-1">{h.name}</span>
+                      <span className="truncate min-w-0 flex-1">{displayName(h.name)}</span>
                       <AmountDisplay
                         amount={h.unrealizedGain}
                         type="balance"
@@ -290,12 +291,12 @@ export function UnrealizedGainCardClient({
               <div>
                 <p className="text-sm font-bold mb-2 flex items-center gap-1">
                   <TrendingDown className="h-3 w-3 text-balance-negative" />
-                  含み損上位
+                  Top Losers
                 </p>
                 <div className="space-y-1.5">
                   {topLosers.map((h, i) => (
                     <div key={`${h.name}-${i}`} className="flex items-center text-sm">
-                      <span className="truncate min-w-0 flex-1">{h.name}</span>
+                      <span className="truncate min-w-0 flex-1">{displayName(h.name)}</span>
                       <AmountDisplay
                         amount={h.unrealizedGain}
                         type="balance"

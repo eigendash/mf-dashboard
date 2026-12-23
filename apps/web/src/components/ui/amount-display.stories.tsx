@@ -76,17 +76,17 @@ export const WeightBold: Story = {
 
 // サイズ + ウェイト組み合わせ（実際の使用例）
 export const LargeBoldIncome: Story = {
-  name: "2xl + bold（累計収入）",
+  name: "2xl + bold（Total Income）",
   args: { amount: 5000000, type: "income", size: "2xl", weight: "bold" },
 };
 
 export const LargeBoldExpense: Story = {
-  name: "2xl + bold（累計支出）",
+  name: "2xl + bold（Total Expenses）",
   args: { amount: 3000000, type: "expense", size: "2xl", weight: "bold" },
 };
 
 export const LargeBoldBalance: Story = {
-  name: "2xl + bold（累計収支）",
+  name: "2xl + bold（Net Cash Flow）",
   args: { amount: 2000000, type: "balance", size: "2xl", weight: "bold" },
 };
 
@@ -138,7 +138,7 @@ export const WithoutUnitNegative: Story = {
   args: { amount: -30000, type: "balance", showUnit: false },
 };
 
-// 反転（inverse）- 支出の減少は良いこと
+// 反転（inverse）- Expenseの減少は良いこと
 export const InversePositive: Story = {
   name: "反転（プラス→赤）",
   args: { amount: 10000, type: "balance", inverse: true, showSign: true },

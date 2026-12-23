@@ -18,9 +18,9 @@ export const Default: Story = {
         aria-label="緊急予備資金の説明"
         content={
           <div className="space-y-1">
-            <div className="font-medium">流動資産 ÷ 月平均支出</div>
+            <div className="font-medium">流動Assets ÷ 月平均Expense</div>
             <div>
-              収入がゼロになった場合に、現在の流動資産（預金・現金等）で何ヶ月生活できるかを示します。
+              Incomeがゼロになった場合に、現在の流動Assets（預金・現金等）で何ヶ月生活できるかを示します。
               一般的に6ヶ月分以上が目安です。
             </div>
           </div>

@@ -30,7 +30,7 @@ export async function generateMetadata({
   const { id, groupId } = await params;
   const account = await getAccountByMfId(id, groupId);
   return {
-    title: account?.name ?? "アカウント詳細",
+    title: account?.name ?? "Account Details",
   };
 }
 

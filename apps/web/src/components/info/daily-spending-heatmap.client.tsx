@@ -21,7 +21,7 @@ interface DailySpendingHeatmapClientProps {
   dailyData: DailyData[];
 }
 
-const WEEKDAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
+const WEEKDAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 const INTENSITY_CLASSES = [
   "bg-muted",

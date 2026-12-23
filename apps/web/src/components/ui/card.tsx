@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, HTMLAttributes, Ref } from "react";
 import { cn } from "../../lib/utils";
 
-const cardBaseClassName = "rounded-xl border bg-card text-card-foreground shadow-sm";
+const cardBaseClassName = "rounded-xl border bg-card text-card-foreground shadow-xs";
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   href?: string;
@@ -84,21 +84,21 @@ function CardHeader({ className, action, children, ref, ...props }: CardHeaderPr
   );
 }
 
-interface CardTitleProps extends HTMLAttributes<HTMLDivElement> {
+interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   icon: LucideIcon;
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLHeadingElement>;
 }
 
 function CardTitle({ className, icon: Icon, children, ref, ...props }: CardTitleProps) {
   return (
-    <div
+    <h2
       ref={ref}
-      className={cn("flex items-center gap-2 font-bold leading-none tracking-tight", className)}
+      className={cn("flex items-center gap-2 font-semibold leading-none tracking-tight", className)}
       {...props}
     >
-      <Icon className="h-5 w-5 text-primary shrink-0" />
+      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       {children}
-    </div>
+    </h2>
   );
 }
 

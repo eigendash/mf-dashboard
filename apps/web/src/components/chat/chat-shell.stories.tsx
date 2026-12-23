@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 const response = {
   id: "assistant-response",
   role: "assistant" as const,
-  parts: [{ type: "text" as const, text: "6月10日の支出は合計3,200円でした。" }],
+  parts: [{ type: "text" as const, text: "6月10日のExpenseは合計3,200円でした。" }],
 };
 
 export const Closed: Story = {
@@ -53,12 +53,12 @@ export const ClearHistory: Story = {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
 
-    await userEvent.click(canvas.getByRole("button", { name: "チャットをクリア" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Clear chat" }));
     await expect(page.getByRole("dialog")).toBeInTheDocument();
-    await expect(page.getByText("チャットをクリアしますか？")).toBeInTheDocument();
-    await userEvent.click(page.getByRole("button", { name: "クリア" }));
+    await expect(page.getByText("Clear chat?")).toBeInTheDocument();
+    await userEvent.click(page.getByRole("button", { name: "Clear" }));
     await expect(canvas.queryByText(response.parts[0].text)).not.toBeInTheDocument();
-    await expect(canvas.getByText("家計の相談を始めましょう")).toBeInTheDocument();
+    await expect(canvas.getByText("Start a conversation about your finances")).toBeInTheDocument();
   },
 };
 
@@ -70,10 +70,10 @@ export const Interaction: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "家計AIチャットを開く" });
+    const trigger = canvas.getByRole("button", { name: "Open finance AI chat" });
 
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await expect(canvas.getByLabelText("家計AIチャット")).toHaveAttribute("aria-hidden", "false");
+    await expect(canvas.getByLabelText("Finance AI chat")).toHaveAttribute("aria-hidden", "false");
   },
 };

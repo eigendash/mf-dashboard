@@ -18,10 +18,10 @@ describe("AssetHistoryTooltip", () => {
       />,
     );
 
-    expect(screen.getByText("2026/7/26")).toBeTruthy();
-    expect(screen.getByText("1,000円")).toBeTruthy();
-    expect(screen.getByText("投資信託")).toBeTruthy();
-    expect(screen.getByText("400円")).toBeTruthy();
+    expect(screen.getByText("Jul 26, 2026")).toBeTruthy();
+    expect(screen.getByText("¥1,000")).toBeTruthy();
+    expect(screen.getByText("Mutual Funds")).toBeTruthy();
+    expect(screen.getByText("¥400")).toBeTruthy();
     expect(screen.queryByText("総資産")).toBeNull();
   });
 
@@ -35,10 +35,10 @@ describe("AssetHistoryTooltip", () => {
       />,
     );
 
-    expect(screen.getByText("2026/7/26")).toBeTruthy();
-    expect(screen.getByText("投資信託")).toBeTruthy();
-    expect(screen.getByText("400円")).toBeTruthy();
-    expect(screen.queryByText("1,000円")).toBeNull();
+    expect(screen.getByText("Jul 26, 2026")).toBeTruthy();
+    expect(screen.getByText("Mutual Funds")).toBeTruthy();
+    expect(screen.getByText("¥400")).toBeTruthy();
+    expect(screen.queryByText("¥1,000")).toBeNull();
   });
 
   it("カテゴリを金額の降順で表示する", () => {
@@ -56,8 +56,10 @@ describe("AssetHistoryTooltip", () => {
     );
 
     expect(
-      screen.getAllByText(/^(暗号資産|年金|預金・現金)$/).map((element) => element.textContent),
-    ).toEqual(["暗号資産", "年金", "預金・現金"]);
+      screen
+        .getAllByText(/^(Crypto|Pension|Deposits & Cash)$/)
+        .map((element) => element.textContent),
+    ).toEqual(["Crypto", "Pension", "Deposits & Cash"]);
   });
 });
 

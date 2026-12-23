@@ -1,36 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { roundToNice, getCutoffDate, filterDataByPeriod } from "./chart";
+import { buildZeroBasedTicks, getCutoffDate, filterDataByPeriod } from "./chart";
 
-describe("roundToNice", () => {
-  it("returns minimum value for zero or negative", () => {
-    expect(roundToNice(0)).toBe(100000);
-    expect(roundToNice(-100)).toBe(100000);
+describe("buildZeroBasedTicks", () => {
+  it("always has a tick at zero", () => {
+    expect(buildZeroBasedTicks(-1200, 900)).toEqual([-1500, -1000, -500, 0, 500, 1000]);
+    expect(buildZeroBasedTicks(0, 900)).toEqual([0, 200, 400, 600, 800, 1000]);
   });
 
-  it("rounds small values correctly", () => {
-    expect(roundToNice(1)).toBe(1);
-    expect(roundToNice(1.1)).toBe(1.2);
-    expect(roundToNice(1.3)).toBe(1.5);
-    expect(roundToNice(1.8)).toBe(2);
-    expect(roundToNice(2.3)).toBe(2.5);
-    expect(roundToNice(2.8)).toBe(3);
-  });
-
-  it("handles different magnitudes", () => {
-    expect(roundToNice(85)).toBe(100); // 8.5 -> 10 -> 100
-    expect(roundToNice(850)).toBe(1000);
-    expect(roundToNice(8500)).toBe(10000);
-
-    expect(roundToNice(120)).toBe(120); // 1.2 -> 1.2 -> 120
-    expect(roundToNice(150)).toBe(150);
-    expect(roundToNice(180)).toBe(200);
-  });
-
-  it("handles realistic income/expense values", () => {
-    expect(roundToNice(250000)).toBe(250000); // 25万 -> 2.5 * 100000
-    expect(roundToNice(380000)).toBe(400000); // 38万 -> 4 * 100000
-    expect(roundToNice(1200000)).toBe(1200000); // 120万 -> 1.2 * 1000000
-    expect(roundToNice(1800000)).toBe(2000000); // 180万 -> 2 * 1000000
+  it("handles no data", () => {
+    expect(buildZeroBasedTicks(0, 0)).toEqual([0]);
   });
 });
 

@@ -56,22 +56,21 @@ export function SecurityScore({
         <div>
           <div className={`text-sm font-semibold ${colorClass}`}>{label}</div>
           <MetricLabel
-            title="安心度スコア(0〜100)"
+            title="Safety Score (0-100)"
             description={
               <div className="space-y-1.5">
-                <p>5,000回モンテカルロ・シミュレーションに基づくスコア。</p>
-                <p className="font-medium">計算方法</p>
+                <p>Score based on a 5,000-run Monte Carlo simulation.</p>
+                <p className="font-medium">How it is calculated</p>
                 <ul className="list-disc space-y-0.5 pl-3">
-                  <li>ベース: (1 - 枯渇確率) x 100</li>
-                  <li>元本割れ確率が高いほど減点(最大-20pt)</li>
-                  <li>中央値が0(半数以上で枯渇)の場合、上限10に制限</li>
+                  <li>Base: (1 - depletion probability) x 100</li>
+                  <li>
+                    Deducted when the chance of ending below principal is high (up to -20 pts)
+                  </li>
+                  <li>Capped at 10 if the median is 0 (funds run out in half or more of runs)</li>
                 </ul>
                 <p>
-                  この感度分析テーブルでは、
-                  {isRateMode
-                    ? "引出率を変えた場合の安心度の変化"
-                    : "積立額を変えた場合の安心度の変化"}
-                  を確認できます。
+                  This sensitivity table shows how the score changes when you vary
+                  {isRateMode ? "the withdrawal rate." : "the monthly contribution."}
                 </p>
               </div>
             }
@@ -83,8 +82,8 @@ export function SecurityScore({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground">
                   {isRateMode && safeRow.withdrawalRate != null
-                    ? `引出率を${safeRow.withdrawalRate}%に下げると安心`
-                    : `あと+${formatCurrency(safeRow.monthlyContribution - currentMonthly)}/月`}
+                    ? `Lower the withdrawal rate to ${safeRow.withdrawalRate}% to be safe`
+                    : `${formatCurrency(safeRow.monthlyContribution - currentMonthly, true)}/mo more needed`}
                 </span>
                 {isRateMode && safeRow.withdrawalRate != null && onApplyRate ? (
                   <button
@@ -92,7 +91,7 @@ export function SecurityScore({
                     onClick={() => onApplyRate(safeRow.withdrawalRate!)}
                     className="shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                   >
-                    {safeRow.withdrawalRate}%に変更
+                    Change to {safeRow.withdrawalRate}%
                   </button>
                 ) : !isRateMode && onApplyMonthly ? (
                   <button
@@ -100,15 +99,15 @@ export function SecurityScore({
                     onClick={() => onApplyMonthly(safeRow.monthlyContribution)}
                     className="shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                   >
-                    月{formatCurrency(safeRow.monthlyContribution)}に変更
+                    Change to {formatCurrency(safeRow.monthlyContribution)}/mo
                   </button>
                 ) : null}
               </div>
             ) : (
               <span className="text-xs text-muted-foreground">
                 {isRateMode
-                  ? "引出率の大幅な引き下げが必要です"
-                  : "積立額の大幅な増額または生活費の見直しが必要です"}
+                  ? "A substantial reduction in the withdrawal rate is needed"
+                  : "A substantial increase in contributions or a review of living expenses is needed"}
               </span>
             )}
           </div>

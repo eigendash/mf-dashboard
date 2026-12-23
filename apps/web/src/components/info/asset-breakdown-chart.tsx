@@ -1,9 +1,4 @@
-import {
-  getAssetBreakdownByCategory,
-  getCategoryChangesForPeriod,
-  getLatestTotalAssets,
-  getLiabilityBreakdownByCategory,
-} from "@mf-dashboard/db";
+import { getAssetBreakdownByCategory, getCategoryChangesForPeriod } from "@mf-dashboard/db";
 import { PieChart } from "lucide-react";
 import { EmptyState } from "../ui/empty-state";
 import { AssetBreakdownChartClient } from "./asset-breakdown-chart.client";
@@ -17,13 +12,8 @@ export async function AssetBreakdownChart({ className, groupId }: AssetBreakdown
   const data = await getAssetBreakdownByCategory(groupId);
 
   if (data.length === 0) {
-    return <EmptyState icon={PieChart} title="資産構成" />;
+    return <EmptyState icon={PieChart} title="Asset Allocation" />;
   }
-
-  const totalAssets = await getLatestTotalAssets(groupId);
-  const liabilities = await getLiabilityBreakdownByCategory(groupId);
-  const totalLiabilities = liabilities.reduce((sum, l) => sum + l.amount, 0);
-  const netAssets = totalAssets !== null ? totalAssets - totalLiabilities : null;
 
   const dailyChanges = await getCategoryChangesForPeriod("daily", groupId);
   const weeklyChanges = await getCategoryChangesForPeriod("weekly", groupId);
@@ -35,7 +25,6 @@ export async function AssetBreakdownChart({ className, groupId }: AssetBreakdown
       dailyChanges={dailyChanges}
       weeklyChanges={weeklyChanges}
       monthlyChanges={monthlyChanges}
-      netAssets={netAssets}
       className={className}
     />
   );

@@ -8,7 +8,9 @@ describe("extractGroupIdFromPath", () => {
 
   it("returns null for known paths without groupId", () => {
     expect(extractGroupIdFromPath("/cf")).toBe(null);
+    expect(extractGroupIdFromPath("/true-cf/2025-04")).toBe(null);
     expect(extractGroupIdFromPath("/bs")).toBe(null);
+    expect(extractGroupIdFromPath("/budget/2025-04")).toBe(null);
     expect(extractGroupIdFromPath("/accounts")).toBe(null);
   });
 
@@ -101,6 +103,14 @@ describe("isNavItemActive", () => {
       expect(isNavItemActive("/cf/", "cf", null)).toBe(true);
       expect(isNavItemActive("/cf/2024-01", "cf", null)).toBe(true);
       expect(isNavItemActive("/", "cf", null)).toBe(false);
+    });
+
+    it("keeps cf and true-cf separate", () => {
+      expect(isNavItemActive("/true-cf/2025-04/", "true-cf", null)).toBe(true);
+      expect(isNavItemActive("/true-cf/", "cf", null)).toBe(false);
+      expect(isNavItemActive("/cf/", "true-cf", null)).toBe(false);
+      expect(isNavItemActive("/abc123/true-cf/", "true-cf", "abc123")).toBe(true);
+      expect(isNavItemActive("/abc123/true-cf/", "cf", "abc123")).toBe(false);
     });
 
     it("matches bs pages", () => {

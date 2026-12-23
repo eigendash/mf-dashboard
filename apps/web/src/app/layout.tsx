@@ -9,6 +9,7 @@ import { AccountNotifications } from "../components/info/account-notifications";
 import { Header } from "../components/layout/header";
 import { Sidebar } from "../components/layout/sidebar";
 import { SidebarProvider } from "../components/layout/sidebar-context";
+import { Toaster } from "../components/ui/toaster";
 import { parseChatSuggestedPrompts } from "../lib/chat-config";
 import { createRootMetadata } from "../lib/metadata";
 import { waitForRuntimeData } from "../lib/runtime-rendering";
@@ -27,13 +28,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     content = (
       <div className="max-w-md w-full mx-4 rounded-lg border bg-card p-8 text-center shadow-sm">
         <DatabaseZap className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-        <h1 className="text-2xl font-bold text-foreground mb-2">データベースが見つかりません</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-2">Database not found</h1>
         <p className="text-muted-foreground mb-4">
-          データベースファイルが存在しないため、ダッシュボードを表示できません。
+          The dashboard cannot be displayed because the database file does not exist.
         </p>
-        <p className="text-sm text-muted-foreground">
-          クローラーを実行してデータを取得してください。
-        </p>
+        <p className="text-sm text-muted-foreground">Run the crawler to fetch your data.</p>
       </div>
     );
   } else {
@@ -42,6 +41,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     const defaultGroupId = currentGroup?.id ?? groups[0]?.id ?? null;
     const dashboard = (
       <SidebarProvider>
+        <a
+          href="#main"
+          className="sr-only rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60"
+        >
+          Skip to content
+        </a>
         <Header
           groups={groups.map((group) => ({
             id: group.id,
@@ -54,10 +59,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         />
         <div className="flex pt-14">
           <Sidebar />
-          <main className="flex-1 lg:ml-60 overflow-x-hidden px-4 py-6 lg:px-8">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="flex-1 overflow-x-hidden px-4 py-6 outline-none lg:ml-60 lg:px-8"
+          >
             <div className="max-w-7xl mx-auto w-full">{children}</div>
           </main>
         </div>
+        <Toaster />
       </SidebarProvider>
     );
     if (!isLLMEnabled() || process.env.NEXT_PUBLIC_STATIC_DEMO_BUILD === "true") {
@@ -73,7 +83,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   }
 
   return (
-    <html lang="ja">
+    <html lang="en">
       <body className={bodyClassName}>{content}</body>
     </html>
   );

@@ -5,7 +5,7 @@ import { Header } from "./header";
 import { SidebarProvider } from "./sidebar-context";
 
 const mockGroups = [
-  { id: "1", name: "個人資産", isCurrent: true, lastScrapedAt: "2025-04-30T10:30:00" },
+  { id: "1", name: "個人Assets", isCurrent: true, lastScrapedAt: "2025-04-30T10:30:00" },
   { id: "2", name: "家族", isCurrent: false, lastScrapedAt: "2025-04-30T15:20:00" },
 ];
 

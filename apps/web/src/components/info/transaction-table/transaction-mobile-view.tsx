@@ -1,5 +1,6 @@
 import { getCategoryColor } from "../../../lib/colors";
 import { formatDate } from "../../../lib/format";
+import { displayLabel } from "../../../lib/i18n-labels";
 import { cn } from "../../../lib/utils";
 import { AmountDisplay } from "../../ui/amount-display";
 import { Badge } from "../../ui/badge";
@@ -15,7 +16,7 @@ export function TransactionMobileView({ transactions }: TransactionMobileViewPro
   if (transactions.length === 0) {
     return (
       <div className="md:hidden">
-        <EmptyState message="取引が見つかりません" />
+        <EmptyState message="No transactions found" />
       </div>
     );
   }
@@ -50,7 +51,7 @@ export function TransactionMobileView({ transactions }: TransactionMobileViewPro
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             {formatDate(transaction.date)}
-            {transaction.accountName && <span> / {transaction.accountName}</span>}
+            {transaction.accountName && <span> / {displayLabel(transaction.accountName)}</span>}
           </p>
           <div className="flex items-center gap-2 mt-2">
             <Badge
@@ -60,7 +61,7 @@ export function TransactionMobileView({ transactions }: TransactionMobileViewPro
               }}
               className="text-sm border text-foreground"
             >
-              {transaction.category ?? "振替"}
+              {displayLabel(transaction.category ?? "振替")}
             </Badge>
             <TypeBadge type={transaction.type} isTransfer={transaction.isTransfer} />
           </div>

@@ -44,10 +44,10 @@ const phaseChipStyles: Record<PhaseType, string> = {
 };
 
 const phaseLabels: Record<PhaseType, string> = {
-  contribution: "積立",
-  idle: "据え置き",
-  withdrawal: "切り崩し",
-  overlap: "積立+切り崩し",
+  contribution: "Contribute",
+  idle: "Hold",
+  withdrawal: "Withdraw",
+  overlap: "Contribute + Withdraw",
 };
 
 export function TimelinePhaseChips({
@@ -72,8 +72,8 @@ export function TimelinePhaseChips({
         const years = seg.end - seg.start;
         const period =
           currentAge != null
-            ? `${currentAge + seg.start}〜${currentAge + seg.end}歳`
-            : `${currentYear + seg.start}〜${currentYear + seg.end}`;
+            ? `age ${currentAge + seg.start}-${currentAge + seg.end}`
+            : `${currentYear + seg.start}-${currentYear + seg.end}`;
         return (
           <Fragment key={`${seg.type}-${seg.start}`}>
             {i > 0 && <span className="text-muted-foreground/40">→</span>}
@@ -84,14 +84,14 @@ export function TimelinePhaseChips({
                 {phaseLabels[seg.type]}
                 {seg.type === "idle" && (
                   <UiTooltip
-                    content="追加投資せず、既存の資産を運用のみ続ける期間"
-                    aria-label="据え置きの説明"
+                    content="A period with no new contributions, where existing assets simply stay invested"
+                    aria-label="About the hold period"
                   >
                     <CircleHelp className="ml-0.5 h-3 w-3 text-muted-foreground/60" />
                   </UiTooltip>
                 )}
               </span>
-              <span className="tabular-nums">{years}年</span>
+              <span className="tabular-nums">{years} yr</span>
               <span className="text-muted-foreground tabular-nums">({period})</span>
             </span>
           </Fragment>
@@ -201,7 +201,7 @@ export function InteractiveTimelineBar({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        aria-label="タイムライン設定"
+        aria-label="Timeline settings"
       >
         {segments.map((seg) => {
           const widthPercent = yearToPercent(seg.end - seg.start);
@@ -215,7 +215,7 @@ export function InteractiveTimelineBar({
                 width: `${widthPercent}%`,
               }}
             >
-              {widthPercent > 12 ? `${phaseLabels[seg.type]} ${years}年` : ""}
+              {widthPercent > 12 ? `${phaseLabels[seg.type]} ${years} yr` : ""}
             </div>
           );
         })}
@@ -236,7 +236,7 @@ export function InteractiveTimelineBar({
       </div>
       <div className="relative h-5 text-xs text-muted-foreground">
         <span className="absolute left-0">
-          {currentAge != null ? `${currentAge}歳` : `${currentYear}年`}
+          {currentAge != null ? `Age ${currentAge}` : `${currentYear}`}
         </span>
         {handles.map((h) => {
           const pct = yearToPercent(h.pos);
@@ -247,12 +247,12 @@ export function InteractiveTimelineBar({
               className="absolute -translate-x-1/2 font-medium"
               style={{ left: `${pct}%` }}
             >
-              {currentAge != null ? `${currentAge + h.pos}歳` : `${currentYear + h.pos}年`}
+              {currentAge != null ? `Age ${currentAge + h.pos}` : `${currentYear + h.pos}`}
             </span>
           );
         })}
         <span className="absolute right-0">
-          {currentAge != null ? `${currentAge + displayMax}歳` : `${currentYear + displayMax}年`}
+          {currentAge != null ? `Age ${currentAge + displayMax}` : `${currentYear + displayMax}`}
         </span>
       </div>
       <TimelinePhaseChips

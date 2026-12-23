@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,19 +34,11 @@ export function MonthSelectorClient({
 
   return (
     <div className="flex items-center gap-2">
-      <Link
-        href={(prevMonth ? `${basePath}/${prevMonth}/` : "#") as Route}
-        className={cn(
-          "p-2 rounded-lg border border-border transition-colors",
-          prevMonth
-            ? "hover:bg-accent text-foreground"
-            : "text-muted-foreground/30 pointer-events-none",
-        )}
-        aria-disabled={!prevMonth}
-        aria-label="前の月"
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </Link>
+      <MonthLink
+        href={prevMonth && `${basePath}/${prevMonth}/`}
+        label="Previous month"
+        icon={ChevronLeft}
+      />
       <Select
         value={currentMonth}
         options={options}
@@ -54,22 +46,39 @@ export function MonthSelectorClient({
           router.push(`${basePath}/${value}/` as Route);
         }}
         className="w-40"
-        aria-label="月を選択"
+        aria-label="Select month"
         textCenter
       />
-      <Link
-        href={(nextMonth ? `${basePath}/${nextMonth}/` : "#") as Route}
-        className={cn(
-          "p-2 rounded-lg border border-border transition-colors",
-          nextMonth
-            ? "hover:bg-accent text-foreground"
-            : "text-muted-foreground/30 pointer-events-none",
-        )}
-        aria-disabled={!nextMonth}
-        aria-label="次の月"
-      >
-        <ChevronRight className="w-5 h-5" />
-      </Link>
+      <MonthLink
+        href={nextMonth && `${basePath}/${nextMonth}/`}
+        label="Next month"
+        icon={ChevronRight}
+      />
     </div>
+  );
+}
+
+function MonthLink({
+  href,
+  label,
+  icon: Icon,
+}: {
+  href: string | null;
+  label: string;
+  icon: LucideIcon;
+}) {
+  const className = "flex size-9 items-center justify-center rounded-md border transition-colors";
+  // Without a month to go to there is nothing to focus or click.
+  if (!href) {
+    return (
+      <span aria-hidden="true" className={cn(className, "text-muted-foreground/40")}>
+        <Icon className="size-4" />
+      </span>
+    );
+  }
+  return (
+    <Link href={href as Route} aria-label={label} className={cn(className, "hover:bg-accent")}>
+      <Icon className="size-4" aria-hidden="true" />
+    </Link>
   );
 }

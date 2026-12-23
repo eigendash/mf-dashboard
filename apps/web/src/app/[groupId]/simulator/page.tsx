@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SimulatorContent } from "../../simulator/page";
 
 export const metadata: Metadata = {
-  title: "シミュレーター",
+  title: "Simulator",
 };
 
 export default async function GroupSimulatorPage({ params }: PageProps<"/[groupId]/simulator">) {

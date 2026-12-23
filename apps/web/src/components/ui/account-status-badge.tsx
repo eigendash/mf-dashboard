@@ -8,14 +8,14 @@ interface AccountStatusBadgeProps {
 export function AccountStatusBadge({ status }: AccountStatusBadgeProps) {
   switch (status) {
     case "ok":
-      return <Badge variant="success">正常</Badge>;
+      return <Badge variant="success">OK</Badge>;
     case "updating":
-      return <Badge variant="warning">更新中</Badge>;
+      return <Badge variant="warning">Updating</Badge>;
     case "error":
-      return <Badge variant="destructive">エラー</Badge>;
+      return <Badge variant="destructive">Error</Badge>;
     case "suspended":
-      return <Badge variant="secondary">停止中</Badge>;
+      return <Badge variant="secondary">Suspended</Badge>;
     default:
-      return <Badge variant="secondary">不明</Badge>;
+      return <Badge variant="secondary">Unknown</Badge>;
   }
 }

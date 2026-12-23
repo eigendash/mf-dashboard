@@ -23,7 +23,7 @@ export function MetricLabel({ title, description, className, htmlFor }: MetricLa
     >
       {htmlFor ? <label htmlFor={htmlFor}>{title}</label> : title}
       {description && (
-        <Tooltip content={description} aria-label={`${title}の説明`}>
+        <Tooltip content={description} aria-label={`About ${title}`}>
           <CircleHelp className="h-3.5 w-3.5 text-muted-foreground/60" />
         </Tooltip>
       )}

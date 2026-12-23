@@ -14,7 +14,7 @@ async function expectLocation(page: Page, pathname: string, search = "") {
 }
 
 async function navigateFromMenu(page: Page, name: string) {
-  const menuButton = page.getByRole("button", { name: "メニューを開く" });
+  const menuButton = page.getByRole("button", { name: "Open menu" });
 
   if (await menuButton.isVisible()) {
     await menuButton.click();
@@ -42,11 +42,11 @@ test.describe("App flows", () => {
     });
 
     const chartPages = [
-      { path: "/", heading: "ダッシュボード" },
-      { path: "/cf", heading: "収支" },
-      { path: "/bs", heading: "資産" },
-      { path: "/insights", heading: "インサイト" },
-      { path: "/simulator", heading: "シミュレーター" },
+      { path: "/", heading: "Dashboard" },
+      { path: "/cf", heading: "Cash Flow" },
+      { path: "/bs", heading: "Assets" },
+      { path: "/insights", heading: "Insights" },
+      { path: "/simulator", heading: "Simulator" },
     ];
 
     for (const { path, heading } of chartPages) {
@@ -63,39 +63,41 @@ test.describe("App flows", () => {
     for (const path of ["/cf", "/demo_group_002/cf"]) {
       await test.step(`Inspect bank cash flow forecast at ${path}`, async () => {
         await page.goto(path);
-        await expectHeading(page, "収支");
+        await expectHeading(page, "Cash Flow");
 
-        await expect(page.getByText(/^\d+月の銀行別予測$/)).toBeVisible();
-        await expect(page.getByText("現在残高").first()).toBeVisible();
-        await expect(page.getByText("月末予測残高").first()).toBeVisible();
-        await expect(page.getByRole("combobox", { name: "月を選択" })).toHaveCount(0);
+        await expect(page.getByText(/^[A-Z][a-z]+ Forecast by Bank$/)).toBeVisible();
+        await expect(page.getByText("Current balance").first()).toBeVisible();
+        await expect(page.getByText("Projected end-of-month balance").first()).toBeVisible();
+        await expect(page.getByRole("combobox", { name: "Select month" })).toHaveCount(0);
 
         const details = page.getByRole("button", {
-          name: "三井住友銀行の入出金詳細を開く",
+          name: "Open transaction details for SMBC Bank",
         });
         await expect(page.getByRole("dialog")).toHaveCount(0);
 
         await details.click();
 
-        const dialog = page.getByRole("dialog", { name: "三井住友銀行の入出金詳細" });
+        const dialog = page.getByRole("dialog", { name: "SMBC Bank transaction details" });
         await expect(dialog.getByText("給与振込")).toBeVisible();
-        await expect(dialog.getByText("予測").first()).toBeVisible();
-        await expect(dialog.getByText(/取引後残高:/).first()).toBeVisible();
-        await dialog.getByRole("button", { name: "明細を閉じる" }).click();
+        await expect(dialog.getByText("Forecast").first()).toBeVisible();
+        await expect(dialog.getByText(/Closing balance:/).first()).toBeVisible();
+        await dialog.getByRole("button", { name: "Close details" }).click();
 
-        await page.getByRole("button", { name: "楽天銀行の入出金詳細を開く" }).click();
-        const actualDialog = page.getByRole("dialog", { name: "楽天銀行の入出金詳細" });
-        await expect(actualDialog.getByText("実績").first()).toBeVisible();
-        await actualDialog.getByRole("button", { name: "明細を閉じる" }).click();
+        await page
+          .getByRole("button", { name: "Open transaction details for Rakuten Bank" })
+          .click();
+        const actualDialog = page.getByRole("dialog", { name: "Rakuten Bank transaction details" });
+        await expect(actualDialog.getByText("Actual").first()).toBeVisible();
+        await actualDialog.getByRole("button", { name: "Close details" }).click();
       });
     }
 
     await test.step("Exclude banks outside the selected group", async () => {
       await page.goto("/demo_group_001/cf");
-      await expectHeading(page, "収支");
-      await expect(page.getByText(/^\d+月の銀行別予測$/)).toHaveCount(0);
+      await expectHeading(page, "Cash Flow");
+      await expect(page.getByText(/^[A-Z][a-z]+ Forecast by Bank$/)).toHaveCount(0);
       await expect(
-        page.getByRole("button", { name: "三井住友銀行の入出金詳細を開く" }),
+        page.getByRole("button", { name: "Open transaction details for SMBC Bank" }),
       ).toHaveCount(0);
     });
   });
@@ -106,15 +108,15 @@ test.describe("App flows", () => {
     test.setTimeout(60_000);
 
     await page.goto("/");
-    await expectHeading(page, "ダッシュボード");
+    await expectHeading(page, "Dashboard");
 
     const destinations = [
-      { link: "収支", path: "/cf", heading: "収支" },
-      { link: "資産", path: "/bs", heading: "資産" },
-      { link: "インサイト", path: "/insights", heading: "インサイト" },
-      { link: "連携サービス", path: "/accounts", heading: "連携サービス一覧" },
-      { link: "シミュレーター", path: "/simulator", heading: "シミュレーター" },
-      { link: "ダッシュボード", path: "/", heading: "ダッシュボード" },
+      { link: "Cash Flow", path: "/cf", heading: "Cash Flow" },
+      { link: "Assets", path: "/bs", heading: "Assets" },
+      { link: "Insights", path: "/insights", heading: "Insights" },
+      { link: "Linked Services", path: "/accounts", heading: "Linked Services" },
+      { link: "Simulator", path: "/simulator", heading: "Simulator" },
+      { link: "Dashboard", path: "/", heading: "Dashboard" },
     ] as const;
 
     for (const { link, path, heading } of destinations) {
@@ -132,38 +134,38 @@ test.describe("App flows", () => {
     test.setTimeout(60_000);
 
     await page.goto("/cf");
-    await expectHeading(page, "収支");
+    await expectHeading(page, "Cash Flow");
 
-    await page.getByRole("combobox", { name: "グループを選択" }).click();
-    await page.getByRole("option", { name: "投資" }).click();
+    await page.getByRole("combobox", { name: "Select group" }).click();
+    await page.getByRole("option", { name: "Investments" }).click();
 
     await expectLocation(page, "/demo_group_001/cf");
-    await expectHeading(page, "収支");
-    await expect(page.getByRole("combobox", { name: "グループを選択" })).toContainText("投資");
+    await expectHeading(page, "Cash Flow");
+    await expect(page.getByRole("combobox", { name: "Select group" })).toContainText("Investments");
 
     const destinations = [
-      { link: "資産", path: "/demo_group_001/bs", heading: "資産" },
+      { link: "Assets", path: "/demo_group_001/bs", heading: "Assets" },
       {
-        link: "インサイト",
+        link: "Insights",
         path: "/demo_group_001/insights",
-        heading: "財務インサイト",
+        heading: "Financial Insights",
       },
       {
-        link: "連携サービス",
+        link: "Linked Services",
         path: "/demo_group_001/accounts",
-        heading: "連携サービス一覧",
+        heading: "Linked Services",
       },
       {
-        link: "シミュレーター",
+        link: "Simulator",
         path: "/demo_group_001/simulator",
-        heading: "シミュレーター",
+        heading: "Simulator",
       },
       {
-        link: "ダッシュボード",
+        link: "Dashboard",
         path: "/demo_group_001",
-        heading: "ダッシュボード",
+        heading: "Dashboard",
       },
-      { link: "収支", path: "/demo_group_001/cf", heading: "収支" },
+      { link: "Cash Flow", path: "/demo_group_001/cf", heading: "Cash Flow" },
     ] as const;
 
     for (const { link, path, heading } of destinations) {
@@ -174,47 +176,61 @@ test.describe("App flows", () => {
       });
     }
 
-    await page.getByRole("combobox", { name: "グループを選択" }).click();
-    await page.getByRole("option", { name: "グループ選択なし" }).click();
+    await page.getByRole("combobox", { name: "Select group" }).click();
+    await page.getByRole("option", { name: /^All accounts/ }).click();
 
     await expectLocation(page, "/cf");
-    await expectHeading(page, "収支");
+    await expectHeading(page, "Cash Flow");
   });
 
   test("uses cash-flow tabs and monthly navigation", async ({ page }) => {
     await page.goto("/cf");
-    await expectHeading(page, "収支");
-    await expect(page.getByText("累計収入").first()).toBeVisible();
+    await expectHeading(page, "Cash Flow");
+    await expect(page.getByText("Total Income").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "詳細一覧" }).click();
+    await page.getByRole("tab", { name: "Transactions" }).click();
     await expectLocation(page, "/cf", "?tab=transactions");
-    await expect(page.getByText("詳細一覧").first()).toBeVisible();
-    await expect(page.getByPlaceholder("検索...")).toBeVisible();
+    await expect(page.getByText("Transactions").first()).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Search transactions" })).toBeVisible();
 
-    await page.getByRole("button", { name: "サマリー" }).click();
+    await page.getByRole("tab", { name: "Summary" }).click();
     await expectLocation(page, "/cf");
 
+    // Older years start closed.
+    await page.getByRole("button", { name: /^2025/ }).click();
     await page.locator('a[href="/cf/2025-12/"]').click();
     await expectLocation(page, "/cf/2025-12");
-    await expectHeading(page, "収支 - 2025年12月");
-    await expect(page.getByRole("combobox", { name: "月を選択" })).toContainText("2025年12月");
+    await expectHeading(page, "Cash Flow - Dec 2025");
+    await expect(page.getByRole("combobox", { name: "Select month" })).toContainText("Dec 2025");
 
-    await page.getByRole("link", { name: "前の月" }).click();
+    await page.getByRole("link", { name: "Previous month" }).click();
     await expectLocation(page, "/cf/2025-11");
-    await expectHeading(page, "収支 - 2025年11月");
+    await expectHeading(page, "Cash Flow - Nov 2025");
+  });
+
+  test("keeps transaction filters in the address", async ({ page }) => {
+    await page.goto("/cf/2025-12/?type=expense&q=food");
+    const search = page.getByRole("textbox", { name: "Search transactions" });
+    await expect(search).toHaveValue("food");
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await expect(search).toHaveValue("");
+    await expectLocation(page, "/cf/2025-12");
+  });
+
+  test("opens the transactions behind a budget line", async ({ page }) => {
+    await page.goto("/budget/2025-12");
+    await expectHeading(page, "Budget - Dec 2025");
+    await page.getByRole("button", { name: "Groceries details" }).click();
+    await page.locator('a[href*="category="]').first().click();
+    await expectHeading(page, "Cash Flow - Dec 2025");
+    await expect(page.getByRole("button", { name: /^Remove .* filter/ }).first()).toBeVisible();
   });
 
   test("disables monthly navigation at the available date boundaries", async ({ page }) => {
     await page.goto("/cf/2025-02");
-    await expectHeading(page, "収支 - 2025年2月");
-    await expect(page.getByRole("link", { name: "前の月" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    await expect(page.getByRole("link", { name: "次の月" })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+    await expectHeading(page, "Cash Flow - Feb 2025");
+    await expect(page.getByRole("link", { name: "Previous month" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Next month" })).toBeVisible();
 
     await page.goto("/cf");
     const monthHrefs = await page.locator('a[href^="/cf/"]').evaluateAll((links) =>
@@ -229,75 +245,69 @@ test.describe("App flows", () => {
     }
 
     await page.goto(latestMonthHref);
-    await expect(page.getByRole("link", { name: "次の月" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    await expect(page.getByRole("link", { name: "前の月" })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+    await expect(page.getByRole("link", { name: "Next month" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Previous month" })).toBeVisible();
   });
 
   test("opens account details from the accounts overview", async ({ page }) => {
     await page.goto("/accounts");
-    await expectHeading(page, "連携サービス一覧");
-    await expect(page.getByText("正常:")).toBeVisible();
-    await expect(page.getByText("エラー: 1件")).toBeVisible();
+    await expectHeading(page, "Linked Services");
+    await expect(page.getByText("OK:")).toBeVisible();
+    await expect(page.getByText("Errors: 1")).toBeVisible();
 
-    await page.getByRole("link", { name: /三井住友銀行/ }).click();
+    await page.getByRole("link", { name: /^SMBC Bank / }).click();
     await expectLocation(page, "/accounts/demo_000001");
-    await expectHeading(page, "三井住友銀行");
-    await expect(page.getByText("普通預金").first()).toBeVisible();
-    await expect(page.getByText("詳細一覧").first()).toBeVisible();
+    await expectHeading(page, "SMBC Bank");
+    await expect(page.getByText("Savings").first()).toBeVisible();
+    await expect(page.getByText("Transactions").first()).toBeVisible();
 
     await page.goto("/accounts");
-    await page.getByRole("link", { name: /三井住友カード\(NL\)/ }).click();
+    await page.getByRole("link", { name: /^SMBC Card \(NL\)/ }).click();
     await expectLocation(page, "/accounts/demo_000007");
-    await expectHeading(page, "三井住友カード(NL)");
+    await expectHeading(page, "SMBC Card (NL)");
     await expect(page.getByText("金融機関のメンテナンス中")).toBeVisible();
   });
 
   test("opens account details without leaving the selected group", async ({ page }) => {
     await page.goto("/demo_group_001/accounts");
-    await expectHeading(page, "連携サービス一覧");
+    await expectHeading(page, "Linked Services");
 
-    await page.getByRole("link", { name: /^SBI証券 自動連携/ }).click();
+    await page.getByRole("link", { name: /^SBI Securities Automatic/ }).click();
     await expectLocation(page, "/demo_group_001/accounts/demo_000005");
-    await expectHeading(page, "SBI証券");
-    await expect(page.getByRole("combobox", { name: "グループを選択" })).toContainText("投資");
+    await expectHeading(page, "SBI Securities");
+    await expect(page.getByRole("combobox", { name: "Select group" })).toContainText("Investments");
   });
 
   test("renders the financial insight sections", async ({ page }) => {
     await page.goto("/insights");
-    await expectHeading(page, "財務インサイト");
+    await expectHeading(page, "Financial Insights");
 
     for (const section of [
-      "貯蓄健全性",
-      "財務健全性スコア",
-      "収支バランス",
-      "支出パターン",
-      "投資パフォーマンス",
-      "負債分析",
+      "Savings Health",
+      "Financial Health Score",
+      "Income & Expense Balance",
+      "Spending Patterns",
+      "Investment Performance",
+      "Liability Analysis",
     ]) {
       await expect(page.getByText(section, { exact: true })).toBeVisible();
     }
-    await expect(page.getByText(/分析日:/)).toBeVisible();
+    await expect(page.getByText(/Analyzed on:/)).toBeVisible();
   });
 
   test("updates simulator projections when a preset is selected", async ({ page }) => {
     await page.goto("/simulator");
-    await expectHeading(page, "シミュレーター");
+    await expectHeading(page, "Simulator");
 
-    const returnRate = page.getByRole("slider", { name: "想定利回り" });
+    const returnRate = page.getByRole("slider", { name: "Expected return" });
     await expect(returnRate).toHaveAttribute("aria-valuenow", "5");
 
-    await page.getByRole("combobox", { name: "商品プリセット" }).click();
+    await page.getByRole("combobox", { name: "Product preset" }).click();
     await page.getByRole("option", { name: "S&P 500" }).click();
 
     await expect(returnRate).toHaveAttribute("aria-valuenow", "10");
-    await expect(page.getByText("元本合計", { exact: true })).toBeVisible();
-    await expect(page.getByText(/^運用益/).first()).toBeVisible();
+    await expect(page.getByText("Total principal", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^Total after tax/).first()).toBeVisible();
   });
 
   test("handles invalid dynamic routes", async ({ page }) => {
@@ -315,21 +325,15 @@ test.describe("App flows", () => {
       "/unknown-group",
       "/accounts/unknown-account",
       "/demo_group_001/accounts/unknown-account",
+      "/cf/1900-01",
+      "/demo_group_001/cf/1900-01",
     ];
 
     for (const path of invalidPaths) {
       await test.step(`Reject ${path}`, async () => {
         await page.goto(path);
-        await expectHeading(page, "ページが見つかりません");
-        await expect(page.getByRole("link", { name: "ダッシュボードに戻る" })).toBeVisible();
-      });
-    }
-
-    for (const path of ["/cf/1900-01", "/demo_group_001/cf/1900-01"]) {
-      await test.step(`Render the empty month state for ${path}`, async () => {
-        await page.goto(path);
-        await expectHeading(page, "収支 - 1900年1月");
-        await expect(page.getByText("データがありません").first()).toBeVisible();
+        await expectHeading(page, "Page not found");
+        await expect(page.getByRole("link", { name: "Back to dashboard" })).toBeVisible();
       });
     }
 

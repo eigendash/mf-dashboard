@@ -34,17 +34,18 @@ const PANEL_RESIZE_STEP = 24;
 const INPUT_FOCUS_DELAY_MS = 250;
 const AUTO_FOLLOW_THRESHOLD_PX = 48;
 const CHAT_ERROR_MESSAGES: Record<string, string> = {
-  REQUEST_TOO_LARGE: "会話が長くなりました。ページを再読み込みして新しい会話を始めてください。",
-  INVALID_MESSAGES: "会話を続けられません。ページを再読み込みして新しい会話を始めてください。",
-  INVALID_GROUP_ID: "選択中のグループを確認して、もう一度お試しください。",
-  GROUP_NOT_FOUND: "選択中のグループが見つかりません。グループを選び直してください。",
-  CURRENT_GROUP_NOT_FOUND: "現在のグループを選択して、もう一度お試しください。",
-  DATABASE_NOT_AVAILABLE: "家計データがまだ利用できません。データ更新後にお試しください。",
-  CHAT_BUSY: "AIチャットが混み合っています。しばらく待ってからもう一度お試しください。",
-  LLM_NOT_CONFIGURED: "AI_PROVIDER、AI_MODEL、AI_API_KEYの設定を確認してください。",
+  REQUEST_TOO_LARGE: "The conversation has become too long. Reload the page to start a new one.",
+  INVALID_MESSAGES: "Unable to continue the conversation. Reload the page to start a new one.",
+  INVALID_GROUP_ID: "Check the selected group and try again.",
+  GROUP_NOT_FOUND: "The selected group was not found. Please select a group again.",
+  CURRENT_GROUP_NOT_FOUND: "Select the current group and try again.",
+  DATABASE_NOT_AVAILABLE:
+    "Household data is not available yet. Try again after the data is updated.",
+  CHAT_BUSY: "AI chat is busy. Please wait a moment and try again.",
+  LLM_NOT_CONFIGURED: "Check your AI_PROVIDER, AI_MODEL, and AI_API_KEY settings.",
 };
 const DEFAULT_CHAT_ERROR_MESSAGE =
-  "回答を取得できませんでした。AI設定と接続状況を確認してください。";
+  "Could not get a response. Check your AI settings and connection.";
 interface ChatShellProps {
   suggestedPrompts?: readonly string[];
 }
@@ -262,21 +263,24 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
         type="button"
         aria-controls={PANEL_ID}
         aria-expanded={isOpen}
-        aria-label="家計AIチャットを開く"
+        aria-label="Open finance AI chat"
         className={cn(
-          "fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:right-6 md:bottom-6",
+          "fixed right-4 bottom-4 z-40 flex size-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary text-sm font-medium text-primary-foreground shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          // On desktop it sits at the foot of the sidebar, where it covers no figures.
+          "lg:right-auto lg:left-3 lg:h-9 lg:w-[13.5rem] lg:rounded-md lg:shadow-none",
           isOpen && "pointer-events-none opacity-0",
         )}
         onClick={open}
         onPointerDown={(event) => event.preventDefault()}
         tabIndex={isOpen ? -1 : 0}
       >
-        <Sparkles aria-hidden="true" className="size-5" />
+        <Sparkles aria-hidden="true" className="size-5 lg:size-4" />
+        <span className="hidden lg:inline">Ask AI</span>
       </button>
 
       <aside
         id={PANEL_ID}
-        aria-label="家計AIチャット"
+        aria-label="Finance AI chat"
         aria-hidden={!isOpen}
         style={{ "--chat-panel-width": `${panelWidth}px` } as CSSProperties}
         className={cn(
@@ -290,7 +294,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
           <>
             <button
               type="button"
-              aria-label="チャットの幅を変更"
+              aria-label="Resize chat"
               className="absolute inset-y-0 left-0 z-10 hidden h-auto w-2 -translate-x-1/2 cursor-ew-resize touch-none border-0 md:block"
               onKeyDown={handleResizeKeyDown}
               onPointerDown={handleResizeStart}
@@ -302,13 +306,13 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
               <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Bot aria-hidden="true" className="size-5" />
               </span>
-              <h2 className="min-w-0 flex-1 font-semibold">家計AIアシスタント</h2>
+              <h2 className="min-w-0 flex-1 font-semibold">Finance AI Assistant</h2>
               <div className="flex items-center gap-0">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="チャットをクリア"
+                  aria-label="Clear chat"
                   disabled={isSubmitting || (messages.length === 0 && draft.length === 0 && !error)}
                   onClick={() => setIsClearDialogOpen(true)}
                 >
@@ -318,7 +322,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="家計AIチャットを閉じる"
+                  aria-label="Close finance AI chat"
                   onClick={closeChat}
                 >
                   <X aria-hidden="true" />
@@ -328,9 +332,10 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
 
             <Dialog open={isClearDialogOpen} onOpenChange={setIsClearDialogOpen}>
               <DialogContent backdropBlur={false} className="w-[calc(100%-2rem)] max-w-sm">
-                <DialogTitle>チャットをクリアしますか？</DialogTitle>
+                <DialogTitle>Clear chat?</DialogTitle>
                 <DialogDescription>
-                  会話履歴と入力中のメッセージが削除されます。この操作は取り消せません。
+                  This will delete the conversation history and any message you are typing. This
+                  action cannot be undone.
                 </DialogDescription>
                 <div className="mt-6 flex justify-end gap-2">
                   <Button
@@ -338,7 +343,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                     variant="outline"
                     onClick={() => setIsClearDialogOpen(false)}
                   >
-                    キャンセル
+                    Cancel
                   </Button>
                   <Button
                     type="button"
@@ -348,7 +353,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                       setIsClearDialogOpen(false);
                     }}
                   >
-                    クリア
+                    Clear
                   </Button>
                 </div>
               </DialogContent>
@@ -363,9 +368,9 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
               {messages.length === 0 && !error ? (
                 <div className="flex h-full flex-col items-center justify-center px-6 text-center">
                   <Bot aria-hidden="true" className="mb-3 size-10 text-muted-foreground" />
-                  <p className="font-medium">家計の相談を始めましょう</p>
+                  <p className="font-medium">Start a conversation about your finances</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    支出や資産について知りたいことを入力してください。
+                    Type what you want to know about your spending or assets.
                   </p>
                 </div>
               ) : (
@@ -436,7 +441,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                 </p>
               )}
               {isSubmitting && (
-                <output className="flex justify-start" aria-label="家計データを分析中">
+                <output className="flex justify-start" aria-label="Analyzing your finances">
                   <span className="flex max-w-[85%] min-w-0 flex-col gap-2 rounded-2xl rounded-bl-sm bg-muted px-4 py-3">
                     <span className="flex items-center gap-1">
                       <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
@@ -453,9 +458,9 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                         </span>
                       </span>
                     ) : (
-                      <span className="text-xs text-muted-foreground">家計データを確認中</span>
+                      <span className="text-xs text-muted-foreground">Reviewing your data</span>
                     )}
-                    <span className="sr-only">家計データを分析中...</span>
+                    <span className="sr-only">Analyzing your finances...</span>
                   </span>
                 </output>
               )}
@@ -463,7 +468,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
 
             <form className="border-t p-4" onSubmit={handleSubmit}>
               {messages.length === 0 && !isSubmitting && !error && (
-                <div aria-label="質問の候補" className="mb-3 flex flex-wrap gap-2">
+                <div aria-label="Suggested questions" className="mb-3 flex flex-wrap gap-2">
                   {visibleSuggestedPrompts.map((prompt) => (
                     <button
                       key={prompt}
@@ -480,7 +485,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                 </div>
               )}
               <label htmlFor="finance-chat-input" className="sr-only">
-                家計AIへのメッセージ
+                Message to finance AI
               </label>
               <div className="flex items-end gap-2 rounded-xl border bg-background p-1.5 shadow-sm transition-shadow focus-within:ring-2 focus-within:ring-ring">
                 <textarea
@@ -489,7 +494,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                   value={draft}
                   maxLength={CHAT_MESSAGE_MAX_LENGTH}
                   rows={1}
-                  placeholder="メッセージを入力"
+                  placeholder="Type a message"
                   className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-sm leading-5 outline-none [field-sizing:content]"
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={handleInputKeyDown}
@@ -498,7 +503,7 @@ export function ChatShell({ suggestedPrompts = DEFAULT_CHAT_SUGGESTED_PROMPTS }:
                   type="submit"
                   size="icon"
                   className="size-10 shrink-0 rounded-lg shadow-none"
-                  aria-label="メッセージを送信"
+                  aria-label="Send message"
                   disabled={
                     isSubmitting || draftLength === 0 || draftLength > CHAT_MESSAGE_MAX_LENGTH
                   }

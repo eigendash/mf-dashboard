@@ -1,31 +1,32 @@
-import { hasInvestmentHoldings } from "@mf-dashboard/db";
 import type { Metadata } from "next";
 import { AssetBreakdownChart } from "../components/info/asset-breakdown-chart";
 import { AssetHistoryChart } from "../components/info/asset-history-chart";
-import { DailyChangeCard } from "../components/info/daily-change-card";
 import { MonthlyBalanceCard } from "../components/info/monthly-balance-card";
 import { MonthlyIncomeExpenseChart } from "../components/info/monthly-income-expense-chart";
+import { NetWorthSummary } from "../components/info/net-worth-summary";
 import { PageLayout } from "../components/layout/page-layout";
+import { BudgetOverview } from "./budget/budget-overview";
 
 export const metadata: Metadata = {
-  title: "ダッシュボード",
+  // The root page does not get the layout's title template.
+  title: { absolute: "Dashboard | MoneyForward Me Dashboard" },
 };
 
 export async function DashboardContent({ groupId }: { groupId?: string }) {
-  const showDailyChange = await hasInvestmentHoldings(groupId);
-
   return (
-    <PageLayout title="ダッシュボード">
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-3">
-        <AssetBreakdownChart className="lg:col-span-2" groupId={groupId} />
+    <PageLayout title="Dashboard">
+      <NetWorthSummary groupId={groupId} />
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <MonthlyBalanceCard groupId={groupId} />
+        <BudgetOverview groupId={groupId} />
       </div>
 
-      {showDailyChange && <DailyChangeCard groupId={groupId} />}
+      <MonthlyIncomeExpenseChart groupId={groupId} />
 
       <AssetHistoryChart groupId={groupId} />
 
-      <MonthlyIncomeExpenseChart groupId={groupId} />
+      <AssetBreakdownChart groupId={groupId} />
     </PageLayout>
   );
 }

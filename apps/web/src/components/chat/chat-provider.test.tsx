@@ -113,10 +113,10 @@ describe("ChatProvider", () => {
 
   it("keeps a bounded chart result for a follow-up request", () => {
     const chart = {
-      title: "月別支出",
+      title: "月別Expense",
       chartType: "bar" as const,
       unit: "currency" as const,
-      series: [{ name: "支出", amountType: "expense" as const }],
+      series: [{ name: "Expense", amountType: "expense" as const }],
       data: [{ label: "2026-07", values: [30_000] }],
     };
     const [message] = prepareChatMessagesForRequest([
@@ -212,7 +212,7 @@ describe("ChatProvider", () => {
         <>
           <span>{draft}</span>
           <button onClick={() => setDraft("入力中")}>下書きを入力</button>
-          <button onClick={clear}>クリア</button>
+          <button onClick={clear}>Clear</button>
         </>
       );
     }
@@ -225,7 +225,7 @@ describe("ChatProvider", () => {
     fireEvent.click(screen.getByRole("button", { name: "下書きを入力" }));
     expect(screen.getByText("入力中")).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "クリア" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
 
     expect(mocks.setMessages).toHaveBeenCalledWith([]);
     expect(mocks.clearError).toHaveBeenCalledOnce();

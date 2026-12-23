@@ -29,7 +29,7 @@ export async function SankeyDiagram({ month, groupId }: SankeyDiagramProps) {
     .sort((a, b) => b.amount - a.amount);
 
   if (incomeCategories.length === 0 && expenseCategories.length === 0) {
-    return <EmptyState icon={GitBranch} title="キャッシュフロー" />;
+    return <EmptyState icon={GitBranch} title="Cash Flow" />;
   }
 
   return <SankeyDiagramClient income={incomeCategories} expense={expenseCategories} height={600} />;

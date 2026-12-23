@@ -17,7 +17,7 @@ export function InsightsHealthScoreCard({ metrics }: InsightsHealthScoreCardProp
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={Shield}>財務健全性スコア</CardTitle>
+        <CardTitle icon={Shield}>Financial Health Score</CardTitle>
       </CardHeader>
       <CardContent className="space-y-1">
         <div className="flex items-baseline gap-1 justify-center">

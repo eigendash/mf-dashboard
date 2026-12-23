@@ -5,6 +5,7 @@ import { Check, ChevronDown } from "lucide-react";
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { displayLabel } from "../../lib/i18n-labels";
 import { buildGroupPath, extractGroupIdFromPath, extractPagePath } from "../../lib/url";
 import { cn } from "../../lib/utils";
 import { GroupSelectorDisplay, groupSelectorContainerClassName } from "./group-selector-display";
@@ -48,14 +49,14 @@ export function GroupSelectorClient({ groups, defaultGroupId }: GroupSelectorCli
   return (
     <BaseSelect.Root value={selectedGroupId} onValueChange={handleChange}>
       <BaseSelect.Trigger
-        aria-label="グループを選択"
+        aria-label="Select group"
         className={cn(
           groupSelectorContainerClassName,
           "hover:bg-muted transition-colors cursor-pointer",
           isPending && "opacity-70 pointer-events-none",
         )}
       >
-        <GroupSelectorDisplay name={selectedGroup?.name ?? "グループ"} />
+        <GroupSelectorDisplay name={selectedGroup?.name ?? "Group"} />
         <BaseSelect.Icon className="flex shrink-0">
           <ChevronDown className="h-4 w-4 text-muted-foreground" />
         </BaseSelect.Icon>
@@ -81,9 +82,11 @@ export function GroupSelectorClient({ groups, defaultGroupId }: GroupSelectorCli
                 <BaseSelect.ItemIndicator className="absolute left-2 flex h-4 w-4 items-center justify-center">
                   <Check className="h-4 w-4 text-primary" />
                 </BaseSelect.ItemIndicator>
-                <BaseSelect.ItemText className="truncate">{group.name}</BaseSelect.ItemText>
+                <BaseSelect.ItemText className="truncate">
+                  {displayLabel(group.name)}
+                </BaseSelect.ItemText>
                 {group.isCurrent && (
-                  <span className="text-xs text-muted-foreground shrink-0">デフォルト</span>
+                  <span className="text-xs text-muted-foreground shrink-0">Default</span>
                 )}
               </BaseSelect.Item>
             ))}

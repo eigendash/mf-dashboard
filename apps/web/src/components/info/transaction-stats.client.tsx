@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { getCategoryColor } from "../../lib/colors";
 import { formatCurrency, formatDate } from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
 import { PieChart } from "../charts/pie-chart";
 import { AmountDisplay } from "../ui/amount-display";
 import { Badge } from "../ui/badge";
@@ -41,14 +42,20 @@ interface TransactionStatsClientProps {
   year: string;
   income: CategoryBreakdown[];
   expense: CategoryBreakdown[];
+  showLabels?: boolean;
 }
 
 const sortOptions = [
-  { value: "amount", label: "金額順" },
-  { value: "date", label: "日付順" },
+  { value: "amount", label: "By amount" },
+  { value: "date", label: "By date" },
 ];
 
-export function TransactionStatsClient({ year, income, expense }: TransactionStatsClientProps) {
+export function TransactionStatsClient({
+  year,
+  income,
+  expense,
+  showLabels,
+}: TransactionStatsClientProps) {
   const [selection, setSelection] = useState<{ type: "income" | "expense"; name: string } | null>(
     null,
   );
@@ -73,9 +80,10 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
       <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
         {income.length > 0 && (
           <PieChart
-            title="収入カテゴリ別内訳"
+            title="Income by Category"
             data={income}
             height={280}
+            showLabels={showLabels}
             useCustomColors={false}
             selectedName={selection?.type === "income" ? selection.name : undefined}
             onSelect={(name) => select("income", name)}
@@ -83,9 +91,10 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
         )}
         {expense.length > 0 && (
           <PieChart
-            title="支出カテゴリ別内訳"
+            title="Expenses by Category"
             data={expense}
             height={280}
+            showLabels={showLabels}
             selectedName={selection?.type === "expense" ? selection.name : undefined}
             onSelect={(name) => select("expense", name)}
           />
@@ -103,27 +112,28 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
             <div className="flex items-center justify-between gap-4 border-b px-5 py-4 sm:px-6">
               <div>
                 <DialogTitle className="leading-tight">
-                  {year}年 {selectedBreakdown.name}の明細
+                  {year} {displayLabel(selectedBreakdown.name)} Details
                 </DialogTitle>
                 <DialogDescription className="sr-only">
-                  {selectedBreakdown.name}カテゴリに含まれる年間取引の詳細
+                  Details of annual transactions in the {displayLabel(selectedBreakdown.name)}{" "}
+                  category
                 </DialogDescription>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Select
-                  aria-label="並び順"
+                  aria-label="Sort order"
                   className="w-28"
                   options={sortOptions}
                   value={sortBy}
                   onChange={(value) => setSortBy(value as TransactionSort)}
                 />
-                <DialogCloseButton ariaLabel="明細を閉じる" />
+                <DialogCloseButton ariaLabel="Close details" />
               </div>
             </div>
 
             <div className="grid shrink-0 grid-cols-2 gap-4 border-b px-5 py-4 sm:grid-cols-3 sm:px-6">
               <div>
-                <p className="text-sm text-muted-foreground">年間合計</p>
+                <p className="text-sm text-muted-foreground">Annual Total</p>
                 <AmountDisplay
                   amount={selectedBreakdown.value}
                   type={selection.type}
@@ -132,7 +142,7 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
                 />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">構成比</p>
+                <p className="text-sm text-muted-foreground">Share</p>
                 <p className="text-xl font-bold">
                   {calculateCompositionPercentage(selectedBreakdown.value, selectedTotal).toFixed(
                     1,
@@ -141,8 +151,8 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">取引件数</p>
-                <p className="text-xl font-bold">{selectedBreakdown.transactions.length}件</p>
+                <p className="text-sm text-muted-foreground">Transactions</p>
+                <p className="text-xl font-bold">{selectedBreakdown.transactions.length}</p>
               </div>
             </div>
 
@@ -150,7 +160,7 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
               {(selectedBreakdown.categories.length > 1 ||
                 selectedBreakdown.categories[0] !== selectedBreakdown.name) && (
                 <div>
-                  <p className="mb-2 text-sm font-medium">含まれるカテゴリ</p>
+                  <p className="mb-2 text-sm font-medium">Included Categories</p>
                   <div className="flex flex-wrap gap-2">
                     {selectedBreakdown.categories.map((category) => (
                       <Badge
@@ -161,7 +171,7 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
                           borderColor: getCategoryColor(category),
                         }}
                       >
-                        {category}
+                        {displayLabel(category)}
                       </Badge>
                     ))}
                   </div>
@@ -173,7 +183,7 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
                   <div key={transaction.id} className="flex items-center justify-between gap-3 p-3">
                     <div className="min-w-0">
                       <p className="truncate font-medium">
-                        {transaction.description || "内容なし"}
+                        {transaction.description || "No description"}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         <span
@@ -185,10 +195,12 @@ export function TransactionStatsClient({ year, income, expense }: TransactionSta
                         >
                           {formatDate(transaction.date)}
                         </span>
-                        {transaction.accountName ? ` / ${transaction.accountName}` : ""}
+                        {transaction.accountName
+                          ? ` / ${displayLabel(transaction.accountName)}`
+                          : ""}
                         {selectedBreakdown.categories.length > 1 ||
                         selectedBreakdown.categories[0] !== selectedBreakdown.name
-                          ? ` / ${transaction.category}`
+                          ? ` / ${displayLabel(transaction.category)}`
                           : ""}
                       </p>
                     </div>

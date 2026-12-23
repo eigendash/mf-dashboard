@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function openManualEvents() {
-  fireEvent.click(screen.getByRole("button", { name: "開く" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open" }));
 }
 
 describe("BankForecastManualEventsClient", () => {
@@ -32,18 +32,18 @@ describe("BankForecastManualEventsClient", () => {
       />,
     );
 
-    const openButton = screen.getByRole("button", { name: "開く" });
+    const openButton = screen.getByRole("button", { name: "Open" });
     expect(openButton.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByLabelText("予定日")).toBeNull();
+    expect(screen.queryByLabelText("Date")).toBeNull();
 
     openManualEvents();
-    expect(screen.getByRole("button", { name: "閉じる" }).getAttribute("aria-expanded")).toBe(
+    expect(screen.getByRole("button", { name: "Close" }).getAttribute("aria-expanded")).toBe(
       "true",
     );
-    expect(screen.getByLabelText("予定日")).toBeTruthy();
+    expect(screen.getByLabelText("Date")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-    expect(screen.queryByLabelText("予定日")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByLabelText("Date")).toBeNull();
   });
 
   it("does not show past manual events in the list", () => {
@@ -68,7 +68,7 @@ describe("BankForecastManualEventsClient", () => {
     openManualEvents();
     expect(screen.queryByText("過去の予定")).toBeNull();
     expect(screen.getByText("予定納税")).toBeTruthy();
-    expect(screen.getByText(/2026年10月15日/)).toBeTruthy();
+    expect(screen.getByText(/Oct 15, 2026/)).toBeTruthy();
   });
 
   it("submits a future expense and reports the change", async () => {
@@ -87,11 +87,11 @@ describe("BankForecastManualEventsClient", () => {
     );
 
     openManualEvents();
-    expect(screen.getByLabelText<HTMLInputElement>("金額").id).toBe("manual-forecast-amount");
-    fireEvent.change(screen.getByLabelText("予定日"), { target: { value: "2026-10-15" } });
-    fireEvent.change(screen.getByLabelText("金額"), { target: { value: "120000" } });
-    fireEvent.change(screen.getByLabelText("内容"), { target: { value: "予定納税" } });
-    fireEvent.click(screen.getByRole("button", { name: "予定を追加" }));
+    expect(screen.getByLabelText<HTMLInputElement>("Amount").id).toBe("manual-forecast-amount");
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-10-15" } });
+    fireEvent.change(screen.getByLabelText("Amount"), { target: { value: "120000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "予定納税" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add event" }));
 
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
     expect(fetchMock).toHaveBeenCalledWith(
@@ -126,12 +126,12 @@ describe("BankForecastManualEventsClient", () => {
     );
 
     openManualEvents();
-    fireEvent.click(screen.getByRole("button", { name: "編集" }));
-    expect(screen.getByLabelText<HTMLInputElement>("予定日").value).toBe("2026-10-15");
-    expect(screen.getByLabelText<HTMLInputElement>("金額").value).toBe("120,000");
-    expect(screen.getByLabelText<HTMLInputElement>("内容").value).toBe("予定納税");
-    fireEvent.change(screen.getByLabelText("金額"), { target: { value: "100000" } });
-    fireEvent.click(screen.getByRole("button", { name: "変更を保存" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(screen.getByLabelText<HTMLInputElement>("Date").value).toBe("2026-10-15");
+    expect(screen.getByLabelText<HTMLInputElement>("Amount").value).toBe("120,000");
+    expect(screen.getByLabelText<HTMLInputElement>("Description").value).toBe("予定納税");
+    fireEvent.change(screen.getByLabelText("Amount"), { target: { value: "100000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
     expect(fetchMock).toHaveBeenCalledWith(
@@ -167,8 +167,8 @@ describe("BankForecastManualEventsClient", () => {
     );
 
     openManualEvents();
-    fireEvent.click(screen.getByRole("button", { name: "削除" }));
-    fireEvent.click(screen.getByRole("button", { name: "削除する" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
     expect(fetchMock).toHaveBeenCalledWith(
@@ -191,7 +191,7 @@ describe("BankForecastManualEventsClient", () => {
     );
 
     openManualEvents();
-    expect(screen.getByText("公開デモでは予定を変更できません。")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "編集" })).toBeNull();
+    expect(screen.getByText("Events cannot be changed in the public demo.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   });
 });

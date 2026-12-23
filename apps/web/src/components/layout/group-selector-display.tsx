@@ -1,9 +1,10 @@
+import { displayLabel } from "../../lib/i18n-labels";
 interface GroupSelectorDisplayProps {
   name: string;
 }
 
 export function GroupSelectorDisplay({ name }: GroupSelectorDisplayProps) {
-  return <span className="truncate max-w-32 sm:max-w-40">{name}</span>;
+  return <span className="truncate max-w-32 sm:max-w-40">{displayLabel(name)}</span>;
 }
 
 // 共通のコンテナスタイル

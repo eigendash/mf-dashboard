@@ -3,32 +3,20 @@ export type Period = "1m" | "3m" | "6m" | "1y" | "all";
 export const CHART_INITIAL_DIMENSION = { width: 1, height: 1 };
 
 export const CHART_PERIOD_OPTIONS: { value: Period; label: string }[] = [
-  { value: "1m", label: "1ヶ月" },
-  { value: "3m", label: "3ヶ月" },
-  { value: "6m", label: "6ヶ月" },
-  { value: "1y", label: "1年" },
-  { value: "all", label: "全期間" },
+  { value: "1m", label: "1M" },
+  { value: "3m", label: "3M" },
+  { value: "6m", label: "6M" },
+  { value: "1y", label: "1Y" },
+  { value: "all", label: "All" },
 ];
 
 export type ComparisonPeriod = "daily" | "weekly" | "monthly";
 
 export const COMPARISON_PERIOD_OPTIONS: { value: ComparisonPeriod; label: string }[] = [
-  { value: "daily", label: "前日" },
-  { value: "weekly", label: "週間" },
-  { value: "monthly", label: "月間" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
 ];
-
-export function roundToNice(value: number): number {
-  if (value <= 0) return 100000;
-
-  const magnitude = Math.pow(10, Math.floor(Math.log10(value)));
-  const normalized = value / magnitude;
-
-  const niceValues = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
-  const nice = niceValues.find((n) => n >= normalized) ?? 10;
-
-  return nice * magnitude;
-}
 
 export function getCutoffDate(period: Period, now: Date = new Date()): Date | null {
   switch (period) {
@@ -68,4 +56,18 @@ export function filterDataByPeriod<T extends { date: string }>(
   }
 
   return filtered;
+}
+
+/** Round axis ticks around zero, so that zero itself is always one of them. */
+export function buildZeroBasedTicks(min: number, max: number, target = 5): number[] {
+  const low = Math.min(min, 0);
+  const high = Math.max(max, 0);
+  if (low === high) return [0];
+  const rough = (high - low) / target;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rough)));
+  const step = ([1, 2, 2.5, 5].find((n) => n * magnitude >= rough) ?? 10) * magnitude;
+  const first = Math.floor(low / step);
+  const last = Math.ceil(high / step);
+  // "+ 0" turns -0 into 0.
+  return Array.from({ length: last - first + 1 }, (_, index) => (first + index) * step + 0);
 }

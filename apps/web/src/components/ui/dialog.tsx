@@ -39,10 +39,7 @@ interface DialogCloseButtonProps {
   className?: string;
 }
 
-function DialogCloseButton({
-  ariaLabel = "ダイアログを閉じる",
-  className,
-}: DialogCloseButtonProps) {
+function DialogCloseButton({ ariaLabel = "Close dialog", className }: DialogCloseButtonProps) {
   return (
     <BaseDialog.Close
       className={className}

@@ -1,4 +1,6 @@
 import { Search, X } from "lucide-react";
+import { displayLabel } from "../../../lib/i18n-labels";
+import { Button } from "../../ui/button";
 import { FilterBadges } from "../../ui/filter-badges";
 import { Input } from "../../ui/input";
 import { MultiSelectFilter } from "../../ui/multi-select-filter";
@@ -6,6 +8,7 @@ import { MultiSelectFilter } from "../../ui/multi-select-filter";
 interface TransactionFiltersProps {
   searchText: string;
   selectedCategories: string[];
+  selectedSubCategory: string | null;
   selectedTypes: string[];
   selectedAccounts: string[];
   selectedDate: string | null;
@@ -14,12 +17,12 @@ interface TransactionFiltersProps {
   accounts: string[];
   accountCount: Map<string, number>;
   typeOptions: string[];
-  transactionCount: number;
   onSearchChange: (value: string) => void;
   onCategoriesChange: (categories: string[]) => void;
   onTypesChange: (types: string[]) => void;
   onAccountsChange: (accounts: string[]) => void;
   onRemoveCategory: (category: string) => void;
+  onRemoveSubCategory: () => void;
   onRemoveType: (type: string) => void;
   onRemoveAccount: (account: string) => void;
   onRemoveDate: () => void;
@@ -29,6 +32,7 @@ interface TransactionFiltersProps {
 export function TransactionFilters({
   searchText,
   selectedCategories,
+  selectedSubCategory,
   selectedTypes,
   selectedAccounts,
   selectedDate,
@@ -42,6 +46,7 @@ export function TransactionFilters({
   onTypesChange,
   onAccountsChange,
   onRemoveCategory,
+  onRemoveSubCategory,
   onRemoveType,
   onRemoveAccount,
   onRemoveDate,
@@ -49,17 +54,17 @@ export function TransactionFilters({
 }: TransactionFiltersProps) {
   const categoryLabel = (category: string) => {
     const count = categoryCount.get(category) ?? 0;
-    return `${category}(${count})`;
+    return `${displayLabel(category)} (${count})`;
   };
 
   const typeLabel = (type: string) => {
     switch (type) {
       case "income":
-        return "収入";
+        return "Income";
       case "expense":
-        return "支出";
+        return "Expense";
       case "transfer":
-        return "振替";
+        return "Transfer";
       default:
         return type;
     }
@@ -67,7 +72,7 @@ export function TransactionFilters({
 
   const accountLabel = (account: string) => {
     const count = accountCount.get(account) ?? 0;
-    return `${account}(${count})`;
+    return `${displayLabel(account)} (${count})`;
   };
 
   return (
@@ -76,37 +81,41 @@ export function TransactionFilters({
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="検索..."
+            placeholder="Search name, category, institution or amount"
+            aria-label="Search transactions"
             value={searchText}
             onChange={(e) => onSearchChange(e.target.value)}
             className="pl-9 pr-9"
           />
           {searchText && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Clear search"
               onClick={() => onSearchChange("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground"
             >
-              <X className="h-4 w-4" />
-            </button>
+              <X aria-hidden="true" />
+            </Button>
           )}
         </div>
         <MultiSelectFilter
-          label="カテゴリー"
+          label="Categories"
           options={categories}
           selected={selectedCategories}
           onChange={onCategoriesChange}
           getLabel={categoryLabel}
         />
         <MultiSelectFilter
-          label="種別"
+          label="Type"
           options={typeOptions}
           selected={selectedTypes}
           onChange={onTypesChange}
           getLabel={typeLabel}
         />
         <MultiSelectFilter
-          label="金融機関"
+          label="Institutions"
           options={accounts}
           selected={selectedAccounts}
           onChange={onAccountsChange}
@@ -114,11 +123,15 @@ export function TransactionFilters({
         />
       </div>
       <FilterBadges
+        searchText={searchText}
         selectedCategories={selectedCategories}
+        selectedSubCategory={selectedSubCategory}
         selectedTypes={selectedTypes}
         selectedAccounts={selectedAccounts}
         selectedDate={selectedDate}
+        onRemoveSearch={() => onSearchChange("")}
         onRemoveCategory={onRemoveCategory}
+        onRemoveSubCategory={onRemoveSubCategory}
         onRemoveType={onRemoveType}
         onRemoveAccount={onRemoveAccount}
         onRemoveDate={onRemoveDate}

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { formatCompactCurrency } from "../../../lib/format";
 import { computeSummaryYear } from "./compound-simulator-utils";
 import { TAX_RATE } from "./constants";
 
@@ -27,14 +28,8 @@ export interface SummaryInput {
   currentAge?: number;
 }
 
-function formatMan(amount: number): string {
-  const absAmount = Math.abs(amount);
-  if (absAmount >= 100_000_000) {
-    const oku = absAmount / 100_000_000;
-    return `${oku.toFixed(1)}億`;
-  }
-  const man = Math.round(absAmount / 10_000);
-  return `${man.toLocaleString("ja-JP")}万`;
+function yen(amount: number): string {
+  return formatCompactCurrency(Math.abs(amount));
 }
 
 export function generateSummary(input: SummaryInput): ReactNode {
@@ -67,41 +62,42 @@ export function generateSummary(input: SummaryInput): ReactNode {
 
   // 1. Start amount
   if (initialAmount > 0) {
-    parts.push(`現在の投資総額 ${formatMan(initialAmount)}円をスタートに、`);
+    parts.push(`Starting with a current investment of ${yen(initialAmount)},`);
   }
 
   // 2. Monthly contribution
+  const lead = initialAmount > 0 ? "if you" : "If you";
   const returnDesc =
     expenseRatio > 0
-      ? `年利${annualReturnRate}%（信託報酬${expenseRatio}%控除後）`
-      : `年利${annualReturnRate}%`;
+      ? `a ${annualReturnRate}% annual return (after a ${expenseRatio}% expense ratio)`
+      : `a ${annualReturnRate}% annual return`;
   const idleYears = withdrawalYears > 0 ? Math.max(0, withdrawalStartYear - contributionYears) : 0;
   if (monthlyContribution > 0 && contributionYears > 0) {
     if (idleYears > 0) {
       parts.push(
-        `毎月${formatMan(monthlyContribution)}円を${returnDesc}で${contributionYears}年間積み立て、さらに${idleYears}年間運用を続けた場合、`,
+        `${lead} contribute ${yen(monthlyContribution)} per month at ${returnDesc} for ${contributionYears} years and then stay invested for ${idleYears} more years,`,
       );
     } else {
-      parts.push(`毎月${formatMan(monthlyContribution)}円を${returnDesc}で積み立てた場合、`);
+      parts.push(`${lead} contribute ${yen(monthlyContribution)} per month at ${returnDesc},`);
     }
   } else {
-    parts.push(`${returnDesc}で運用した場合、`);
+    parts.push(`${lead} invest at ${returnDesc},`);
   }
 
   // 3. Result with bold total
   const summaryYear = computeSummaryYear(contributionYears, withdrawalStartYear, withdrawalYears);
   const yearLabel =
     currentAge != null
-      ? `${currentAge + summaryYear}歳時点（${summaryYear}年後）には`
-      : `${summaryYear}年後には`;
+      ? `by age ${currentAge + summaryYear} (year ${summaryYear}), `
+      : `by year ${summaryYear}, `;
 
   if (summaryYear > 0) {
     parts.push(
       <span key="result">
         {yearLabel}
-        {taxFree ? "" : "税引後で"}
-        <strong className="font-semibold text-foreground">約{formatMan(finalTotal)}円</strong>
-        になる見込みです。
+        you are projected to have about{" "}
+        <strong className="font-semibold text-foreground">{yen(finalTotal)}</strong>
+        {taxFree ? "" : " after tax"}.
       </span>,
     );
   } else if (initialAmount > 0) {
@@ -109,9 +105,8 @@ export function generateSummary(input: SummaryInput): ReactNode {
   } else {
     parts.push(
       <span key="result">
-        初期資産
-        <strong className="font-semibold text-foreground">約{formatMan(finalTotal)}円</strong>
-        から運用を開始します。
+        you start investing with initial assets of about{" "}
+        <strong className="font-semibold text-foreground">{yen(finalTotal)}</strong>.
       </span>,
     );
   }
@@ -120,7 +115,7 @@ export function generateSummary(input: SummaryInput): ReactNode {
   if (finalInterest > 0 && finalPrincipal > 0) {
     const gainPct = Math.round((finalInterest / finalPrincipal) * 100);
     parts.push(
-      `そのうち約${formatMan(finalInterest)}円が${taxFree ? "" : "税引後の"}運用益で、元本に対して約${gainPct}%の利益です。`,
+      `Of that, about ${yen(finalInterest)} is ${taxFree ? "" : "after-tax "}gains, a return of about ${gainPct}% on principal.`,
     );
   }
 
@@ -134,43 +129,43 @@ export function generateSummary(input: SummaryInput): ReactNode {
     const overlap =
       contributionYears > 0 ? Math.max(0, contributionYears - withdrawalStartYear) : 0;
 
-    const overlapPrefix =
+    const overlapIntro =
       withdrawalStartYear === 0
-        ? "積み立てながら開始時から"
-        : `積み立てながら${withdrawalStartYear}年目から`;
+        ? "If you keep contributing and withdraw "
+        : `If you keep contributing and, from year ${withdrawalStartYear}, withdraw `;
 
     let preamble: string;
     if (withdrawalMode === "rate") {
-      const ratePrefix =
+      const intro =
         contributionYears === 0 && withdrawalStartYear === 0
-          ? ""
+          ? "If you withdraw "
           : overlap > 0
-            ? overlapPrefix
-            : "その後、";
+            ? overlapIntro
+            : "Afterward, if you withdraw ";
       preamble =
         overlap > 0
-          ? `${ratePrefix}年${withdrawalRate}%を${withdrawalYears}年間取り崩した場合、`
-          : `${ratePrefix}開始時の資産から年${withdrawalRate}%を${withdrawalYears}年間取り崩した場合、`;
+          ? `${intro}${withdrawalRate}% per year for ${withdrawalYears} years,`
+          : `${intro}${withdrawalRate}% of your starting assets per year for ${withdrawalYears} years,`;
     } else {
       const totalIncome = monthlyPensionIncome + monthlyOtherIncome;
       const gross = grossMonthlyExpense ?? monthlyWithdrawal!;
+      const takeHome = taxFree ? "" : " (take-home)";
       let monthlyDesc: string;
       if (totalIncome > 0 && gross > totalIncome) {
         const incomeParts: string[] = [];
-        if (monthlyPensionIncome > 0) incomeParts.push(`年金${formatMan(monthlyPensionIncome)}円`);
-        if (monthlyOtherIncome > 0)
-          incomeParts.push(`その他収入${formatMan(monthlyOtherIncome)}円`);
+        if (monthlyPensionIncome > 0) incomeParts.push(`pension of ${yen(monthlyPensionIncome)}`);
+        if (monthlyOtherIncome > 0) incomeParts.push(`other income of ${yen(monthlyOtherIncome)}`);
         const netWithdrawal = Math.max(gross - totalIncome, 0);
-        monthlyDesc = `毎月の生活費${formatMan(gross)}円のうち${incomeParts.join("・")}を除いた${taxFree ? "" : "手取り"}${formatMan(netWithdrawal)}円を`;
+        monthlyDesc = `${yen(netWithdrawal)} per month${takeHome} (your ${yen(gross)} monthly living expenses minus ${incomeParts.join(" and ")})`;
       } else {
-        monthlyDesc = `毎月${taxFree ? "" : "手取り"}${formatMan(monthlyWithdrawal!)}円ずつ`;
+        monthlyDesc = `${yen(monthlyWithdrawal!)} per month${takeHome}`;
       }
       if (contributionYears === 0 && withdrawalStartYear === 0) {
-        preamble = `${monthlyDesc}${withdrawalYears}年間取り崩した場合、`;
+        preamble = `If you withdraw ${monthlyDesc} for ${withdrawalYears} years,`;
       } else if (overlap > 0) {
-        preamble = `${overlapPrefix}${monthlyDesc}${withdrawalYears}年間取り崩した場合、`;
+        preamble = `${overlapIntro}${monthlyDesc} for ${withdrawalYears} years,`;
       } else {
-        preamble = `その後、${monthlyDesc}${withdrawalYears}年間取り崩した場合、`;
+        preamble = `Afterward, if you withdraw ${monthlyDesc} for ${withdrawalYears} years,`;
       }
     }
 
@@ -182,14 +177,12 @@ export function generateSummary(input: SummaryInput): ReactNode {
       const rateAnnual = rateMonthly * 12;
 
       const withdrawalText =
-        rateMonthly > 0 ? `${!taxFree ? "手取り" : ""}年額約${formatMan(rateAnnual)}円` : "";
+        rateMonthly > 0 ? `about ${yen(rateAnnual)} per year${!taxFree ? " (take-home)" : ""}` : "";
 
       let milestonesText = "";
       if (withdrawalMilestones && withdrawalMilestones.length > 0) {
-        const parts = withdrawalMilestones.map(
-          (m) => `${m.year}年後: 約${formatMan(m.annual)}円/年`,
-        );
-        milestonesText = `（${parts.join("、")}）`;
+        const parts = withdrawalMilestones.map((m) => `year ${m.year}: about ${yen(m.annual)}/yr`);
+        milestonesText = ` (${parts.join(", ")})`;
       }
 
       if (withdrawalText && !taxFree && finalTotal > 0) {
@@ -202,11 +195,11 @@ export function generateSummary(input: SummaryInput): ReactNode {
         const effectiveRate = withdrawalRate / (1 - gainRatio * TAX_RATE);
         const taxImpact =
           effectiveRate > withdrawalRate * 1.01
-            ? `手取り年${withdrawalRate}%に利益部分への課税が加わり、`
+            ? ` (a ${withdrawalRate}% take-home rate plus tax on the gains portion)`
             : "";
-        rateSuffix = `初年度は${withdrawalText}で、${taxImpact}実質引出率は約${effectiveRate.toFixed(1)}%です。以降インフレ率に応じて増額します${milestonesText}。`;
+        rateSuffix = `In year 1 you withdraw ${withdrawalText}${taxImpact}, for an effective withdrawal rate of about ${effectiveRate.toFixed(1)}%. Withdrawals then increase with inflation${milestonesText}.`;
       } else if (withdrawalText) {
-        rateSuffix = `初年度は${withdrawalText}で、以降インフレ率に応じて増額します${milestonesText}。`;
+        rateSuffix = `In year 1 you withdraw ${withdrawalText}. Withdrawals then increase with inflation${milestonesText}.`;
       } else {
         rateSuffix = "";
       }
@@ -225,64 +218,63 @@ export function generateSummary(input: SummaryInput): ReactNode {
         : annualReturnRate * (1 - gainRatio * TAX_RATE);
       const effectiveReturnStr = effectiveReturn.toFixed(1);
       const returnLabel = taxFree
-        ? `想定利回り${annualReturnRate}%`
-        : `税引後の実効利回り${effectiveReturnStr}%（税引前${annualReturnRate}%）`;
+        ? `the expected return of ${annualReturnRate}%`
+        : `the after-tax effective return of ${effectiveReturnStr}% (${annualReturnRate}% before tax)`;
       const diff = computedWithdrawalRate - effectiveReturn;
       const rateComparison =
         diff > 1
-          ? `${returnLabel}を上回るため元本が減少します`
+          ? `exceeds ${returnLabel}, so principal will shrink`
           : diff >= -1
-            ? `${returnLabel}とほぼ同水準のため、市場の変動次第で元本が目減りする可能性があります`
-            : `${returnLabel}を下回るため資産を維持しやすい水準です`;
-      rateSuffix = `年間引出率は${computedWithdrawalRate.toFixed(1)}%（年間${formatMan(annualWithdrawal)}円 ÷ 資産${formatMan(finalTotal)}円）で、${rateComparison}。`;
+            ? `is about the same as ${returnLabel}, so principal may erode depending on market swings`
+            : `is below ${returnLabel}, making it easier to preserve assets`;
+      rateSuffix = `The annual withdrawal rate is ${computedWithdrawalRate.toFixed(1)}% (${yen(annualWithdrawal)} per year ÷ ${yen(finalTotal)} in assets), which ${rateComparison}.`;
     }
 
     const boldRemaining = (
       <strong key="drawdown-remaining" className="font-semibold text-foreground">
-        約{formatMan(drawdownFinalTotal ?? 0)}円
+        {yen(drawdownFinalTotal ?? 0)}
       </strong>
     );
 
-    const remainLabel = taxFree ? "が残る" : "（税引後）が残る";
+    const remainLabel = taxFree ? "" : " (after tax)";
+    const suffixText = rateSuffix ? ` ${rateSuffix}` : "";
 
     if (drawdownFinalTotal != null && drawdownFinalTotal > 0) {
       if (depPct > 0.2) {
         parts.push(
           <span key="drawdown">
-            {preamble}中央値では{boldRemaining}
-            {remainLabel}見込みですが、約{(depPct * 100).toFixed(1)}
-            %の確率で資金が枯渇するリスクがあります。{rateSuffix}
+            {preamble} the median outcome leaves about {boldRemaining}
+            {remainLabel} remaining, but there is about {(depPct * 100).toFixed(1)}% chance of
+            running out of funds.{suffixText}
           </span>,
         );
       } else if (depPct > 0.05) {
         parts.push(
           <span key="drawdown">
-            {preamble}中央値では{boldRemaining}
-            {remainLabel}見込みです。ただし約{(depPct * 100).toFixed(1)}
-            %の確率で枯渇するリスクがあります。{rateSuffix}
+            {preamble} the median outcome leaves about {boldRemaining}
+            {remainLabel} remaining. However, there is about {(depPct * 100).toFixed(1)}% chance of
+            running out of funds.{suffixText}
           </span>,
         );
       } else if (depPct > 0) {
         parts.push(
           <span key="drawdown">
-            {preamble}
-            {boldRemaining}
-            {remainLabel}見込みです。枯渇リスクは約{(depPct * 100).toFixed(1)}
-            %と低水準です。{rateSuffix}
+            {preamble} the median outcome leaves about {boldRemaining}
+            {remainLabel} remaining. The risk of depletion is low, at about{" "}
+            {(depPct * 100).toFixed(1)}%.{suffixText}
           </span>,
         );
       } else {
         parts.push(
           <span key="drawdown">
-            {preamble}
-            {boldRemaining}
-            {remainLabel}見込みです。{rateSuffix}
+            {preamble} the median outcome leaves about {boldRemaining}
+            {remainLabel} remaining.{suffixText}
           </span>,
         );
       }
     } else {
       parts.push(
-        `${preamble}約${(depPct * 100).toFixed(1)}%の確率で資金が枯渇する見込みです。${rateSuffix}`,
+        `${preamble} there is about a ${(depPct * 100).toFixed(1)}% chance of running out of funds.${suffixText}`,
       );
     }
   }
@@ -297,8 +289,9 @@ export function generateSummary(input: SummaryInput): ReactNode {
   // Accumulation formulas
   formulaRows.push(
     <li key="rate">
-      実質年利: {annualReturnRate}% - {expenseRatio}% = {effectiveRate.toFixed(2)}%{" → "}月利: (1 +{" "}
-      {effectiveRate.toFixed(2)}%)^(1/12) - 1 = {(monthlyRate * 100).toFixed(4)}%
+      Effective annual return: {annualReturnRate}% - {expenseRatio}% = {effectiveRate.toFixed(2)}%
+      {" → "}monthly rate: (1 + {effectiveRate.toFixed(2)}%)^(1/12) - 1 ={" "}
+      {(monthlyRate * 100).toFixed(4)}%
     </li>,
   );
 
@@ -306,12 +299,11 @@ export function generateSummary(input: SummaryInput): ReactNode {
     const contribTotal = monthlyContribution * 12 * contributionYears;
     formulaRows.push(
       <li key="principal">
-        元本: {formatMan(initialAmount)}
+        Principal: {yen(initialAmount)}
         {contribTotal > 0 && (
           <>
             {" "}
-            + {formatMan(monthlyContribution)} × 12 × {contributionYears}年 ={" "}
-            {formatMan(finalPrincipal)}円
+            + {yen(monthlyContribution)} × 12 × {contributionYears} yr = {yen(finalPrincipal)}
           </>
         )}
       </li>,
@@ -328,8 +320,8 @@ export function generateSummary(input: SummaryInput): ReactNode {
       const fvInitial = initialAmount * Math.pow(1 + monthlyRate, totalMonths);
       formulaRows.push(
         <li key="fv-initial">
-          初期投資の複利: {formatMan(initialAmount)}円 × (1 + {r}%)^{totalMonths}ヶ月 ={" "}
-          {formatMan(Math.round(fvInitial))}円
+          Initial investment growth: {yen(initialAmount)} × (1 + {r}%)^{totalMonths} months ={" "}
+          {yen(Math.round(fvInitial))}
         </li>,
       );
     }
@@ -346,15 +338,15 @@ export function generateSummary(input: SummaryInput): ReactNode {
       if (idleMonths > 0) {
         formulaRows.push(
           <li key="fv-contrib">
-            積立の複利: {formatMan(monthlyContribution)}円 × ((1 + {r}%)^{contribMonths} - 1) / {r}%
-            × (1 + {r}%)^{idleMonths} = {formatMan(Math.round(fvContrib))}円
+            Contribution growth: {yen(monthlyContribution)} × ((1 + {r}%)^{contribMonths} - 1) / {r}
+            % × (1 + {r}%)^{idleMonths} = {yen(Math.round(fvContrib))}
           </li>,
         );
       } else {
         formulaRows.push(
           <li key="fv-contrib">
-            積立の複利: {formatMan(monthlyContribution)}円 × ((1 + {r}%)^{contribMonths} - 1) / {r}%
-            = {formatMan(Math.round(fvContrib))}円
+            Contribution growth: {yen(monthlyContribution)} × ((1 + {r}%)^{contribMonths} - 1) / {r}
+            % = {yen(Math.round(fvContrib))}
           </li>,
         );
       }
@@ -367,15 +359,15 @@ export function generateSummary(input: SummaryInput): ReactNode {
     const grossTotal = finalPrincipal + grossInterest;
     formulaRows.push(
       <li key="compound">
-        {summaryYear}年後の税引前資産: 約{formatMan(grossTotal)}円
+        Pre-tax assets after {summaryYear} years: about {yen(grossTotal)}
       </li>,
     );
     if (!taxFree && grossInterest > 0) {
       formulaRows.push(
         <li key="tax">
-          税金: {formatMan(grossInterest)}円 × {(taxRateUsed * 100).toFixed(3)}% ={" "}
-          {formatMan(Math.round(grossInterest * taxRateUsed))}円{" → "}税引後:{" "}
-          {formatMan(finalTotal)}円
+          Tax: {yen(grossInterest)} × {(taxRateUsed * 100).toFixed(3)}% ={" "}
+          {yen(Math.round(grossInterest * taxRateUsed))}
+          {" → "}after tax: {yen(finalTotal)}
         </li>,
       );
     }
@@ -400,13 +392,13 @@ export function generateSummary(input: SummaryInput): ReactNode {
       const prePensionAgeEnd =
         currentAge != null ? currentAge + withdrawalStartYear + prePensionYears : null;
       const ageLabel =
-        prePensionAgeStart != null ? ` (${prePensionAgeStart}〜${prePensionAgeEnd}歳)` : "";
+        prePensionAgeStart != null ? ` (age ${prePensionAgeStart}-${prePensionAgeEnd})` : "";
       formulaRows.push(
         <li key="pre-pension">
-          年金受給前{ageLabel}: {formatMan(gross)}円
-          {monthlyOtherIncome > 0 && <> - その他{formatMan(monthlyOtherIncome)}円</>}
+          Before pension{ageLabel}: {yen(gross)}
+          {monthlyOtherIncome > 0 && <> - other {yen(monthlyOtherIncome)}</>}
           {" = "}
-          {formatMan(prePensionNet)}円/月 × {prePensionYears}年
+          {yen(prePensionNet)}/mo × {prePensionYears} yr
         </li>,
       );
     }
@@ -417,24 +409,23 @@ export function generateSummary(input: SummaryInput): ReactNode {
         currentAge != null ? currentAge + withdrawalStartYear + prePensionYears : null;
       const postAgeEnd =
         currentAge != null ? currentAge + withdrawalStartYear + withdrawalYears : null;
-      const ageLabel = postAgeStart != null ? ` (${postAgeStart}〜${postAgeEnd}歳)` : "";
+      const ageLabel = postAgeStart != null ? ` (age ${postAgeStart}-${postAgeEnd})` : "";
       formulaRows.push(
         <li key="post-pension">
-          年金受給後{ageLabel}: {formatMan(gross)}円 - 年金{formatMan(monthlyPensionIncome)}円
-          {monthlyOtherIncome > 0 && <> - その他{formatMan(monthlyOtherIncome)}円</>}
+          After pension{ageLabel}: {yen(gross)} - pension {yen(monthlyPensionIncome)}
+          {monthlyOtherIncome > 0 && <> - other {yen(monthlyOtherIncome)}</>}
           {" = "}
-          {formatMan(postPensionNet)}円/月 × {postPensionYears}年
+          {yen(postPensionNet)}/mo × {postPensionYears} yr
         </li>,
       );
     } else if (!hasPension) {
       formulaRows.push(
         <li key="net-withdrawal">
-          月額手出し: {formatMan(gross)}円
+          Monthly out-of-pocket: {yen(gross)}
           {monthlyOtherIncome > 0 && (
             <>
               {" "}
-              - その他{formatMan(monthlyOtherIncome)}円 ={" "}
-              {formatMan(Math.max(gross - monthlyOtherIncome, 0))}円
+              - other {yen(monthlyOtherIncome)} = {yen(Math.max(gross - monthlyOtherIncome, 0))}
             </>
           )}
         </li>,
@@ -451,7 +442,7 @@ export function generateSummary(input: SummaryInput): ReactNode {
       const wRate = (annualW / finalTotal) * 100;
       formulaRows.push(
         <li key="w-rate">
-          初年度引出率: {formatMan(annualW)}円/年 ÷ {formatMan(finalTotal)}円 = {wRate.toFixed(1)}%
+          First-year withdrawal rate: {yen(annualW)}/yr ÷ {yen(finalTotal)} = {wRate.toFixed(1)}%
         </li>,
       );
     }
@@ -460,8 +451,8 @@ export function generateSummary(input: SummaryInput): ReactNode {
     const firstYearW = Math.round((startAsset * withdrawalRate) / 100);
     formulaRows.push(
       <li key="rate-withdrawal">
-        初年度引出額: {formatMan(startAsset)}円 × {withdrawalRate}% = {formatMan(firstYearW)}円/年(
-        {formatMan(Math.round(firstYearW / 12))}円/月)
+        First-year withdrawal: {yen(startAsset)} × {withdrawalRate}% = {yen(firstYearW)}/yr (
+        {yen(Math.round(firstYearW / 12))}/mo)
       </li>,
     );
   }
@@ -469,7 +460,7 @@ export function generateSummary(input: SummaryInput): ReactNode {
   parts.push(
     <details key="formula" className="mt-2">
       <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground transition-colors">
-        計算式を表示
+        Show calculation
       </summary>
       <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground list-disc pl-4">
         {formulaRows}
@@ -477,5 +468,14 @@ export function generateSummary(input: SummaryInput): ReactNode {
     </details>,
   );
 
-  return <>{parts}</>;
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
 }

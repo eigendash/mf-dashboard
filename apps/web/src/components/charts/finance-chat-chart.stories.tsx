@@ -16,16 +16,16 @@ type Story = StoryObj<typeof meta>;
 export const MonthlyTrend: Story = {
   args: {
     chart: {
-      title: "月別の収入と支出",
+      title: "Monthly Income and Expenses",
       chartType: "line",
       series: [
-        { name: "収入", amountType: "income" },
-        { name: "支出", amountType: "expense" },
+        { name: "Income", amountType: "income" },
+        { name: "Expenses", amountType: "expense" },
       ],
       data: [
-        { label: "4月", values: [420_000, 310_000] },
-        { label: "5月", values: [430_000, 325_000] },
-        { label: "6月", values: [425_000, 298_000] },
+        { label: "Apr", values: [420_000, 310_000] },
+        { label: "May", values: [430_000, 325_000] },
+        { label: "Jun", values: [425_000, 298_000] },
       ],
     },
   },
@@ -34,14 +34,14 @@ export const MonthlyTrend: Story = {
 export const ExpenseBreakdown: Story = {
   args: {
     chart: {
-      title: "支出の内訳",
+      title: "Spending Breakdown",
       chartType: "pie",
-      series: [{ name: "支出", amountType: "expense" }],
+      series: [{ name: "Expenses", amountType: "expense" }],
       data: [
-        { label: "住居費", values: [120_000] },
-        { label: "食費", values: [65_000] },
-        { label: "交通費", values: [28_000] },
-        { label: "その他", values: [42_000] },
+        { label: "Housing", values: [120_000] },
+        { label: "Food", values: [65_000] },
+        { label: "Transportation", values: [28_000] },
+        { label: "Other", values: [42_000] },
       ],
     },
   },
@@ -50,12 +50,12 @@ export const ExpenseBreakdown: Story = {
 export const LiabilityBalances: Story = {
   args: {
     chart: {
-      title: "負債残高",
+      title: "Liability Balances",
       chartType: "bar",
-      series: [{ name: "負債", amountType: "liability" }],
+      series: [{ name: "Liabilities", amountType: "liability" }],
       data: [
-        { label: "住宅ローン", values: [20_000_000] },
-        { label: "カード", values: [120_000] },
+        { label: "Mortgage", values: [20_000_000] },
+        { label: "Card", values: [120_000] },
       ],
     },
   },

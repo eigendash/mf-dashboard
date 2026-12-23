@@ -1,6 +1,9 @@
 import { getAccountByMfId } from "@mf-dashboard/db";
 import { getHoldingsByAccountId, getHoldingsWithLatestValues } from "@mf-dashboard/db";
 import { TrendingUp } from "lucide-react";
+import { mergeHoldings } from "../../lib/holdings-display";
+import { displayLabel } from "../../lib/i18n-labels";
+import { displayName } from "../../lib/i18n-names";
 import { EmptyState } from "../ui/empty-state";
 import { HoldingsFilterReset, UnrealizedGainCardClient } from "./unrealized-gain-card.client";
 
@@ -22,19 +25,33 @@ export async function UnrealizedGainCard({ className, mfId, groupId }: Unrealize
     return (
       <>
         <HoldingsFilterReset />
-        <EmptyState icon={TrendingUp} title="含み損益" />
+        <EmptyState icon={TrendingUp} title="Unrealized Gain/Loss" />
       </>
     );
   }
 
-  const holdingsData = withGain.map((h) => ({
-    name: h.name,
-    amount: h.amount,
-    unrealizedGain: h.unrealizedGain!,
-    unrealizedGainPct: h.unrealizedGainPct,
-    institution: h.institution,
-    categoryName: h.categoryName,
-  }));
+  const holdingsData = mergeHoldings(
+    withGain.map((h) => ({
+      name: h.name,
+      amount: h.amount,
+      unrealizedGain: h.unrealizedGain!,
+      unrealizedGainPct: h.unrealizedGainPct,
+      institution: h.institution,
+      categoryName: h.categoryName,
+    })),
+    (h) => JSON.stringify([h.name, h.institution, h.categoryName]),
+    (left, right) => {
+      const amount = left.amount + right.amount;
+      const unrealizedGain = left.unrealizedGain + right.unrealizedGain;
+      const cost = amount - unrealizedGain;
+      return {
+        ...left,
+        amount,
+        unrealizedGain,
+        unrealizedGainPct: cost > 0 ? (unrealizedGain / cost) * 100 : null,
+      };
+    },
+  );
 
   // 金融機関ごと、金融機関+種別ごとの保有額を集計
   const institutionTotals = new Map<string, number>();
@@ -56,14 +73,17 @@ export async function UnrealizedGainCard({ className, mfId, groupId }: Unrealize
   // フィルターオプションを生成: 金融機関 → 金融機関+種別 の順
   const filterOptions: { value: string; label: string }[] = [];
   for (const [inst] of sortedInstitutions) {
-    filterOptions.push({ value: inst, label: inst });
+    filterOptions.push({ value: inst, label: displayName(inst) });
     // この金融機関に属する種別を保有額順に追加
     const categoryEntries = [...institutionCategoryTotals.entries()]
       .filter(([key]) => key.startsWith(`${inst}|`))
       .sort((a, b) => b[1] - a[1]);
     for (const [key] of categoryEntries) {
       const categoryName = key.split("|")[1];
-      filterOptions.push({ value: key, label: `${inst} - ${categoryName}` });
+      filterOptions.push({
+        value: key,
+        label: `${displayName(inst)} - ${displayLabel(categoryName)}`,
+      });
     }
   }
 

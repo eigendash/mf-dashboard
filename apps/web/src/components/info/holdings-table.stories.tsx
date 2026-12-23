@@ -40,7 +40,7 @@ const summaryMock = {
 const assetHoldings = [
   {
     id: 1,
-    name: "サンプル投資信託A",
+    name: "Sample Fund A",
     type: "asset",
     liabilityCategory: null,
     categoryId: 1,
@@ -58,7 +58,7 @@ const assetHoldings = [
   },
   {
     id: 2,
-    name: "サンプル投資信託B",
+    name: "Sample Fund B",
     type: "asset",
     liabilityCategory: null,
     categoryId: 1,
@@ -76,7 +76,7 @@ const assetHoldings = [
   },
   {
     id: 3,
-    name: "サンプル投資信託C",
+    name: "Sample Fund C",
     type: "asset",
     liabilityCategory: null,
     categoryId: 1,
@@ -338,16 +338,16 @@ export const AssetPC: Story = {
     const canvas = within(canvasElement);
 
     // 投信/株の詳細グリッドが表示される（含み損益、評価損益率、前日比）
-    await expect(canvas.getAllByText("含み損益").length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText("評価損益率").length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText("前日比").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Unrealized G/L").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Return").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Daily Change").length).toBeGreaterThan(0);
 
     // 投資信託の項目が表示される
-    await expect(canvas.getByRole("button", { name: /サンプル投資信託A/ })).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: /サンプル投資信託B/ })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: /Sample Fund A/ })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: /Sample Fund B/ })).toBeInTheDocument();
 
     // 「割合」ラベルは投信の詳細グリッド内に存在する（モバイル専用表示だがDOM上には存在）
-    const ratioLabels = canvas.queryAllByText("割合");
+    const ratioLabels = canvas.queryAllByText("Share");
     await expect(ratioLabels.length).toBeGreaterThan(0);
   },
 };
@@ -364,12 +364,12 @@ export const AssetMobile: Story = {
     const canvas = within(canvasElement);
 
     // モバイル版: 投信/株の詳細グリッドが表示される
-    await expect(canvas.getAllByText("含み損益").length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText("評価損益率").length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText("前日比").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Unrealized G/L").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Return").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Daily Change").length).toBeGreaterThan(0);
 
     // モバイル版: 投信/株では「割合」がグリッド内に表示される（sm:hidden）
-    await expect(canvas.getAllByText("割合").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Share").length).toBeGreaterThan(0);
   },
 };
 
@@ -385,9 +385,9 @@ export const DepositOnlyPC: Story = {
     const canvas = within(canvasElement);
 
     // PC版: 預金は含み損益グリッドが表示されない
-    await expect(canvas.queryByText("含み損益")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("評価損益率")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("前日比")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Unrealized G/L")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Return")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Daily Change")).not.toBeInTheDocument();
 
     // PC版: 金額横に%が表示されている（例: 60.0%, 40.0%）
     await expect(canvas.getByText("60.0%")).toBeInTheDocument();
@@ -411,11 +411,11 @@ export const DepositOnlyMobile: Story = {
     const canvas = within(canvasElement);
 
     // モバイル版: 預金は含み損益グリッドが表示されない
-    await expect(canvas.queryByText("含み損益")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Unrealized G/L")).not.toBeInTheDocument();
 
     // モバイル版: 預金では展開前は「割合」ラベルが表示されない
     // （PCでは金額横に%表示、モバイルではアコーディオン展開時のみ）
-    await expect(canvas.queryByText("割合")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Share")).not.toBeInTheDocument();
   },
 };
 
@@ -431,14 +431,14 @@ export const LiabilityPC: Story = {
     const canvas = within(canvasElement);
 
     // 負債は含み損益グリッドが表示されない
-    await expect(canvas.queryByText("含み損益")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Unrealized G/L")).not.toBeInTheDocument();
 
     // 負債項目が表示される
     await expect(canvas.getByRole("button", { name: /住宅ローン/ })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: /カードローン/ })).toBeInTheDocument();
 
     // 負債は展開前は「割合」ラベルがDOMに存在しない（展開時のみ追加される）
-    await expect(canvas.queryByText("割合")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Share")).not.toBeInTheDocument();
   },
 };
 
@@ -456,10 +456,10 @@ export const LiabilityMobile: Story = {
     const canvas = within(canvasElement);
 
     // モバイル版: 負債は含み損益グリッドが表示されない
-    await expect(canvas.queryByText("含み損益")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Unrealized G/L")).not.toBeInTheDocument();
 
     // モバイル版: 展開前は「割合」ラベルが表示されない
-    await expect(canvas.queryByText("割合")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Share")).not.toBeInTheDocument();
   },
 };
 
@@ -477,18 +477,18 @@ export const AssetExpanded: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const firstHolding = canvas.getByRole("button", { name: /サンプル投資信託A/ });
+    const firstHolding = canvas.getByRole("button", { name: /Sample Fund A/ });
     await userEvent.click(firstHolding);
 
     // 投信: 展開時に詳細情報がグリッド表示される
-    await expect(canvas.getByText("平均取得単価")).toBeInTheDocument();
-    await expect(canvas.getByText("数量")).toBeInTheDocument();
-    await expect(canvas.getByText("現在単価")).toBeInTheDocument();
-    await expect(canvas.getByText("保有金融機関")).toBeInTheDocument();
+    await expect(canvas.getByText("Avg. Cost")).toBeInTheDocument();
+    await expect(canvas.getByText("Quantity")).toBeInTheDocument();
+    await expect(canvas.getByText("Current Price")).toBeInTheDocument();
+    await expect(canvas.getByText("Institution")).toBeInTheDocument();
     await expect(canvas.getByText("サンプル証券 (口座A)")).toBeInTheDocument();
 
     // 投信では「割合」ラベルが存在する（モバイル専用表示だがDOM上には存在）
-    const ratioLabels = canvas.queryAllByText("割合");
+    const ratioLabels = canvas.queryAllByText("Share");
     await expect(ratioLabels.length).toBeGreaterThan(0);
   },
 };
@@ -505,17 +505,17 @@ export const AssetExpandedMobile: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const firstHolding = canvas.getByRole("button", { name: /サンプル投資信託A/ });
+    const firstHolding = canvas.getByRole("button", { name: /Sample Fund A/ });
     await userEvent.click(firstHolding);
 
     // 投信: 展開時に詳細情報がグリッド表示される
-    await expect(canvas.getByText("平均取得単価")).toBeInTheDocument();
-    await expect(canvas.getByText("数量")).toBeInTheDocument();
-    await expect(canvas.getByText("現在単価")).toBeInTheDocument();
-    await expect(canvas.getByText("保有金融機関")).toBeInTheDocument();
+    await expect(canvas.getByText("Avg. Cost")).toBeInTheDocument();
+    await expect(canvas.getByText("Quantity")).toBeInTheDocument();
+    await expect(canvas.getByText("Current Price")).toBeInTheDocument();
+    await expect(canvas.getByText("Institution")).toBeInTheDocument();
 
     // モバイル: 投信では「割合」は常時グリッド内に表示されている（展開前から）
-    await expect(canvas.getAllByText("割合").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Share").length).toBeGreaterThan(0);
   },
 };
 
@@ -533,18 +533,18 @@ export const DepositExpandedPC: Story = {
     await userEvent.click(firstDeposit);
 
     // 預金: 展開時に保有金融機関が表示される
-    await expect(canvas.getByText("保有金融機関")).toBeInTheDocument();
+    await expect(canvas.getByText("Institution")).toBeInTheDocument();
     // 複数の「サンプル銀行A」があるためgetAllByTextを使用
     await expect(canvas.getAllByText("サンプル銀行A").length).toBeGreaterThan(0);
 
     // 預金: 展開時に「割合」ラベルが存在する（モバイル専用表示だがDOM上には存在）
-    const ratioLabels = canvas.queryAllByText("割合");
+    const ratioLabels = canvas.queryAllByText("Share");
     await expect(ratioLabels.length).toBeGreaterThan(0);
 
     // 投信の詳細項目は表示されない
-    await expect(canvas.queryByText("平均取得単価")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("数量")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("現在単価")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Avg. Cost")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Quantity")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Current Price")).not.toBeInTheDocument();
   },
 };
 
@@ -564,12 +564,12 @@ export const DepositExpandedMobile: Story = {
     await userEvent.click(firstDeposit);
 
     // モバイル: 預金展開時は「割合」と保有金融機関が表示される
-    await expect(canvas.getByText("割合")).toBeInTheDocument();
-    await expect(canvas.getByText("保有金融機関")).toBeInTheDocument();
+    await expect(canvas.getByText("Share")).toBeInTheDocument();
+    await expect(canvas.getByText("Institution")).toBeInTheDocument();
 
     // 投信の詳細項目は表示されない
-    await expect(canvas.queryByText("平均取得単価")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("数量")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Avg. Cost")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Quantity")).not.toBeInTheDocument();
   },
 };
 
@@ -587,11 +587,11 @@ export const LiabilityExpanded: Story = {
     await userEvent.click(firstLiability);
 
     // 負債: 展開時に保有金融機関が表示される
-    await expect(canvas.getByText("保有金融機関")).toBeInTheDocument();
+    await expect(canvas.getByText("Institution")).toBeInTheDocument();
     await expect(canvas.getByText("サンプル銀行A")).toBeInTheDocument();
 
     // 負債: 展開時に「割合」ラベルが存在する（モバイル専用表示だがDOM上には存在）
-    const ratioLabels = canvas.queryAllByText("割合");
+    const ratioLabels = canvas.queryAllByText("Share");
     await expect(ratioLabels.length).toBeGreaterThan(0);
   },
 };
@@ -610,8 +610,8 @@ export const LiabilityExpandedMobile: Story = {
     await userEvent.click(firstLiability);
 
     // モバイル: 負債展開時は「割合」と保有金融機関が表示される
-    await expect(canvas.getByText("割合")).toBeInTheDocument();
-    await expect(canvas.getByText("保有金融機関")).toBeInTheDocument();
+    await expect(canvas.getByText("Share")).toBeInTheDocument();
+    await expect(canvas.getByText("Institution")).toBeInTheDocument();
     await expect(canvas.getByText("サンプル銀行A")).toBeInTheDocument();
   },
 };

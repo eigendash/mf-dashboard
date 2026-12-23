@@ -4,6 +4,7 @@ import { ResponsiveSankey } from "@nivo/sankey";
 import { GitBranch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getCategoryColor, semanticColors } from "../../lib/colors";
+import { displayLabel } from "../../lib/i18n-labels";
 import { ChartTooltipContent } from "../charts/chart-tooltip";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
@@ -14,18 +15,23 @@ interface SankeyDiagramClientProps {
   income: Array<{ category: string; amount: number }>;
   expense: Array<{ category: string; amount: number }>;
   height?: number;
+  /** Horizontal space for node labels */
+  labelMargin?: number;
 }
 
-export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDiagramClientProps) {
+export function SankeyDiagramClient({
+  income,
+  expense,
+  height = 600,
+  labelMargin = 210,
+}: SankeyDiagramClientProps) {
   const totalIncome = income.reduce((sum, i) => sum + i.amount, 0);
   const totalExpense = expense.reduce((sum, e) => sum + e.amount, 0);
   const balance = totalIncome - totalExpense;
   const totalFlow = Math.max(totalIncome, totalExpense);
 
   if (totalIncome === 0 && totalExpense === 0) {
-    return (
-      <EmptyState icon={GitBranch} title="キャッシュフロー" message="データが不足しています" />
-    );
+    return <EmptyState icon={GitBranch} title="Cash Flow" message="Not enough data" />;
   }
 
   // Build 3-column sankey data
@@ -42,14 +48,14 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
     const balanceNodeId = "n-balance";
     const deficitNodeId = "n-deficit";
 
-    labelMap.set(centralNodeId, "収入支出");
-    labelMap.set(balanceNodeId, "収支");
-    labelMap.set(deficitNodeId, "赤字");
+    labelMap.set(centralNodeId, "Income & Expenses");
+    labelMap.set(balanceNodeId, "Net");
+    labelMap.set(deficitNodeId, "Deficit");
 
     // Column 1: Income categories → Column 2: central
     income.forEach((item, index) => {
       const nodeId = `n-in-${index}`;
-      labelMap.set(nodeId, item.category);
+      labelMap.set(nodeId, displayLabel(item.category));
       nodes.push({
         id: nodeId,
         color: semanticColors.income,
@@ -85,8 +91,10 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
 
     // Column 3: central → Expense categories
     expense.forEach((item, index) => {
+      // A flow cannot be negative; the total above still nets the amount.
+      if (item.amount < 0) return;
       const nodeId = `n-out-${index}`;
-      labelMap.set(nodeId, item.category);
+      labelMap.set(nodeId, displayLabel(item.category));
       nodes.push({
         id: nodeId,
         color: getCategoryColor(item.category),
@@ -128,19 +136,13 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={GitBranch}>キャッシュフロー</CardTitle>
+        <CardTitle icon={GitBranch}>Cash Flow</CardTitle>
       </CardHeader>
       <CardContent>
         {/* Summary cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
-          <div
-            className="p-3 sm:p-4 rounded-lg border"
-            style={{
-              borderColor: semanticColors.income,
-              backgroundColor: `color-mix(in srgb, ${semanticColors.income} 10%, transparent)`,
-            }}
-          >
-            <div className="text-xs sm:text-sm font-medium text-foreground">収入総額</div>
+          <div className="rounded-lg border p-3 sm:p-4">
+            <div className="text-sm text-muted-foreground">Total Income</div>
             <AmountDisplay
               amount={totalIncome}
               type="income"
@@ -149,14 +151,8 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
               className="text-lg sm:text-2xl"
             />
           </div>
-          <div
-            className="p-3 sm:p-4 rounded-lg border"
-            style={{
-              borderColor: semanticColors.expense,
-              backgroundColor: `color-mix(in srgb, ${semanticColors.expense} 10%, transparent)`,
-            }}
-          >
-            <div className="text-xs sm:text-sm font-medium text-foreground">支出総額</div>
+          <div className="rounded-lg border p-3 sm:p-4">
+            <div className="text-sm text-muted-foreground">Total Expenses</div>
             <AmountDisplay
               amount={totalExpense}
               type="expense"
@@ -165,17 +161,8 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
               className="text-lg sm:text-2xl"
             />
           </div>
-          <div
-            className="p-3 sm:p-4 rounded-lg border"
-            style={{
-              borderColor:
-                balance >= 0 ? semanticColors.balancePositive : semanticColors.balanceNegative,
-              backgroundColor: `color-mix(in srgb, ${balance >= 0 ? semanticColors.balancePositive : semanticColors.balanceNegative} 10%, transparent)`,
-            }}
-          >
-            <div className="text-xs sm:text-sm font-medium text-foreground">
-              {balance >= 0 ? "収支" : "赤字"}
-            </div>
+          <div className="rounded-lg border p-3 sm:p-4">
+            <div className="text-sm text-muted-foreground">{balance >= 0 ? "Net" : "Deficit"}</div>
             <AmountDisplay
               amount={balance}
               type="balance"
@@ -189,12 +176,12 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
         {/* Sankey diagram */}
         {/* Scrollable Sankey content must be focusable for Safari keyboard access. */}
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-        <section className="overflow-x-auto" aria-label="キャッシュフロー図" tabIndex={0}>
+        <section className="overflow-x-auto" aria-label="Cash flow diagram" tabIndex={0}>
           <div className="min-w-150" style={{ height }}>
             <ResponsiveSankey
               data={data}
-              ariaLabel="キャッシュフロー図"
-              margin={{ top: 20, right: 160, bottom: 20, left: 160 }}
+              ariaLabel="Cash flow diagram"
+              margin={{ top: 20, right: labelMargin, bottom: 20, left: labelMargin }}
               align="justify"
               colors={(node) => nodeColorMap.get(node.id as string) || "#6b7280"}
               nodeOpacity={1}
@@ -213,6 +200,8 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
               labelTextColor={{ from: "color", modifiers: [["darker", 1.2]] }}
               label={(node) => {
                 const id = node.id as string;
+                // Every flow passes through the middle, so its label says nothing.
+                if (id === "n-central") return "";
                 const label = getLabel(id);
                 const value = node.value || 0;
                 const pct = calculateFlowPercentage(value, totalFlow);
@@ -238,35 +227,6 @@ export function SankeyDiagramClient({ income, expense, height = 600 }: SankeyDia
             />
           </div>
         </section>
-
-        {/* Legend */}
-        <div className="mt-4 flex flex-wrap gap-4 justify-center text-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded" style={{ backgroundColor: semanticColors.income }} />
-            <span>収入</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded" style={{ backgroundColor: semanticColors.expense }} />
-            <span>支出</span>
-          </div>
-          {balance >= 0 ? (
-            <div className="flex items-center gap-2">
-              <div
-                className="w-4 h-4 rounded"
-                style={{ backgroundColor: semanticColors.balancePositive }}
-              />
-              <span>黒字</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <div
-                className="w-4 h-4 rounded"
-                style={{ backgroundColor: semanticColors.balanceNegative }}
-              />
-              <span>赤字</span>
-            </div>
-          )}
-        </div>
       </CardContent>
     </Card>
   );

@@ -18,7 +18,7 @@ import {
   YAxis,
 } from "recharts";
 import { getChartColorArray, semanticColors } from "../../lib/colors";
-import { formatCurrency } from "../../lib/format";
+import { formatCompactCurrency, formatCurrency } from "../../lib/format";
 import { chartTooltipStyle } from "./chart-tooltip";
 
 interface FinanceChatChartProps {
@@ -60,14 +60,10 @@ export function getFinanceChartLineStroke(
 }
 
 function formatValue(value: number, unit: FinanceChart["unit"], compact = false): string {
-  if (unit === "count") return `${Math.round(value).toLocaleString("ja-JP")}件`;
-  if (unit === "percent") return `${Number(value.toFixed(1)).toLocaleString("ja-JP")}%`;
+  if (unit === "count") return Math.round(value).toLocaleString("en-US");
+  if (unit === "percent") return `${Number(value.toFixed(1)).toLocaleString("en-US")}%`;
   if (!compact) return formatCurrency(value);
-
-  const absoluteValue = Math.abs(value);
-  if (absoluteValue < 10_000) return `${Math.round(value).toLocaleString("ja-JP")}円`;
-  if (absoluteValue < 100_000_000) return `${Math.round(value / 10_000)}万円`;
-  return `${Number((value / 100_000_000).toFixed(1)).toLocaleString("ja-JP")}億円`;
+  return formatCompactCurrency(value);
 }
 
 export function FinanceChatChart({ chart }: FinanceChatChartProps) {

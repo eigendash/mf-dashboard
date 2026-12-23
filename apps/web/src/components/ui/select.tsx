@@ -26,7 +26,7 @@ function Select({
   className,
   "aria-label": ariaLabel,
   disabled,
-  placeholder = "選択してください",
+  placeholder = "Select an option",
   textCenter,
   align = "end",
   id,

@@ -202,3 +202,35 @@ describe("sortTransactions", () => {
     expect(transactions).toEqual(original);
   });
 });
+
+describe("transaction search", () => {
+  const transactions = [
+    createTransaction({ id: 1, category: "食費", subCategory: "外食", amount: 1234 }),
+    createTransaction({ id: 2, category: "住宅", accountName: "三井住友銀行", amount: 80000 }),
+  ];
+  const search = (searchText: string, subCategory: string | null = null) =>
+    filterTransactions(transactions, {
+      searchText,
+      categories: [],
+      subCategory,
+      types: [],
+      accounts: [],
+      date: null,
+    }).map(({ id }) => id);
+
+  it.each([
+    ["food", [1]],
+    ["食費", [1]],
+    ["smbc", [2]],
+    ["1,234", [1]],
+    ["¥800", [2]],
+    ["nothing", []],
+  ])("finds %s", (text, ids) => {
+    expect(search(text)).toEqual(ids);
+  });
+
+  it("filters by sub-category, where empty means none", () => {
+    expect(search("", "外食")).toEqual([1]);
+    expect(search("", "")).toEqual([2]);
+  });
+});

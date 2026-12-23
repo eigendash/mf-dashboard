@@ -1,22 +1,17 @@
+import { formatCompactCurrency } from "../../../lib/format";
 import type { YearlyProjection } from "./calculate-compound";
 import type { MonteCarloYearData } from "./simulate-monte-carlo";
 
 export function getLabelMap(taxFree: boolean): Record<string, string> {
   return {
-    principal: "元本",
-    interest: taxFree ? "運用益" : "運用益（税引後）",
-    tax: "税金",
+    principal: "Principal",
+    interest: taxFree ? "Gains" : "Gains (after tax)",
+    tax: "Tax",
   };
 }
 
 export function formatYAxisAmount(value: number): string {
-  if (Math.abs(value) >= 100_000_000) {
-    const oku = Number((value / 100_000_000).toFixed(1));
-    return `${oku.toLocaleString("ja-JP")}億`;
-  }
-
-  const man = Number((value / 10_000).toFixed(0));
-  return `${man}万`;
+  return formatCompactCurrency(value);
 }
 
 export const MILESTONE_CANDIDATES = [10_000_000, 20_000_000, 50_000_000, 100_000_000, 200_000_000];
@@ -32,20 +27,21 @@ export function getTimelinePattern(
   withdrawalYears: number,
 ): string {
   const parts: string[] = [];
-  if (contributionYears > 0) parts.push(`積立${contributionYears}年`);
+  if (contributionYears > 0) parts.push(`Contributing ${contributionYears} yr`);
   const gap = withdrawalStartYear - contributionYears;
-  if (gap > 0 && withdrawalYears > 0) parts.push(`据え置き${gap}年`);
-  if (withdrawalYears > 0) parts.push(`切り崩し${withdrawalYears}年`);
-  if (parts.length === 0) return "積立のみ";
+  if (gap > 0 && withdrawalYears > 0) parts.push(`Holding ${gap} yr`);
+  if (withdrawalYears > 0) parts.push(`Withdrawing ${withdrawalYears} yr`);
+  if (parts.length === 0) return "Contribute only";
 
   let label: string;
-  if (contributionYears === 0 && withdrawalStartYear === 0) label = "切り崩しのみ";
-  else if (withdrawalStartYear < contributionYears && withdrawalYears > 0) label = "積立+切り崩し";
-  else if (gap > 0 && withdrawalYears > 0) label = "積立 → 据え置き → 切り崩し";
-  else if (withdrawalYears > 0) label = "積立 → 切り崩し";
-  else label = "積立のみ";
+  if (contributionYears === 0 && withdrawalStartYear === 0) label = "Withdraw only";
+  else if (withdrawalStartYear < contributionYears && withdrawalYears > 0)
+    label = "Contribute + Withdraw";
+  else if (gap > 0 && withdrawalYears > 0) label = "Contribute → Hold → Withdraw";
+  else if (withdrawalYears > 0) label = "Contribute → Withdraw";
+  else label = "Contribute only";
 
-  return `${label}（${parts.join("・")}）`;
+  return `${label} (${parts.join(" · ")})`;
 }
 
 export function computeSummaryYear(
@@ -174,9 +170,9 @@ export function computeSecurityScore(
 export type SecurityLevel = "safe" | "caution" | "warning" | "danger";
 
 export function getSecurityLabel(score: number): { label: string; level: SecurityLevel } {
-  if (score >= 95) return { label: "非常に安心", level: "safe" };
-  if (score >= 80) return { label: "安心", level: "safe" };
-  if (score >= 60) return { label: "やや注意", level: "caution" };
-  if (score >= 40) return { label: "注意", level: "warning" };
-  return { label: "要見直し", level: "danger" };
+  if (score >= 95) return { label: "Very Safe", level: "safe" };
+  if (score >= 80) return { label: "Safe", level: "safe" };
+  if (score >= 60) return { label: "Slight Caution", level: "caution" };
+  if (score >= 40) return { label: "Caution", level: "warning" };
+  return { label: "Needs Review", level: "danger" };
 }

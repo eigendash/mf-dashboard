@@ -1,7 +1,7 @@
 "use client";
 
 import { mfUrls } from "@mf-dashboard/meta/urls";
-import { Home, HelpCircle, RefreshCw } from "lucide-react";
+import { ExternalLink, HelpCircle, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type {
@@ -20,6 +20,7 @@ import { Button } from "../ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "../ui/dialog";
 import { IconButton } from "../ui/icon-button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { showToast } from "../ui/toaster";
 
 interface ActionIconsProps {
   variant: "header" | "sidebar";
@@ -47,10 +48,18 @@ export function ActionIcons({ variant, notifications, lastScrapedAt }: ActionIco
       <LastUpdatedAt lastScrapedAt={lastScrapedAt ?? null} />
       <RefreshControl iconSize={iconSize} />
       {notifications}
-      <HomeButton iconSize={iconSize} />
+      <MoneyForwardButton iconSize={iconSize} />
       <HelpButton iconSize={iconSize} className="hidden lg:block" />
     </div>
   );
+}
+
+function showRefreshError() {
+  showToast({
+    type: "error",
+    title: "Sync did not start",
+    description: "The sync service did not accept the request. Try again in a moment.",
+  });
 }
 
 function RefreshControl({ iconSize }: { iconSize: string }) {
@@ -139,6 +148,7 @@ function RefreshControl({ iconSize }: { iconSize: string }) {
       const body: unknown = await res.json().catch(() => null);
 
       if (!res.ok && res.status !== 409) {
+        showRefreshError();
         setState({ ...statusBeforeRefresh, isPending: false });
         return;
       }
@@ -151,6 +161,7 @@ function RefreshControl({ iconSize }: { iconSize: string }) {
         isPending: false,
       });
     } catch {
+      showRefreshError();
       setState({ ...statusBeforeRefresh, isPending: false });
     } finally {
       startRefreshInFlightRef.current = false;
@@ -183,15 +194,17 @@ function RefreshControl({ iconSize }: { iconSize: string }) {
     void startRefresh();
   }
 
-  let title = state.available ? "金融機関データを更新" : "更新サービス未接続";
+  let title = state.available
+    ? "Refresh financial institution data"
+    : "Refresh service not connected";
   let ariaLabel = title;
   if (state.running) {
     title = state.startedAt
-      ? `同期タイムラインを表示（開始 ${formatDateTime(state.startedAt)}）`
-      : "同期タイムラインを表示";
-    ariaLabel = "同期タイムラインを表示";
+      ? `Show sync timeline (started ${formatDateTime(state.startedAt)})`
+      : "Show sync timeline";
+    ariaLabel = "Show sync timeline";
   } else if (isFailed) {
-    title = "同期失敗の詳細を表示";
+    title = "Show sync failure details";
     ariaLabel = title;
   }
 
@@ -219,7 +232,7 @@ function RefreshControl({ iconSize }: { iconSize: string }) {
           />
         </PopoverTrigger>
         <PopoverContent
-          ariaLabel={isFailed ? "同期失敗の詳細" : "同期タイムライン"}
+          ariaLabel={isFailed ? "Sync failure details" : "Sync timeline"}
           align="end"
           className="h-[min(32rem,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto"
         >
@@ -231,12 +244,12 @@ function RefreshControl({ iconSize }: { iconSize: string }) {
 }
 
 const stepStatusPresentation: Record<CrawlerRunStepStatus, { label: string; className: string }> = {
-  pending: { label: "待機中", className: "font-semibold text-warning-foreground" },
-  running: { label: "実行中", className: "font-semibold text-primary" },
-  done: { label: "完了", className: "font-semibold text-success" },
-  warning: { label: "警告", className: "font-semibold text-warning-foreground" },
-  failed: { label: "失敗", className: "font-semibold text-destructive" },
-  skipped: { label: "スキップ", className: "font-semibold text-transfer" },
+  pending: { label: "Pending", className: "font-semibold text-warning-foreground" },
+  running: { label: "Running", className: "font-semibold text-primary" },
+  done: { label: "Done", className: "font-semibold text-success" },
+  warning: { label: "Warning", className: "font-semibold text-warning-foreground" },
+  failed: { label: "Failed", className: "font-semibold text-destructive" },
+  skipped: { label: "Skipped", className: "font-semibold text-transfer" },
 };
 
 function SyncTimelinePopover({
@@ -264,31 +277,31 @@ function SyncTimelinePopover({
 
   return (
     <>
-      {failed && <h2 className="font-semibold">同期に失敗しました</h2>}
+      {failed && <h2 className="font-semibold">Sync failed</h2>}
       <div
         className={`${failed ? "mt-1" : ""} flex items-center justify-between gap-4 text-sm text-muted-foreground`}
       >
         <p className="ml-auto tabular-nums">
-          {state.startedAt ? `開始 ${formatTime(state.startedAt)}` : "最新の同期状況です。"}
+          {state.startedAt ? `Started ${formatTime(state.startedAt)}` : "Latest sync status."}
           {elapsedTime && ` (${elapsedTime})`}
         </p>
       </div>
 
       <div className="mt-5 space-y-5 text-sm">
-        <section aria-label="タイムライン">
+        <section aria-label="Timeline">
           {run && run.timeline.length > 0 ? (
             <TimelineList
               items={run.timeline}
               currentTimelineItemId={run.current?.timelineItemId ?? null}
             />
           ) : (
-            <p className="mt-2 text-muted-foreground">タイムラインはまだありません。</p>
+            <p className="mt-2 text-muted-foreground">No timeline yet.</p>
           )}
         </section>
 
         {run?.runStatus === "failed" && (
           <div className="flex justify-end border-t pt-4">
-            <Button onClick={onRetry}>再度更新</Button>
+            <Button onClick={onRetry}>Refresh again</Button>
           </div>
         )}
       </div>
@@ -350,10 +363,10 @@ function formatStepMetadata(item: CrawlerRunStepDetails): string | null {
     case "month":
       return item.metadata.month;
     case "refresh": {
-      const accounts = item.metadata.incompleteAccounts.join("、");
+      const accounts = item.metadata.incompleteAccounts.join(", ");
       return accounts
-        ? `残り ${item.metadata.remainingAccounts}件: ${accounts}`
-        : `残り ${item.metadata.remainingAccounts}件`;
+        ? `${item.metadata.remainingAccounts} remaining: ${accounts}`
+        : `${item.metadata.remainingAccounts} remaining`;
     }
     default:
       return null;
@@ -373,11 +386,10 @@ function LastUpdatedAt({ lastScrapedAt }: LastUpdatedAtProps) {
 
   return (
     <time
-      className="shrink-0 whitespace-nowrap text-[11px] text-muted-foreground"
+      className="mr-1 shrink-0 whitespace-nowrap text-xs text-muted-foreground"
       dateTime={lastScrapedAt ?? undefined}
-      aria-label={`最終更新 ${formattedLastScrapedAt}`}
     >
-      {formattedLastScrapedAt}
+      Synced {formattedLastScrapedAt}
     </time>
   );
 }
@@ -386,11 +398,11 @@ function HelpButton({ iconSize, className }: { iconSize: string; className?: str
   return (
     <Dialog>
       <DialogTrigger className={className}>
-        <IconButton icon={<HelpCircle className={iconSize} />} ariaLabel="ヘルプ" />
+        <IconButton icon={<HelpCircle className={iconSize} />} ariaLabel="Help" />
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <div className="flex items-center justify-between gap-4">
-          <DialogTitle>MoneyForward Me Dashboard について</DialogTitle>
+          <DialogTitle>About MoneyForward Me Dashboard</DialogTitle>
           <IconButton
             icon={
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
@@ -398,49 +410,56 @@ function HelpButton({ iconSize, className }: { iconSize: string; className?: str
               </svg>
             }
             href="https://github.com/hiroppy/mf-dashboard"
-            ariaLabel="GitHub リポジトリ"
+            ariaLabel="GitHub repository"
             isExternal
           />
         </div>
         <DialogDescription asChild>
           <div className="mt-2 text-sm text-muted-foreground space-y-4">
-            <p>MoneyForward Me を自動化・可視化するダッシュボードです。</p>
+            <p>A dashboard that automates and visualizes MoneyForward Me.</p>
             <div>
-              <h3 className="font-semibold mb-2 text-foreground">機能</h3>
+              <h3 className="font-semibold mb-2 text-foreground">Features</h3>
               <ul className="list-disc list-inside space-y-2 text-sm">
                 <li>
-                  <span className="font-medium text-foreground">金融機関の一括更新</span>
+                  <span className="font-medium text-foreground">
+                    Bulk refresh of financial institutions
+                  </span>
                   <span className="block ml-5 mt-1">
-                    定期的に登録金融機関の「一括更新」を自動実行します。
+                    Automatically runs "Bulk refresh" for your registered financial institutions on
+                    a schedule.
                   </span>
                 </li>
                 <li>
-                  <span className="font-medium text-foreground">すべての情報を可視化</span>
+                  <span className="font-medium text-foreground">Visualize all your data</span>
                   <span className="block ml-5 mt-1">
-                    資産状況、収支、ポートフォリオなど MoneyForward Me
-                    のデータをダッシュボードで確認できます。
+                    View your assets, cash flow, portfolio, and other MoneyForward Me data on the
+                    dashboard.
                   </span>
                 </li>
                 <li>
-                  <span className="font-medium text-foreground">Slack 通知</span>
-                  <span className="block ml-5 mt-1">前日との差分を Slack へ自動投稿できます。</span>
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">未分類取引の自動分類</span>
+                  <span className="font-medium text-foreground">Slack notifications</span>
                   <span className="block ml-5 mt-1">
-                    固定ルールと任意の LLM 推論で、未分類の取引を自動分類できます。
+                    Automatically post day-over-day changes to Slack.
                   </span>
                 </li>
                 <li>
-                  <span className="font-medium text-foreground">カスタム処理（Hooks）</span>
+                  <span className="font-medium text-foreground">
+                    Auto-categorize uncategorized transactions
+                  </span>
                   <span className="block ml-5 mt-1">
-                    スクレイピング時に独自のスクリプトを実行できます。
+                    Automatically categorize uncategorized transactions with fixed rules and
+                    optional LLM inference.
                   </span>
                 </li>
                 <li>
-                  <span className="font-medium text-foreground">AI アシスタント</span>
+                  <span className="font-medium text-foreground">Custom processing (Hooks)</span>
+                  <span className="block ml-5 mt-1">Run your own scripts during scraping.</span>
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">AI assistant</span>
                   <span className="block ml-5 mt-1">
-                    Webアプリ内で家計・資産・投資データを自然言語で照会できます。
+                    Query your household, asset, and investment data in natural language within the
+                    web app.
                   </span>
                 </li>
               </ul>
@@ -452,7 +471,7 @@ function HelpButton({ iconSize, className }: { iconSize: string; className?: str
                 rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"
               >
-                バグ報告・機能要望
+                Report bugs / request features
               </a>
             </div>
           </div>
@@ -462,12 +481,13 @@ function HelpButton({ iconSize, className }: { iconSize: string; className?: str
   );
 }
 
-function HomeButton({ iconSize }: { iconSize: string }) {
+function MoneyForwardButton({ iconSize }: { iconSize: string }) {
   return (
     <IconButton
-      icon={<Home className={iconSize} />}
+      icon={<ExternalLink className={iconSize} />}
       href={mfUrls.home}
-      ariaLabel="Money Forward"
+      ariaLabel="Open Money Forward"
+      title="Open Money Forward"
       isExternal
     />
   );

@@ -18,7 +18,7 @@ export function PageLayout({ title, href, options, children }: PageLayoutProps) 
             <ExternalLink
               href={href}
               showIcon={false}
-              aria-label={`${title} を Money Forward で開く`}
+              aria-label={`Open ${title} in Money Forward`}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               <ExternalLinkIcon className="h-4 w-4" />

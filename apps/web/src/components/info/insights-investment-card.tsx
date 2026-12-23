@@ -17,20 +17,20 @@ export function InsightsInvestmentCard({ metrics, insights }: InsightsInvestment
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={TrendingUp}>投資パフォーマンス</CardTitle>
+        <CardTitle icon={TrendingUp}>Investment Performance</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <MetricLabel title="投資総額" />
+            <MetricLabel title="Total Investments" />
             <div className="text-xl font-semibold">
               {formatCurrency(metrics.investment.totalInvestment)}
             </div>
           </div>
           <div>
             <MetricLabel
-              title="含み損益"
-              description="現在の評価額と取得価額の差額です。売却するまで確定しません。"
+              title="Unrealized Gain/Loss"
+              description="Difference between current market value and acquisition cost. Not realized until sold."
             />
             <div
               className={`text-xl font-semibold ${balanceColor(metrics.investment.totalUnrealizedGain)}`}
@@ -40,8 +40,8 @@ export function InsightsInvestmentCard({ metrics, insights }: InsightsInvestment
           </div>
           <div>
             <MetricLabel
-              title="含み損益率"
-              description="含み損益 ÷ 取得価額 × 100。投資元本に対するリターンの割合です。"
+              title="Unrealized Gain/Loss Rate"
+              description="Unrealized gain/loss ÷ acquisition cost × 100. Return relative to invested principal."
             />
             <div
               className={`text-xl font-semibold ${balanceColor(metrics.investment.totalUnrealizedGainPct)}`}
@@ -51,8 +51,8 @@ export function InsightsInvestmentCard({ metrics, insights }: InsightsInvestment
           </div>
           <div>
             <MetricLabel
-              title="銘柄分散度"
-              description="保有銘柄間の金額配分の偏りを0〜100で評価します。高いほど特定銘柄への集中が少なく、均等に分散されていることを示します。地域やセクターの分散は含みません。"
+              title="Holdings Diversification"
+              description="Rates how evenly value is spread across holdings on a 0-100 scale. Higher means less concentration in specific holdings. Does not account for regional or sector diversification."
             />
             <div className="text-xl font-semibold">
               {metrics.investment.diversificationScore}/100

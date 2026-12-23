@@ -13,7 +13,7 @@ export async function AssetHistoryChart({ groupId }: AssetHistoryChartProps) {
     .reverse();
 
   if (data.length === 0) {
-    return <EmptyState icon={LineChart} title="資産推移" />;
+    return <EmptyState icon={LineChart} title="Asset History" />;
   }
 
   return <AssetHistoryChartClient data={data} />;

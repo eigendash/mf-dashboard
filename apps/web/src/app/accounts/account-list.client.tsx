@@ -4,6 +4,7 @@ import type { getAccountsGroupedByCategory } from "@mf-dashboard/db";
 import { useState } from "react";
 import { AccountCard } from "../../components/info/account-card";
 import { Switch } from "../../components/ui/switch";
+import { displayLabel } from "../../lib/i18n-labels";
 
 type GroupedAccounts = Awaited<ReturnType<typeof getAccountsGroupedByCategory>>;
 
@@ -37,7 +38,7 @@ export function AccountListClient({ groupedAccounts, groupId }: AccountListClien
         <div className="flex items-center gap-2">
           <Switch id="show-suspended" checked={showSuspended} onCheckedChange={setShowSuspended} />
           <label htmlFor="show-suspended" className="text-sm text-muted-foreground cursor-pointer">
-            停止中を表示する（{suspendedCount}件）
+            Show suspended ({suspendedCount})
           </label>
         </div>
       )}
@@ -45,15 +46,15 @@ export function AccountListClient({ groupedAccounts, groupId }: AccountListClien
       {filteredGroups.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground">
           {suspendedCount > 0
-            ? "表示できるアカウントはありません。停止中を表示してください。"
-            : "連携サービスがありません。"}
+            ? 'No accounts to display. Turn on "Show suspended".'
+            : "No linked services."}
         </div>
       ) : (
         <div className="space-y-8">
           {filteredGroups.map((group) => (
             <div key={group.categoryName} className="space-y-3">
-              <h2 className="text-lg font-semibold text-foreground border-b pb-2">
-                {group.categoryName}
+              <h2 className="text-lg font-semibold text-foreground">
+                {displayLabel(group.categoryName)}
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {group.accounts.map((account) => (

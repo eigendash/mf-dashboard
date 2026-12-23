@@ -1,8 +1,8 @@
 import { getCategoryColor } from "../../../lib/colors";
 import { formatDate } from "../../../lib/format";
+import { displayLabel } from "../../../lib/i18n-labels";
 import { cn } from "../../../lib/utils";
 import { AmountDisplay } from "../../ui/amount-display";
-import { Badge } from "../../ui/badge";
 import { EmptyState } from "../../ui/empty-state";
 import { SortableTableHead } from "../../ui/sortable-table-head";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "../../ui/table";
@@ -25,52 +25,52 @@ export function TransactionDesktopView({
   // Scrollable table content must be focusable for keyboard panning.
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <section className="hidden md:block overflow-x-auto" aria-label="取引一覧" tabIndex={0}>
+    <section className="hidden md:block overflow-x-auto" aria-label="Transactions" tabIndex={0}>
       <Table>
         <TableHeader>
           <TableRow>
             <SortableTableHead
               column="date"
-              label="日付"
+              label="Date"
               currentSort={sortColumn}
               currentDirection={sortDirection}
               onSort={onSort}
             />
             <SortableTableHead
               column="description"
-              label="内容"
+              label="Description"
               currentSort={sortColumn}
               currentDirection={sortDirection}
               onSort={onSort}
             />
             <SortableTableHead
               column="category"
-              label="カテゴリ"
+              label="Category"
               currentSort={sortColumn}
               currentDirection={sortDirection}
               onSort={onSort}
             />
             <SortableTableHead
               column="type"
-              label="種別"
+              label="Type"
               currentSort={sortColumn}
               currentDirection={sortDirection}
               onSort={onSort}
             />
             <SortableTableHead
               column="accountName"
-              label="保有金融機関"
+              label="Institution"
               currentSort={sortColumn}
               currentDirection={sortDirection}
               onSort={onSort}
             />
             <SortableTableHead
               column="amount"
-              label="金額"
+              label="Amount"
               currentSort={sortColumn}
               currentDirection={sortDirection}
               onSort={onSort}
-              className="text-right"
+              className="text-right [&>button]:ml-auto"
             />
           </TableRow>
         </TableHeader>
@@ -86,21 +86,20 @@ export function TransactionDesktopView({
                   {transaction.description || "-"}
                 </TableCell>
                 <TableCell>
-                  <Badge
-                    style={{
-                      backgroundColor: `color-mix(in srgb, ${getCategoryColor(transaction.category ?? "振替")} 15%, transparent)`,
-                      borderColor: getCategoryColor(transaction.category ?? "振替"),
-                    }}
-                    className="border text-foreground"
-                  >
-                    {transaction.category ?? "振替"}
-                  </Badge>
+                  <span className="inline-flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="size-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: getCategoryColor(transaction.category ?? "振替") }}
+                    />
+                    {displayLabel(transaction.category ?? "振替")}
+                  </span>
                 </TableCell>
                 <TableCell>
                   <TypeBadge type={transaction.type} isTransfer={transaction.isTransfer} />
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
-                  {transaction.accountName || "-"}
+                  {displayLabel(transaction.accountName) || "-"}
                 </TableCell>
                 <TableCell className="text-right">
                   <AmountDisplay
@@ -120,7 +119,7 @@ export function TransactionDesktopView({
           ) : (
             <TableRow>
               <TableCell colSpan={6}>
-                <EmptyState message="取引が見つかりません" />
+                <EmptyState message="No transactions found" />
               </TableCell>
             </TableRow>
           )}

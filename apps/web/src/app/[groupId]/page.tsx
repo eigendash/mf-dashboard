@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DashboardContent } from "../page";
 
 export const metadata: Metadata = {
-  title: "ダッシュボード",
+  title: "Dashboard",
 };
 
 export default async function GroupDashboardPage({ params }: PageProps<"/[groupId]">) {

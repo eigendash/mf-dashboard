@@ -30,19 +30,19 @@ export interface MonteCarloChartProps {
 
 const LEGEND_ITEMS = [
   {
-    label: "中央値",
+    label: "Median",
     markerClassName: "h-0.5 w-5 bg-[var(--color-chart-5)]",
   },
   {
-    label: "半数のケースが入る範囲",
+    label: "Range containing half of outcomes",
     markerClassName: "h-3 w-5 rounded-sm bg-[var(--color-chart-5)] opacity-25",
   },
   {
-    label: "薄い帯を含む8割のケースが入る範囲",
+    label: "Range containing 80% of outcomes (including the lighter band)",
     markerClassName: "h-3 w-5 rounded-sm bg-[var(--color-chart-5)] opacity-10",
   },
   {
-    label: "投入元本",
+    label: "Principal invested",
     markerClassName: "w-5 border-t border-dashed border-muted-foreground",
   },
 ] as const;
@@ -58,21 +58,20 @@ export function MonteCarloChart({
   copyData,
 }: MonteCarloChartProps) {
   let taxDescription = "";
-  if (taxFree) taxDescription = "・非課税";
-  else if (withdrawalYears > 0) taxDescription = "・切り崩し税引後";
+  if (taxFree) taxDescription = " · tax-free";
+  else if (withdrawalYears > 0) taxDescription = " · withdrawals after tax";
 
   return (
     <div className="space-y-4 border-t pt-6">
       <div>
-        <h3 className="text-sm font-semibold">モンテカルロ・シミュレーション</h3>
+        <h3 className="text-sm font-semibold">Monte Carlo Simulation</h3>
         <p className="text-xs text-muted-foreground">
-          5,000通りのランダムなシナリオに基づく将来予測。インフレを差し引いた実質値（今の貨幣価値に換算
-          {taxDescription}
-          ）で表示しています。
+          Projection based on 5,000 random scenarios. Shown in real terms, adjusted for inflation
+          (in today&apos;s money{taxDescription}).
         </p>
         <div
           className="flex flex-wrap gap-x-4 text-xs text-muted-foreground"
-          aria-label="グラフの凡例"
+          aria-label="Chart legend"
         >
           {LEGEND_ITEMS.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1.5">
@@ -92,7 +91,7 @@ export function MonteCarloChart({
             tickLine={false}
             axisLine={false}
             tickFormatter={(value) =>
-              currentAge != null ? `${currentAge + value}歳` : `${value}年`
+              currentAge != null ? `Age ${currentAge + value}` : `Yr ${value}`
             }
           />
           <YAxis
@@ -141,7 +140,7 @@ export function MonteCarloChart({
             stroke="var(--color-chart-5)"
             strokeWidth={2}
             dot={false}
-            name="中央値"
+            name="Median"
           />
           <Line
             type="monotone"
@@ -150,7 +149,7 @@ export function MonteCarloChart({
             strokeWidth={1}
             strokeDasharray="4 4"
             dot={false}
-            name="元本"
+            name="Principal"
           />
           {contributionYears > 0 && contributionYears < withdrawalStartYear && (
             <ReferenceLine
@@ -160,8 +159,8 @@ export function MonteCarloChart({
               label={{
                 value:
                   currentAge != null
-                    ? `積立終了（${currentAge + contributionYears}歳）`
-                    : "積立終了",
+                    ? `Contributions end (age ${currentAge + contributionYears})`
+                    : "Contributions end",
                 position: "top",
                 fontSize: 11,
                 fill: "var(--color-muted-foreground)",
@@ -176,8 +175,8 @@ export function MonteCarloChart({
               label={{
                 value:
                   currentAge != null
-                    ? `切り崩し開始（${currentAge + withdrawalStartYear}歳）`
-                    : "切り崩し開始",
+                    ? `Withdrawals start (age ${currentAge + withdrawalStartYear})`
+                    : "Withdrawals start",
                 position: "top",
                 fontSize: 11,
                 fill: "var(--color-muted-foreground)",
@@ -193,10 +192,10 @@ export function MonteCarloChart({
           onClick={() => {
             void navigator.clipboard.writeText(JSON.stringify(copyData, null, 2));
           }}
-          aria-label="設定をJSONでコピー"
+          aria-label="Copy settings as JSON"
         >
           <ClipboardCopy className="h-3.5 w-3.5" />
-          設定をコピー
+          Copy settings
         </button>
       </div>
     </div>
@@ -220,24 +219,24 @@ function FanChartTooltip({
   if (!data) return null;
 
   const rows = [
-    { label: "中央値", value: data.p50 as number, emphasized: true },
-    { label: "上振れケース（上位10%）", value: data.p90 as number },
-    { label: "下振れケース（下位10%）", value: data.p10 as number },
-    { label: "投入元本", value: data.principal as number },
+    { label: "Median", value: data.p50 as number, emphasized: true },
+    { label: "Upside case (top 10%)", value: data.p90 as number },
+    { label: "Downside case (bottom 10%)", value: data.p10 as number },
+    { label: "Principal invested", value: data.principal as number },
   ];
 
   const isContributing = data.isContributing as boolean;
   const isWithdrawing = data.isWithdrawing as boolean;
 
   let phase = "";
-  if (isContributing && isWithdrawing) phase = "・積立+切り崩し";
-  else if (isWithdrawing) phase = "・切り崩し";
+  if (isContributing && isWithdrawing) phase = " · contributing + withdrawing";
+  else if (isWithdrawing) phase = " · withdrawing";
 
   let labelText: string;
   if (currentAge != null) {
-    labelText = `${currentAge + (label as number)}歳（${label}年後${phase}）`;
+    labelText = `Age ${currentAge + (label as number)} (year ${label}${phase})`;
   } else {
-    labelText = `${label}年後${phase ? `（${phase.slice(1)}）` : ""}`;
+    labelText = `Year ${label}${phase ? ` (${phase.slice(3)})` : ""}`;
   }
 
   const depletionRate = data.depletionRate as number | undefined;
@@ -255,7 +254,7 @@ function FanChartTooltip({
       ))}
       {isWithdrawing && (
         <div className="mt-1 flex justify-between gap-4 border-t pt-1">
-          <span className="text-muted-foreground">枯渇率</span>
+          <span className="text-muted-foreground">Depletion rate</span>
           <span className="font-medium text-expense">
             {((depletionRate ?? 0) * 100).toFixed(1)}%
           </span>

@@ -15,27 +15,27 @@ import {
 
 describe("formatCurrency", () => {
   it("正の値をフォーマットする", () => {
-    expect(formatCurrency(1234567)).toBe("1,234,567円");
+    expect(formatCurrency(1234567)).toBe("¥1,234,567");
   });
 
   it("0をフォーマットする", () => {
-    expect(formatCurrency(0)).toBe("0円");
+    expect(formatCurrency(0)).toBe("¥0");
   });
 
   it("負の値をフォーマットする", () => {
-    expect(formatCurrency(-500)).toBe("-500円");
+    expect(formatCurrency(-500)).toBe("-¥500");
   });
 
   it("showPlusSIgn=true で正の値にプラス記号を付ける", () => {
-    expect(formatCurrency(1000, true)).toBe("+1,000円");
+    expect(formatCurrency(1000, true)).toBe("+¥1,000");
   });
 
   it("showPlusSign=true でも0にはプラス記号を付けない", () => {
-    expect(formatCurrency(0, true)).toBe("0円");
+    expect(formatCurrency(0, true)).toBe("¥0");
   });
 
   it("showPlusSign=true でも負の値にはプラス記号を付けない", () => {
-    expect(formatCurrency(-500, true)).toBe("-500円");
+    expect(formatCurrency(-500, true)).toBe("-¥500");
   });
 });
 
@@ -61,35 +61,35 @@ describe("formatPercent", () => {
 
 describe("formatMonth", () => {
   it("YYYY-MM を年月表示に変換する", () => {
-    expect(formatMonth("2025-04")).toBe("2025年4月");
+    expect(formatMonth("2025-04")).toBe("Apr 2025");
   });
 
   it("0埋め月を正しく変換する", () => {
-    expect(formatMonth("2025-05")).toBe("2025年5月");
+    expect(formatMonth("2025-05")).toBe("May 2025");
   });
 });
 
 describe("getShortMonth", () => {
   it("短い月表示を返す", () => {
-    expect(getShortMonth("2025-04")).toBe("4月");
+    expect(getShortMonth("2025-04")).toBe("Apr");
   });
 });
 
 describe("formatDate", () => {
   it("日付を年月日形式でフォーマットする", () => {
     const result = formatDate("2025-04-15");
-    expect(result).toBe("2025年4月15日");
+    expect(result).toBe("Apr 15, 2025");
   });
 
   it("日付キーをDate timezone parsingに通さず表示する", () => {
-    expect(formatDate("2025-04-01")).toBe("2025年4月1日");
+    expect(formatDate("2025-04-01")).toBe("Apr 1, 2025");
   });
 });
 
 describe("formatDateShort", () => {
   it("日付を月日形式でフォーマットする（年なし）", () => {
     const result = formatDateShort("2025-04-15");
-    expect(result).toBe("4月15日");
+    expect(result).toBe("Apr 15");
   });
 });
 
@@ -97,10 +97,7 @@ describe("formatDateTime", () => {
   it("日付と時刻をフォーマットする", () => {
     // UTCで01:30 → JSTで10:30
     const result = formatDateTime("2025-04-30T01:30:00Z");
-    expect(result).toMatch(/4/);
-    expect(result).toMatch(/30/);
-    expect(result).toMatch(/10/);
-    expect(result).toMatch(/30/);
+    expect(result).toBe("Apr 30, 10:30");
   });
 });
 
@@ -145,16 +142,16 @@ describe("formatLastUpdated", () => {
   it("年なしでフォーマットする（デフォルト）", () => {
     // ローカルタイムで作成
     const result = formatLastUpdated("2025-04-15T10:30:00");
-    expect(result).toBe("4/15 10:30");
+    expect(result).toBe("Apr 15, 10:30");
   });
 
   it("年ありでフォーマットする", () => {
     const result = formatLastUpdated("2025-04-15T10:30:00", true);
-    expect(result).toBe("2025/4/15 10:30");
+    expect(result).toBe("Apr 15, 2025, 10:30");
   });
 
   it("時刻を0埋めする", () => {
     const result = formatLastUpdated("2025-01-05T09:05:00");
-    expect(result).toBe("1/5 09:05");
+    expect(result).toBe("Jan 5, 09:05");
   });
 });

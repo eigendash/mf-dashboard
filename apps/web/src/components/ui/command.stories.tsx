@@ -26,16 +26,16 @@ export const Default: Story = {
 };
 
 export const MultipleGroups: Story = {
-  name: "複数グループ",
+  name: "複数Group",
   render: () => (
     <Command className="border rounded-lg">
       <CommandList>
-        <CommandGroup heading="支出">
+        <CommandGroup heading="Expense">
           <CommandItem>食費</CommandItem>
           <CommandItem>住宅</CommandItem>
           <CommandItem>水道・光熱費</CommandItem>
         </CommandGroup>
-        <CommandGroup heading="収入">
+        <CommandGroup heading="Income">
           <CommandItem>給与</CommandItem>
           <CommandItem>副業</CommandItem>
           <CommandItem>配当</CommandItem>

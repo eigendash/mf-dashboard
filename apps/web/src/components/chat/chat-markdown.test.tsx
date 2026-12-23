@@ -5,17 +5,17 @@ import { ChatMarkdown } from "./chat-markdown";
 describe("ChatMarkdown", () => {
   it("renders Markdown structure and safe dashboard links", () => {
     render(
-      <ChatMarkdown allowedHrefs={["/group-a/cf/2026-06"]}>{`支出は以下の通りです：
+      <ChatMarkdown allowedHrefs={["/group-a/cf/2026-06"]}>{`Expenseは以下の通りです：
 
 1. **家賃**: ¥75,000
 2. **税金**: ¥15,000
 
-[収支ページ](/group-a/cf/2026-06)`}</ChatMarkdown>,
+[Cash Flowページ](/group-a/cf/2026-06)`}</ChatMarkdown>,
     );
 
     expect(screen.getByRole("list").tagName).toBe("OL");
     expect(screen.getByText("家賃").closest("strong")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "収支ページ" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Cash Flowページ" }).getAttribute("href")).toBe(
       "/group-a/cf/2026-06",
     );
   });
@@ -40,12 +40,12 @@ describe("ChatMarkdown", () => {
   it("renders an unverified internal route as plain text", () => {
     render(
       <ChatMarkdown allowedHrefs={["/group-a/cf/2026-06"]}>
-        {"[別グループ](/group-b/cf/2026-06)"}
+        {"[別Group](/group-b/cf/2026-06)"}
       </ChatMarkdown>,
     );
 
-    expect(screen.queryByRole("link", { name: "別グループ" })).toBeNull();
-    expect(screen.getByText("別グループ")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "別Group" })).toBeNull();
+    expect(screen.getByText("別Group")).toBeTruthy();
   });
 
   it("omits Markdown images and their blocked placeholders", () => {
@@ -57,15 +57,15 @@ describe("ChatMarkdown", () => {
   });
 
   it("renders strong emphasis next to Japanese text", () => {
-    render(<ChatMarkdown>最も高い支出は**¥75,000**です。</ChatMarkdown>);
+    render(<ChatMarkdown>最も高いExpenseは**¥75,000**です。</ChatMarkdown>);
 
     expect(screen.getByText("¥75,000").closest("strong")).toBeTruthy();
   });
 
   it("emphasizes section headings", () => {
-    render(<ChatMarkdown>{"## 支出の内訳"}</ChatMarkdown>);
+    render(<ChatMarkdown>{"## Expenseの内訳"}</ChatMarkdown>);
 
-    const heading = screen.getByRole("heading", { level: 2, name: "支出の内訳" });
+    const heading = screen.getByRole("heading", { level: 2, name: "Expenseの内訳" });
     expect(heading.classList.contains("text-base")).toBe(true);
     expect(heading.classList.contains("font-semibold")).toBe(true);
   });

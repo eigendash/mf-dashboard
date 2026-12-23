@@ -108,7 +108,7 @@ export function BankForecastManualEventsClient({
       }).catch(() => null);
 
       if (!response?.ok) {
-        setError("予定を保存できませんでした。入力内容を確認してください。");
+        setError("Could not save the event. Please check your input.");
         return;
       }
 
@@ -127,7 +127,7 @@ export function BankForecastManualEventsClient({
       }).catch(() => null);
 
       if (!response?.ok) {
-        setError("予定を削除できませんでした。");
+        setError("Could not delete the event.");
         return;
       }
 
@@ -145,13 +145,13 @@ export function BankForecastManualEventsClient({
       <div className="flex items-center justify-between gap-3">
         <h2 id="manual-forecast-events-title" className="flex items-center gap-2 font-semibold">
           <CalendarPlus className="size-4" aria-hidden="true" />
-          手入力の入出金予定
+          Manual scheduled transactions
         </h2>
         <Button
           type="button"
           size="icon"
           variant="ghost"
-          aria-label={isExpanded ? "閉じる" : "開く"}
+          aria-label={isExpanded ? "Close" : "Open"}
           aria-controls="manual-forecast-events-content"
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded((current) => !current)}
@@ -166,19 +166,20 @@ export function BankForecastManualEventsClient({
       {isExpanded ? (
         <div id="manual-forecast-events-content" className="space-y-4">
           <p className="text-xs text-muted-foreground">
-            予定納税など、自動予測しづらい将来の入出金を残高予測へ追加できます。
+            Add future deposits and withdrawals that are hard to predict automatically, such as
+            estimated tax payments, to the balance forecast.
           </p>
 
           {allowEditing ? (
             <form onSubmit={saveEvent} className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
               <FormField
-                label="口座"
+                label="Account"
                 htmlFor="manual-forecast-account"
                 labelClassName="text-xs font-medium"
               >
                 <Select
                   id="manual-forecast-account"
-                  aria-label="対象口座"
+                  aria-label="Target account"
                   options={accountOptions}
                   value={form.accountId}
                   onChange={(accountId) => setForm((current) => ({ ...current, accountId }))}
@@ -186,13 +187,13 @@ export function BankForecastManualEventsClient({
                 />
               </FormField>
               <FormField
-                label="予定日"
+                label="Date"
                 htmlFor="manual-forecast-date"
                 labelClassName="text-xs font-medium"
               >
                 <Input
                   id="manual-forecast-date"
-                  aria-label="予定日"
+                  aria-label="Date"
                   type="date"
                   min={minDate}
                   max={maxDate}
@@ -206,16 +207,16 @@ export function BankForecastManualEventsClient({
                 />
               </FormField>
               <FormField
-                label="区分"
+                label="Type"
                 htmlFor="manual-forecast-direction"
                 labelClassName="text-xs font-medium"
               >
                 <Select
                   id="manual-forecast-direction"
-                  aria-label="入出金区分"
+                  aria-label="Transaction type"
                   options={[
-                    { value: "expense", label: "支出" },
-                    { value: "income", label: "収入" },
+                    { value: "expense", label: "Expense" },
+                    { value: "income", label: "Income" },
                   ]}
                   value={form.direction}
                   onChange={(direction) =>
@@ -228,7 +229,7 @@ export function BankForecastManualEventsClient({
                 />
               </FormField>
               <FormField
-                label="金額"
+                label="Amount"
                 htmlFor="manual-forecast-amount"
                 labelClassName="text-xs font-medium"
               >
@@ -238,26 +239,26 @@ export function BankForecastManualEventsClient({
                   max={MAX_MANUAL_EVENT_AMOUNT}
                   step={1}
                   largeStep={10_000}
-                  suffix="円"
+                  suffix="JPY"
                   value={form.amount}
                   disabled={isPending}
                   onValueChange={(amount) => setForm((current) => ({ ...current, amount }))}
                 />
               </FormField>
               <FormField
-                label="内容"
+                label="Description"
                 htmlFor="manual-forecast-description"
                 labelClassName="text-xs font-medium"
                 className="md:col-span-2 xl:col-span-1"
               >
                 <Input
                   id="manual-forecast-description"
-                  aria-label="内容"
+                  aria-label="Description"
                   maxLength={100}
                   value={form.description}
                   required
                   disabled={isPending}
-                  placeholder="例: 予定納税"
+                  placeholder="e.g. Estimated tax payment"
                   onChange={(event) => {
                     const description = event.currentTarget.value;
                     setForm((current) => ({ ...current, description }));
@@ -267,19 +268,21 @@ export function BankForecastManualEventsClient({
               <div className="flex justify-end gap-2 md:col-span-2 xl:col-span-5">
                 {editingId !== null ? (
                   <Button type="button" variant="ghost" disabled={isPending} onClick={resetForm}>
-                    キャンセル
+                    Cancel
                   </Button>
                 ) : null}
                 <Button
                   type="submit"
                   disabled={isPending || accounts.length === 0 || form.amount === null}
                 >
-                  {isPending ? "保存中" : editingId === null ? "予定を追加" : "変更を保存"}
+                  {isPending ? "Saving" : editingId === null ? "Add event" : "Save changes"}
                 </Button>
               </div>
             </form>
           ) : (
-            <p className="text-xs text-muted-foreground">公開デモでは予定を変更できません。</p>
+            <p className="text-xs text-muted-foreground">
+              Events cannot be changed in the public demo.
+            </p>
           )}
 
           {error ? (
@@ -290,7 +293,7 @@ export function BankForecastManualEventsClient({
 
           {upcomingEvents.length === 0 ? (
             <p className="rounded-md bg-muted/50 px-3 py-4 text-center text-sm text-muted-foreground">
-              登録済みの予定はありません。
+              No events registered.
             </p>
           ) : (
             <ul className="divide-y rounded-md border px-3">
@@ -302,7 +305,7 @@ export function BankForecastManualEventsClient({
                       <p className="truncate text-sm font-medium">{event.description}</p>
                       <p className="text-xs text-muted-foreground">
                         {formatDate(event.date)} ·{" "}
-                        {accounts.find(({ id }) => id === event.accountId)?.name ?? "銀行口座"}
+                        {accounts.find(({ id }) => id === event.accountId)?.name ?? "Bank account"}
                       </p>
                     </div>
                     <AmountDisplay
@@ -316,7 +319,7 @@ export function BankForecastManualEventsClient({
                         {deletingId === event.id ? (
                           <>
                             <span className="self-center text-xs text-muted-foreground">
-                              削除しますか？
+                              Delete?
                             </span>
                             <Button
                               type="button"
@@ -325,7 +328,7 @@ export function BankForecastManualEventsClient({
                               disabled={isPending}
                               onClick={() => setDeletingId(null)}
                             >
-                              戻る
+                              Back
                             </Button>
                             <Button
                               type="button"
@@ -334,7 +337,7 @@ export function BankForecastManualEventsClient({
                               disabled={isPending}
                               onClick={() => deleteEvent(event.id)}
                             >
-                              削除する
+                              Delete
                             </Button>
                           </>
                         ) : (
@@ -347,7 +350,7 @@ export function BankForecastManualEventsClient({
                               onClick={() => editEvent(event)}
                             >
                               <Pencil aria-hidden="true" />
-                              編集
+                              Edit
                             </Button>
                             <Button
                               type="button"
@@ -357,7 +360,7 @@ export function BankForecastManualEventsClient({
                               onClick={() => setDeletingId(event.id)}
                             >
                               <Trash2 aria-hidden="true" />
-                              削除
+                              Delete
                             </Button>
                           </>
                         )}

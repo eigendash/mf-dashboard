@@ -5,7 +5,7 @@ import { NotificationPopover } from "./notification-popover";
 afterEach(cleanup);
 
 describe("NotificationPopover", () => {
-  it("残高注意を更新ステータスとは別のセクションに表示する", () => {
+  it("shows low balance alerts in a separate section from refresh status", () => {
     const onNavigate = vi.fn<() => void>();
     render(
       <NotificationPopover
@@ -16,13 +16,13 @@ describe("NotificationPopover", () => {
       />,
     );
 
-    const balanceSection = screen.getByRole("region", { name: "残高注意" });
-    const statusSection = screen.getByRole("region", { name: "更新ステータス" });
+    const balanceSection = screen.getByRole("region", { name: "Low balance alerts" });
+    const statusSection = screen.getByRole("region", { name: "Refresh status" });
     expect(balanceSection.parentElement?.className).toContain("max-h-[calc(100dvh-6rem)]");
     expect(balanceSection.parentElement?.className).toContain("overflow-y-auto");
     expect(within(balanceSection).getByText("銀行 B")).toBeTruthy();
-    expect(balanceSection.textContent).toContain("予測残高-60,000円");
-    expect(within(balanceSection).getByText("-60,000円").className).toContain(
+    expect(balanceSection.textContent).toContain("Forecast balance-¥60,000");
+    expect(within(balanceSection).getByText("-¥60,000").className).toContain(
       "text-balance-negative",
     );
     expect(within(balanceSection).getByRole("link").getAttribute("href")).toBe(
@@ -35,7 +35,7 @@ describe("NotificationPopover", () => {
     expect(onNavigate).toHaveBeenCalledOnce();
   });
 
-  it("残高注意だけでも通知を表示する", () => {
+  it("shows notifications with only low balance alerts", () => {
     render(
       <NotificationPopover
         errorAccounts={[]}
@@ -44,12 +44,12 @@ describe("NotificationPopover", () => {
       />,
     );
 
-    expect(screen.getByRole("region", { name: "残高注意" })).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "更新ステータス" })).toBeNull();
-    expect(screen.queryByText("通知はありません")).toBeNull();
+    expect(screen.getByRole("region", { name: "Low balance alerts" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Refresh status" })).toBeNull();
+    expect(screen.queryByText("No notifications")).toBeNull();
   });
 
-  it("更新ステータスの口座を選択したことを通知する", () => {
+  it("notifies when a refresh status account is selected", () => {
     const onNavigate = vi.fn<() => void>();
     render(
       <NotificationPopover
@@ -68,9 +68,9 @@ describe("NotificationPopover", () => {
     expect(onNavigate).toHaveBeenCalledTimes(2);
   });
 
-  it("すべての通知がなければ空状態を表示する", () => {
+  it("shows the empty state when there are no notifications", () => {
     render(<NotificationPopover errorAccounts={[]} updatingAccounts={[]} balanceAlerts={[]} />);
 
-    expect(screen.getByText("通知はありません")).toBeTruthy();
+    expect(screen.getByText("No notifications")).toBeTruthy();
   });
 });

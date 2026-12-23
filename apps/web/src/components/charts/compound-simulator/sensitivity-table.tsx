@@ -31,9 +31,11 @@ export function SensitivityTable({ rows, currentMonthly, currentRate }: Sensitiv
           </colgroup>
           <thead>
             <tr className="border-b text-muted-foreground">
-              <th className="pb-1.5 text-left font-medium">{isRateMode ? "引出率" : "月額積立"}</th>
-              <th className="pb-1.5 text-right font-medium">安心度</th>
-              <th className="pb-1.5 text-right font-medium">中央値残高</th>
+              <th className="pb-1.5 text-left font-medium">
+                {isRateMode ? "Withdrawal rate" : "Monthly contribution"}
+              </th>
+              <th className="pb-1.5 text-right font-medium">Safety score</th>
+              <th className="pb-1.5 text-right font-medium">Median balance</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
@@ -52,7 +54,9 @@ export function SensitivityTable({ rows, currentMonthly, currentRate }: Sensitiv
                       ? `${row.withdrawalRate}%`
                       : formatCurrency(row.monthlyContribution)}
                     {isCurrent && (
-                      <span className="ml-1 text-xs text-muted-foreground font-normal">(現在)</span>
+                      <span className="ml-1 text-xs text-muted-foreground font-normal">
+                        (current)
+                      </span>
                     )}
                   </td>
                   <td className={`py-1 text-right whitespace-nowrap ${levelStyles[level]}`}>

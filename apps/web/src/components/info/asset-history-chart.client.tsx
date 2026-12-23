@@ -9,9 +9,11 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
 import { sortByAmountDescending } from "../../lib/amount-order";
+import { findNewlyRecordedAssets } from "../../lib/asset-history-events";
 import {
   CHART_INITIAL_DIMENSION,
   CHART_PERIOD_OPTIONS,
@@ -19,7 +21,14 @@ import {
   type Period,
 } from "../../lib/chart";
 import { getAssetCategoryColor, semanticColors } from "../../lib/colors";
-import { formatCurrency } from "../../lib/format";
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  formatDate,
+  formatDateShort,
+  formatMonth,
+} from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
 import { cn } from "../../lib/utils";
 import { ChartTooltipContent } from "../charts/chart-tooltip";
 import { AmountDisplay } from "../ui/amount-display";
@@ -36,6 +45,21 @@ interface AssetHistoryChartProps {
   data: AssetHistoryPoint[];
   height?: number;
 }
+
+const MONTH_ABBR = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 export function getAssetHistoryCategoryLines(data: AssetHistoryPoint[]) {
   const categoryLines = [
@@ -76,9 +100,7 @@ interface AssetHistoryTooltipProps {
 export function AssetHistoryTooltip({ active, label, payload, period }: AssetHistoryTooltipProps) {
   if (!active || !label || !payload?.length) return null;
 
-  const [year, month, day] = label.split("-");
-  const formattedDate =
-    period === "1m" ? `${year}/${Number(month)}/${Number(day)}` : `${year}/${Number(month)}`;
+  const formattedDate = period === "1m" ? formatDate(label) : formatMonth(label.slice(0, 7));
   const totalAssets = payload.find((item) => item.dataKey === "totalAssets")?.value;
   const categories = payload.filter((item) => item.dataKey !== "totalAssets");
   const orderedCategories = sortByAmountDescending(
@@ -105,7 +127,7 @@ export function AssetHistoryTooltip({ active, label, payload, period }: AssetHis
                   style={{ backgroundColor: item.color }}
                   aria-hidden
                 />
-                {item.name}
+                {displayLabel(item.name ?? "")}
               </span>
               <span>{formatCurrency(item.value ?? 0)}</span>
             </div>
@@ -134,18 +156,23 @@ export function AssetHistoryChartClient({ data, height = 350 }: AssetHistoryChar
   }));
 
   const formatDateLabel = (dateStr: string) => {
-    const [year, month, day] = dateStr.split("-");
+    const [year, month] = dateStr.split("-");
     const m = Number(month);
-    const d = Number(day);
     if (period === "1m") {
-      return `${m}/${d}`;
+      return formatDateShort(dateStr);
     }
     if (period === "3m" || period === "6m") {
-      return `${m}月`;
+      return MONTH_ABBR[m - 1] ?? String(m);
     }
     // 1y, all: 年をまたぐので年も表示
-    return `${year}/${m}`;
+    return `${MONTH_ABBR[m - 1]} ${year}`;
   };
+
+  const firstDate = filteredData[0]?.date ?? "";
+  const lastDate = filteredData[filteredData.length - 1]?.date ?? "";
+  const newlyRecorded = findNewlyRecordedAssets(data).filter(
+    ({ date }) => date > firstDate && date <= lastDate,
+  );
 
   const categoryDiffs =
     filteredData.length < 2
@@ -153,11 +180,17 @@ export function AssetHistoryChartClient({ data, height = 350 }: AssetHistoryChar
       : categoryLines.reduce(
           (acc, line) => {
             const key = line.dataKey;
-            const first = filteredData[0];
+            const linked = newlyRecorded.find(({ categories }) => categories.includes(key));
+            // A newly linked category is compared with the day it first appeared.
+            const start = linked && data.find(({ date }) => date === linked.date);
+            const first: Record<string, unknown> = start?.categories ?? filteredData[0];
             const last = filteredData[filteredData.length - 1];
             acc[key] =
               ((last[key as keyof typeof last] as number) ?? 0) -
-              ((first[key as keyof typeof first] as number) ?? 0);
+              ((first[key] as number | undefined) ?? 0);
+            if (key === "totalAssets") {
+              acc[key] -= newlyRecorded.reduce((sum, { amount }) => sum + amount, 0);
+            }
             return acc;
           },
           {} as Record<string, number>,
@@ -179,7 +212,7 @@ export function AssetHistoryChartClient({ data, height = 350 }: AssetHistoryChar
     <Card>
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <CardTitle icon={LineChartIcon}>資産推移</CardTitle>
+          <CardTitle icon={LineChartIcon}>Asset History</CardTitle>
           <PeriodToggle
             options={CHART_PERIOD_OPTIONS}
             value={period}
@@ -193,6 +226,8 @@ export function AssetHistoryChartClient({ data, height = 350 }: AssetHistoryChar
             return (
               <button
                 key={line.dataKey}
+                type="button"
+                aria-pressed={visibleLines.has(line.dataKey)}
                 onClick={() => toggleLine(line.dataKey)}
                 className={cn(
                   "shrink-0 px-2 py-0.5 text-sm rounded-full border transition-colors whitespace-nowrap",
@@ -207,7 +242,7 @@ export function AssetHistoryChartClient({ data, height = 350 }: AssetHistoryChar
                   borderColor: visibleLines.has(line.dataKey) ? line.color : undefined,
                 }}
               >
-                {line.name}
+                {displayLabel(line.name)}
                 {diff !== undefined && (
                   <AmountDisplay
                     amount={diff}
@@ -244,17 +279,26 @@ export function AssetHistoryChartClient({ data, height = 350 }: AssetHistoryChar
               tick={{ fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `${(value / 10000).toFixed(0)}万`}
+              tickFormatter={(value) => formatCompactCurrency(value)}
             />
             <Tooltip content={<AssetHistoryTooltip period={period} />} />
+            {newlyRecorded.map(({ date }) => (
+              <ReferenceLine
+                key={date}
+                x={filteredData.find((point) => point.date >= date)?.date}
+                stroke="var(--color-muted-foreground)"
+                strokeDasharray="4 4"
+                label={{ value: "Account linked", position: "left", fontSize: 11 }}
+              />
+            ))}
             {categoryLines
               .filter((line) => visibleLines.has(line.dataKey))
               .map((line) => (
                 <Line
                   key={line.dataKey}
-                  type="monotone"
+                  type="linear"
                   dataKey={line.dataKey}
-                  name={line.name}
+                  name={displayLabel(line.name)}
                   stroke={line.color}
                   strokeWidth={line.dataKey === "totalAssets" ? 2.5 : 1.5}
                   dot={false}
@@ -264,6 +308,12 @@ export function AssetHistoryChartClient({ data, height = 350 }: AssetHistoryChar
               ))}
           </RechartsLineChart>
         </ResponsiveContainer>
+        {newlyRecorded.map(({ date, categories, amount }) => (
+          <p key={date} className="mt-3 text-sm text-muted-foreground">
+            {formatDate(date)}: {categories.map((name) => displayLabel(name)).join(", ")} recorded
+            for the first time, adding {formatCurrency(amount)}. The change figures leave this out.
+          </p>
+        ))}
       </CardContent>
     </Card>
   );

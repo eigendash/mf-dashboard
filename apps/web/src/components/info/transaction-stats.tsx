@@ -19,7 +19,7 @@ export async function TransactionStats({ year, groupId }: TransactionStatsProps)
   );
 
   if (validTransactions.length === 0) {
-    return <EmptyState icon={PieChartIcon} title="カテゴリ別内訳" />;
+    return <EmptyState icon={PieChartIcon} title="Breakdown by Category" />;
   }
 
   // Category breakdown for expenses (by large category) and income (by sub-category)
@@ -51,6 +51,7 @@ export async function TransactionStats({ year, groupId }: TransactionStatsProps)
   return (
     <TransactionStatsClient
       year={year}
+      showLabels={false}
       income={createBreakdowns(incomeCategories, "income", validTransactions)}
       expense={createBreakdowns(expenseCategories, "expense", validTransactions)}
     />

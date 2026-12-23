@@ -2,17 +2,18 @@ import { getMonthlySummaries } from "@mf-dashboard/db";
 import { mfUrls } from "@mf-dashboard/meta/urls";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AnnualTotals } from "../../components/info/annual-totals";
 import { BankCashFlowForecast } from "../../components/info/bank-cashflow-forecast";
 import { MonthlyIncomeExpenseChart } from "../../components/info/monthly-income-expense-chart";
-import { MonthlySummaryCard } from "../../components/info/monthly-summary-card";
+import { MonthlySummaryTable } from "../../components/info/monthly-summary-table";
 import { TransactionStats } from "../../components/info/transaction-stats";
 import { TransactionTable } from "../../components/info/transaction-table/transaction-table";
+import { YearSection } from "../../components/info/year-section";
 import { PageLayout } from "../../components/layout/page-layout";
-import { AmountDisplay } from "../../components/ui/amount-display";
-import { CFTabProvider, CFTabSelector, CFTabContent } from "./_components/cf-tabs";
+import { CFTabContent, CFTabs, CFTabSelector } from "./_components/cf-tabs";
 
 export const metadata: Metadata = {
-  title: "収支",
+  title: "Cash Flow",
 };
 
 export async function CFContent({ groupId }: { groupId?: string }) {
@@ -44,52 +45,23 @@ export async function CFContent({ groupId }: { groupId?: string }) {
       {/* Monthly summaries list by year */}
       {Object.entries(summariesByYear)
         .sort(([a], [b]) => b.localeCompare(a))
-        .map(([year, summaries]) => {
+        .map(([year, summaries], index) => {
           const yearIncome = summaries.reduce((sum, s) => sum + s.totalIncome, 0);
           const yearExpense = summaries.reduce((sum, s) => sum + s.totalExpense, 0);
-          const yearBalance = yearIncome - yearExpense;
 
           return (
-            <div key={year} className="space-y-4">
-              <h2 className="text-lg font-semibold text-foreground">{year}年</h2>
+            <YearSection
+              key={year}
+              year={year}
+              net={yearIncome - yearExpense}
+              defaultOpen={index === 0}
+            >
+              <AnnualTotals income={yearIncome} expense={yearExpense} />
 
-              {/* Year cumulative summary */}
-              <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-                <div className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-sm text-muted-foreground">累計収入</p>
-                  <p className="mt-1">
-                    <AmountDisplay amount={yearIncome} type="income" size="2xl" weight="bold" />
-                  </p>
-                </div>
-                <div className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-sm text-muted-foreground">累計支出</p>
-                  <p className="mt-1">
-                    <AmountDisplay amount={yearExpense} type="expense" size="2xl" weight="bold" />
-                  </p>
-                </div>
-                <div className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-sm text-muted-foreground">累計収支</p>
-                  <p className="mt-1">
-                    <AmountDisplay amount={yearBalance} type="balance" size="2xl" weight="bold" />
-                  </p>
-                </div>
-              </div>
-
-              {/* Category breakdown for the year */}
               <TransactionStats year={year} groupId={groupId} />
 
-              <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                {summaries.map((summary) => (
-                  <MonthlySummaryCard
-                    key={summary.month}
-                    month={summary.month}
-                    totalIncome={summary.totalIncome}
-                    totalExpense={summary.totalExpense}
-                    href={`${cfPath}/${summary.month}/`}
-                  />
-                ))}
-              </div>
-            </div>
+              <MonthlySummaryTable months={summaries} basePath={cfPath} />
+            </YearSection>
           );
         })}
     </>
@@ -99,11 +71,11 @@ export async function CFContent({ groupId }: { groupId?: string }) {
 
   return (
     <Suspense>
-      <CFTabProvider>
-        <PageLayout title="収支" href={mfUrls.cashFlow} options={<CFTabSelector />}>
+      <CFTabs>
+        <PageLayout title="Cash Flow" href={mfUrls.cashFlow} options={<CFTabSelector />}>
           <CFTabContent summaryContent={summaryContent} transactionsContent={transactionsContent} />
         </PageLayout>
-      </CFTabProvider>
+      </CFTabs>
     </Suspense>
   );
 }

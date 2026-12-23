@@ -30,7 +30,7 @@ describe("web app manifest", () => {
       start_url: "./",
       scope: "./",
       display: "standalone",
-      lang: "ja",
+      lang: "en",
     });
   });
 

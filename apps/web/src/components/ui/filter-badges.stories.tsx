@@ -87,7 +87,7 @@ export const WithPlayTest: Story = {
     const canvas = within(canvasElement);
 
     // Find and click remove button on first category badge
-    const badges = canvas.getAllByRole("button", { name: /を削除/ });
+    const badges = canvas.getAllByRole("button", { name: /^Remove / });
     await userEvent.click(badges[0]);
 
     // Verify onRemoveCategory was called
@@ -107,7 +107,7 @@ export const ClearAllTest: Story = {
     const canvas = within(canvasElement);
 
     // Click clear all button
-    const clearButton = canvas.getByText("すべてクリア");
+    const clearButton = canvas.getByText("Clear all");
     await userEvent.click(clearButton);
 
     // Verify onClearAll was called

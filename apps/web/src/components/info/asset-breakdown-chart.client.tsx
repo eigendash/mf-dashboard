@@ -10,6 +10,7 @@ import {
 } from "../../lib/chart";
 import { getAssetCategoryColor } from "../../lib/colors";
 import { formatCurrency } from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
 import { chartTooltipStyle } from "../charts/chart-tooltip";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
@@ -37,7 +38,6 @@ interface AssetBreakdownChartProps {
   dailyChanges: PeriodChanges | null;
   weeklyChanges: PeriodChanges | null;
   monthlyChanges: PeriodChanges | null;
-  netAssets: number | null;
   className?: string;
 }
 
@@ -53,7 +53,6 @@ export function AssetBreakdownChartClient({
   dailyChanges,
   weeklyChanges,
   monthlyChanges,
-  netAssets,
   className,
 }: AssetBreakdownChartProps) {
   const [period, setPeriod] = useState<ComparisonPeriod>("daily");
@@ -78,7 +77,7 @@ export function AssetBreakdownChartClient({
   // Build a map of category changes for quick lookup
   const changeMap = new Map(periodData?.categories.map((c) => [c.name, c]) ?? []);
 
-  if (total === 0) return <EmptyState icon={PieChartIcon} title="資産構成" />;
+  if (total === 0) return <EmptyState icon={PieChartIcon} title="Asset Allocation" />;
 
   return (
     <Card className={className}>
@@ -88,7 +87,7 @@ export function AssetBreakdownChartClient({
           <PeriodToggle options={COMPARISON_PERIOD_OPTIONS} value={period} onChange={setPeriod} />
         }
       >
-        <CardTitle icon={PieChartIcon}>資産構成</CardTitle>
+        <CardTitle icon={PieChartIcon}>Asset Allocation</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
@@ -130,7 +129,7 @@ export function AssetBreakdownChartClient({
                       style={{ backgroundColor: item.color }}
                     />
                     <span className="text-muted-foreground truncate">
-                      {item.name}{" "}
+                      {displayLabel(item.name)}{" "}
                       <span className="font-medium text-foreground">
                         {((item.value / total) * 100).toFixed(0)}%
                       </span>
@@ -153,7 +152,7 @@ export function AssetBreakdownChartClient({
               <div className="flex items-center justify-between gap-2 pt-2 border-t">
                 <div className="flex items-center gap-2">
                   <div className="w-3" />
-                  <span className="font-medium">総資産</span>
+                  <span className="font-medium">Total Assets</span>
                 </div>
                 <div className="shrink-0 text-right sm:flex sm:items-center sm:gap-2">
                   <AmountDisplay
@@ -164,18 +163,6 @@ export function AssetBreakdownChartClient({
                   <div className="tabular-nums sm:w-24 sm:text-right font-medium">
                     <ChangeValue value={periodData.total.change} />
                   </div>
-                </div>
-              </div>
-            )}
-            {netAssets !== null && (
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-3" />
-                  <span className="font-medium">純資産</span>
-                </div>
-                <div className="shrink-0 text-right sm:flex sm:items-center sm:gap-2">
-                  <AmountDisplay amount={netAssets} weight="medium" className="tabular-nums" />
-                  <span className="hidden sm:inline-block sm:w-24" />
                 </div>
               </div>
             )}

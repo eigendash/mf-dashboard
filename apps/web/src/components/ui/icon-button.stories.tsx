@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 export const Button: Story = {
   args: {
     icon: <Bell className="h-4.5 w-4.5" />,
-    ariaLabel: "通知",
+    ariaLabel: "Notifications",
   },
 };
 

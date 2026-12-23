@@ -80,9 +80,8 @@ export const Default: Story = {
     monteCarlo,
     summary: (
       <span>
-        毎月5万円を積み立てた場合、65歳時点には
-        <strong className="font-semibold text-foreground">約3,700万円</strong>
-        になる見込みです。
+        If you contribute ¥50K per month, by age 65 you are projected to have about{" "}
+        <strong className="font-semibold text-foreground">¥37M</strong>.
       </span>
     ),
   },

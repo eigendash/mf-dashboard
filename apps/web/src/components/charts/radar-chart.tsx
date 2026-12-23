@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from "recharts";
 import { CHART_INITIAL_DIMENSION } from "../../lib/chart";
+import { displayLabel } from "../../lib/i18n-labels";
 import { chartTooltipStyle } from "./chart-tooltip";
 
 interface RadarChartCategory {
@@ -25,7 +26,7 @@ interface RadarChartProps {
 
 export function RadarChart({ categories, height = 280 }: RadarChartProps) {
   const data = categories.map((cat) => ({
-    subject: cat.name,
+    subject: displayLabel(cat.name),
     value: Math.round((cat.score / cat.maxScore) * 100),
     score: cat.score,
     maxScore: cat.maxScore,
@@ -90,7 +91,7 @@ export function RadarChart({ categories, height = 280 }: RadarChartProps) {
           contentStyle={chartTooltipStyle}
           formatter={(_value, _name, props) => {
             const { score, maxScore } = props.payload as { score: number; maxScore: number };
-            return [`${Math.round(score)} / ${maxScore}`, "スコア"];
+            return [`${Math.round(score)} / ${maxScore}`, "Score"];
           }}
         />
       </RechartsRadarChart>

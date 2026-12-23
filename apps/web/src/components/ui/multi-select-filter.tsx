@@ -68,7 +68,7 @@ export function MultiSelectFilter({
               onClick={handleSelectAll}
               className="flex-1 h-8 text-xs"
             >
-              すべて選択
+              Select all
             </Button>
             <Button
               variant="ghost"
@@ -76,7 +76,7 @@ export function MultiSelectFilter({
               onClick={handleClearAll}
               className="flex-1 h-8 text-xs"
             >
-              すべて解除
+              Clear all
             </Button>
           </div>
           <div className="p-1">
@@ -90,7 +90,7 @@ export function MultiSelectFilter({
                     checked={selected.includes(option)}
                     onCheckedChange={() => handleToggle(option)}
                     className="mr-2"
-                    aria-label={`${displayLabel(option)}を選択`}
+                    aria-label={`Select ${displayLabel(option)}`}
                   />
                   {displayLabel(option)}
                 </label>

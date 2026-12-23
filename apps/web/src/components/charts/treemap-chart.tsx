@@ -3,6 +3,7 @@
 import { Treemap, ResponsiveContainer, Tooltip } from "recharts";
 import { CHART_INITIAL_DIMENSION } from "../../lib/chart";
 import { formatCurrency } from "../../lib/format";
+import { displayLabel as translateLabel } from "../../lib/i18n-labels";
 import { chartTooltipStyle } from "./chart-tooltip";
 
 interface TreemapDataItem {
@@ -82,7 +83,7 @@ function CustomizedContent({ x, y, width, height, name, color }: CustomContentPr
           fontWeight={500}
           style={{ pointerEvents: "none" }}
         >
-          {truncateText(name ?? "", rw - 16)}
+          {truncateText(translateLabel(name ?? ""), rw - 16)}
         </text>
       )}
     </g>
@@ -105,7 +106,7 @@ export function TreemapChart({ data, height = 200 }: TreemapChartProps) {
         <Tooltip
           formatter={(value, _name, props) => {
             const item = props.payload as TreemapDataItem;
-            return [formatCurrency(value as number), item.name];
+            return [formatCurrency(value as number), translateLabel(item.name)];
           }}
           contentStyle={chartTooltipStyle}
         />

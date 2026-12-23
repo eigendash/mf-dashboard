@@ -1,129 +1,106 @@
 "use client";
 
 import { X } from "lucide-react";
-import { getCategoryColor } from "../../lib/colors";
 import { formatDate } from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
 import { Badge } from "./badge";
 import { Button } from "./button";
 
 interface FilterBadgesProps {
+  searchText?: string;
   selectedCategories: string[];
+  /** "" stands for transactions without a sub-category. */
+  selectedSubCategory?: string | null;
   selectedTypes: string[];
   selectedAccounts?: string[];
   selectedDate?: string | null;
+  onRemoveSearch?: () => void;
   onRemoveCategory: (category: string) => void;
+  onRemoveSubCategory?: () => void;
   onRemoveType: (type: string) => void;
   onRemoveAccount?: (account: string) => void;
   onRemoveDate?: () => void;
   onClearAll: () => void;
 }
 
-const TYPE_CONFIG: Record<
-  string,
-  { label: string; variant: "success" | "destructive" | "outline" }
-> = {
-  income: { label: "収入", variant: "success" },
-  expense: { label: "支出", variant: "destructive" },
-  transfer: { label: "振替", variant: "outline" },
+const TYPE_LABELS: Record<string, string> = {
+  income: "Income",
+  expense: "Expense",
+  transfer: "Transfer",
 };
 
 export function FilterBadges({
+  searchText,
   selectedCategories,
+  selectedSubCategory = null,
   selectedTypes,
   selectedAccounts = [],
   selectedDate,
+  onRemoveSearch,
   onRemoveCategory,
+  onRemoveSubCategory,
   onRemoveType,
   onRemoveAccount,
   onRemoveDate,
   onClearAll,
 }: FilterBadgesProps) {
-  const hasFilters =
-    selectedCategories.length > 0 ||
-    selectedTypes.length > 0 ||
-    selectedAccounts.length > 0 ||
-    !!selectedDate;
+  const filters = [
+    ...(searchText
+      ? [{ key: "search", name: "Search", value: searchText, onRemove: onRemoveSearch }]
+      : []),
+    ...(selectedDate
+      ? [{ key: "date", name: "Date", value: formatDate(selectedDate), onRemove: onRemoveDate }]
+      : []),
+    ...selectedCategories.map((category) => ({
+      key: `category-${category}`,
+      name: "Category",
+      value: displayLabel(category),
+      onRemove: () => onRemoveCategory(category),
+    })),
+    ...(selectedSubCategory === null
+      ? []
+      : [
+          {
+            key: "sub-category",
+            name: "Subcategory",
+            value: selectedSubCategory ? displayLabel(selectedSubCategory) : "None",
+            onRemove: onRemoveSubCategory,
+          },
+        ]),
+    ...selectedTypes.map((type) => ({
+      key: `type-${type}`,
+      name: "Type",
+      value: TYPE_LABELS[type] ?? type,
+      onRemove: () => onRemoveType(type),
+    })),
+    ...selectedAccounts.map((account) => ({
+      key: `account-${account}`,
+      name: "Institution",
+      value: displayLabel(account),
+      onRemove: () => onRemoveAccount?.(account),
+    })),
+  ];
 
-  if (!hasFilters) return null;
+  if (filters.length === 0) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {selectedDate && (
-        <Badge variant="secondary" className="gap-1">
-          <span className="font-normal">日付:</span>
-          {formatDate(selectedDate)}
+      {filters.map(({ key, name, value, onRemove }) => (
+        <Badge key={key} variant="secondary" className="gap-1">
+          <span className="font-normal">{name}:</span>
+          {value}
           <button
             type="button"
-            onClick={onRemoveDate}
-            className="ml-1 hover:text-destructive"
-            aria-label="日付フィルタを削除"
+            onClick={onRemove}
+            className="ml-1 cursor-pointer hover:text-foreground/60"
+            aria-label={`Remove ${name.toLowerCase()} filter ${value}`}
           >
-            <X className="h-3 w-3" />
-          </button>
-        </Badge>
-      )}
-      {selectedCategories.map((category) => (
-        <Badge
-          key={category}
-          style={{
-            backgroundColor: `color-mix(in srgb, ${getCategoryColor(category)} 15%, transparent)`,
-            borderColor: getCategoryColor(category),
-          }}
-          className="gap-1 border text-foreground"
-        >
-          <span className="font-normal">カテゴリー:</span>
-          {category}
-          <button
-            type="button"
-            onClick={() => onRemoveCategory(category)}
-            className="ml-1 hover:text-foreground/60"
-            aria-label={`${category}を削除`}
-          >
-            <X className="h-3 w-3 cursor-pointer" />
+            <X className="h-3 w-3" aria-hidden="true" />
           </button>
         </Badge>
       ))}
-      {selectedTypes.map((type) => {
-        const config = TYPE_CONFIG[type] ?? {
-          label: type,
-          variant: "outline" as const,
-        };
-        return (
-          <Badge key={type} variant={config.variant} className="gap-1">
-            <span className="font-normal">種別:</span>
-            {config.label}
-            <button
-              type="button"
-              onClick={() => onRemoveType(type)}
-              className="ml-1 hover:text-destructive"
-              aria-label={`${config.label}を削除`}
-            >
-              <X className="h-3 w-3 cursor-pointer" />
-            </button>
-          </Badge>
-        );
-      })}
-      {selectedAccounts.map((account) => (
-        <Badge key={account} variant="secondary" className="gap-1">
-          <span className="font-normal">金融機関:</span>
-          {account}
-          <button
-            type="button"
-            onClick={() => onRemoveAccount?.(account)}
-            className="ml-1 hover:text-destructive"
-            aria-label={`${account}を削除`}
-          >
-            <X className="h-3 w-3 cursor-pointer" />
-          </button>
-        </Badge>
-      ))}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onClearAll}
-        className="h-6 px-2 text-xs cursor-pointer"
-      >
-        すべてクリア
+      <Button variant="ghost" size="sm" onClick={onClearAll} className="h-6 px-2">
+        Clear all
       </Button>
     </div>
   );

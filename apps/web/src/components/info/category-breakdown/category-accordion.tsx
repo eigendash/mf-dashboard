@@ -1,6 +1,7 @@
 import { ChevronDown, TrendingDown, TrendingUp } from "lucide-react";
 import { getCategoryColor } from "../../../lib/colors";
 import { formatCurrency } from "../../../lib/format";
+import { displayLabel } from "../../../lib/i18n-labels";
 import { cn } from "../../../lib/utils";
 import { AmountDisplay, getAmountColorClass } from "../../ui/amount-display";
 import { SubCategoryAccordion } from "./sub-category-accordion";
@@ -34,11 +35,11 @@ export function CategoryAccordion({
   const hasSubCategories = item.subCategories && item.subCategories.length > 0;
   const delta = prevAmount !== undefined ? item.amount - prevAmount : null;
   const accessibleLabel = [
-    item.category,
+    displayLabel(item.category),
     formatCurrency(item.amount),
     `${percentage.toFixed(1)}%`,
-    hasPrevData && delta !== null ? `前回比${formatCurrency(delta, true)}` : null,
-    hasSubCategories ? `内訳を${isExpanded ? "閉じる" : "開く"}` : null,
+    hasPrevData && delta !== null ? `vs. previous ${formatCurrency(delta, true)}` : null,
+    hasSubCategories ? `${isExpanded ? "Collapse" : "Expand"} breakdown` : null,
   ]
     .filter((value) => value !== null)
     .join(" ");
@@ -63,7 +64,7 @@ export function CategoryAccordion({
               />
             )}
             <div className="h-3 w-3 rounded-full" style={{ backgroundColor: color }} />
-            <span>{item.category}</span>
+            <span>{displayLabel(item.category)}</span>
           </div>
           <div className="flex items-center gap-2">
             <AmountDisplay amount={item.amount} type={type} size="sm" />
@@ -111,7 +112,7 @@ export function CategoryAccordion({
           <div
             className="h-full rounded-full transition-all"
             style={{
-              width: `${percentage}%`,
+              width: `${Math.max(percentage, 0)}%`,
               backgroundColor: color,
             }}
           />

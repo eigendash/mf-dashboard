@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadEnvFile } from "node:process";
 import type { NextConfig } from "next";
-import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
+import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 const rootEnvPath = join(import.meta.dirname, "../../.env");
 
@@ -30,6 +31,15 @@ export default function createNextConfig(phase: string): NextConfig {
       unoptimized: true,
     },
     trailingSlash: true,
+    poweredByHeader: false,
+    ...(!isStaticDemoBuild && {
+      headers: async () => [
+        {
+          source: "/:path*",
+          headers: buildSecurityHeaders(phase === PHASE_DEVELOPMENT_SERVER),
+        },
+      ],
+    }),
     reactCompiler: true,
     experimental: {
       typedEnv: true,

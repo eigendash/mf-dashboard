@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     groups: [
-      { id: "1", name: "個人資産", isCurrent: true, lastScrapedAt: "2025-04-30T10:30:00" },
+      { id: "1", name: "個人Assets", isCurrent: true, lastScrapedAt: "2025-04-30T10:30:00" },
       { id: "2", name: "家族", isCurrent: false, lastScrapedAt: "2025-04-30T15:20:00" },
       { id: "3", name: "投資用", isCurrent: false, lastScrapedAt: "2025-04-29T09:00:00" },
     ],
@@ -45,13 +45,13 @@ export const LongGroupNames: Story = {
     groups: [
       {
         id: "1",
-        name: "非常に長いグループ名のテスト",
+        name: "非常に長いGroup名のテスト",
         isCurrent: true,
         lastScrapedAt: "2025-04-30T10:30:00",
       },
       {
         id: "2",
-        name: "もう一つの長いグループ名",
+        name: "もう一つの長いGroup名",
         isCurrent: false,
         lastScrapedAt: "2025-04-30T15:20:00",
       },
@@ -65,7 +65,7 @@ export const OnGroupPage: Story = {
     groups: [
       {
         id: "default-group",
-        name: "個人資産",
+        name: "個人Assets",
         isCurrent: true,
         lastScrapedAt: "2025-04-30T10:30:00",
       },

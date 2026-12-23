@@ -31,7 +31,7 @@ export async function TransactionTable({
 
   if (transactions.length === 0) {
     if (mfId) return null;
-    return <EmptyState icon={ListOrdered} title="詳細一覧" />;
+    return <EmptyState icon={ListOrdered} title="Transactions" />;
   }
 
   return (

@@ -4,7 +4,7 @@ import { CompoundSimulator } from "../../components/charts/compound-simulator/co
 import { PageLayout } from "../../components/layout/page-layout";
 
 export const metadata: Metadata = {
-  title: "シミュレーター",
+  title: "Simulator",
 };
 
 export async function SimulatorContent({ groupId }: { groupId?: string }) {
@@ -17,14 +17,14 @@ export async function SimulatorContent({ groupId }: { groupId?: string }) {
   const isDemo = process.env.DEMO_MODE === "true";
 
   return (
-    <PageLayout title="シミュレーター">
+    <PageLayout title="Simulator">
       <CompoundSimulator
         defaultInitialAmount={totalInvestment}
         portfolioContext={
           isDemo
             ? undefined
             : {
-                initialAmountSource: "あなたの投資総額",
+                initialAmountSource: "Your total investments",
               }
         }
       />

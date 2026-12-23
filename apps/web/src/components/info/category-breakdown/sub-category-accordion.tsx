@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { formatDateShort } from "../../../lib/format";
+import { displayLabel } from "../../../lib/i18n-labels";
 import { cn } from "../../../lib/utils";
 import { AmountDisplay } from "../../ui/amount-display";
 import type { SubCategoryData } from "./types";
@@ -44,7 +45,7 @@ export function SubCategoryAccordion({
               )}
             />
           )}
-          <span className="font-medium truncate">{subCategory.subCategory}</span>
+          <span className="font-medium truncate">{displayLabel(subCategory.subCategory)}</span>
           <span className="text-muted-foreground shrink-0">({subPercentage.toFixed(0)}%)</span>
         </div>
         <AmountDisplay

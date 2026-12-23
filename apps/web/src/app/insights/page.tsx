@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InsightsContent } from "./insights-content";
 
 export const metadata: Metadata = {
-  title: "財務インサイト",
+  title: "Financial Insights",
 };
 
 export default function InsightsPage() {

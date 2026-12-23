@@ -358,6 +358,6 @@ export function buildBankCashFlowForecastViews(
   return forecasts.map((forecast) => ({
     ...forecast,
     currentBalance: getBalanceAtForecastBoundary(forecast),
-    accountName: accountNames.get(Number(forecast.accountId)) ?? "銀行口座",
+    accountName: accountNames.get(Number(forecast.accountId)) ?? "Bank account",
   }));
 }

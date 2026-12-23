@@ -13,7 +13,7 @@ import {
   Legend,
 } from "recharts";
 import { CHART_INITIAL_DIMENSION } from "../../lib/chart";
-import { formatCurrency } from "../../lib/format";
+import { formatCompactCurrency, formatCurrency } from "../../lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { chartTooltipStyle } from "./chart-tooltip";
 
@@ -50,7 +50,7 @@ export function BarChart({ title, icon, data, bars, xAxisKey, height = 300 }: Ba
               tick={{ fontSize: 12 }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `${(value / 10000).toFixed(0)}万`}
+              tickFormatter={(value) => formatCompactCurrency(value as number)}
             />
             <Tooltip
               formatter={(value) => formatCurrency(value as number)}

@@ -37,8 +37,8 @@ describe("BalanceSheetTooltip", () => {
       />,
     );
 
-    expect(screen.getByText("380円").className).toContain("min-w-28");
-    expect(screen.getByText("1円").className).toContain("min-w-28");
+    expect(screen.getByText("¥380").className).toContain("min-w-28");
+    expect(screen.getByText("¥1").className).toContain("min-w-28");
     expect(screen.getByText("38.0%").className).toContain("min-w-14");
     expect(screen.getByText("0.1%").className).toContain("min-w-14");
     expect(screen.queryByText("(38.0%)")).toBeNull();

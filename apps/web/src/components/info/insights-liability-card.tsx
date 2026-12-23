@@ -1,6 +1,7 @@
 import type { AnalyticsMetrics, AnalyticsInsights } from "@mf-dashboard/db";
 import { Landmark } from "lucide-react";
 import { formatCurrency, formatPercent } from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { MetricLabel } from "../ui/metric-label";
 
@@ -19,20 +20,20 @@ export function InsightsLiabilityCard({ metrics, insights }: InsightsLiabilityCa
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={Landmark}>負債分析</CardTitle>
+        <CardTitle icon={Landmark}>Liability Analysis</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <MetricLabel title="負債総額" />
+            <MetricLabel title="Total Liabilities" />
             <div className="text-xl font-semibold text-balance-negative">
               {formatCurrency(metrics.liability.totalLiabilities)}
             </div>
           </div>
           <div>
             <MetricLabel
-              title="資産負債比率"
-              description="負債総額 ÷ 総資産 × 100。低いほど財務的に健全です。"
+              title="Debt-to-Asset Ratio"
+              description="Total liabilities ÷ total assets × 100. Lower is financially healthier."
             />
             <div
               className={`text-xl font-semibold ${ratioColor(metrics.liability.debtToAssetRatio)}`}
@@ -43,11 +44,11 @@ export function InsightsLiabilityCard({ metrics, insights }: InsightsLiabilityCa
         </div>
         {metrics.liability.byCategory.length > 0 && (
           <div className="space-y-2">
-            <MetricLabel title="カテゴリ別内訳" />
+            <MetricLabel title="Breakdown by Category" />
             <div className="space-y-1">
               {metrics.liability.byCategory.map((cat) => (
                 <div key={cat.category} className="flex items-center justify-between text-sm">
-                  <span>{cat.category}</span>
+                  <span>{displayLabel(cat.category)}</span>
                   <span className="text-balance-negative">
                     {formatCurrency(cat.amount)} ({formatPercent(cat.pct)})
                   </span>

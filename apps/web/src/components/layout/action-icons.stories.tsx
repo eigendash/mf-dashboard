@@ -20,7 +20,7 @@ const runningStatus: CrawlerRefreshStatus = {
     finishedAt: null,
     current: {
       timelineItemId: "group-a",
-      label: "グループを取得",
+      label: "Groupを取得",
       step: "group_data",
       metadata: { kind: "group", groupName: "Group A" },
     },
@@ -38,7 +38,7 @@ const runningStatus: CrawlerRefreshStatus = {
       },
       {
         id: "group-a",
-        label: "グループを取得",
+        label: "Groupを取得",
         step: "group_data",
         metadata: { kind: "group", groupName: "Group A" },
         status: "running",
@@ -147,11 +147,13 @@ export const Header: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "ヘルプ" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Help" }));
 
     const dialog = within(within(canvasElement.ownerDocument.body).getByRole("dialog"));
     await expect(
-      dialog.getByText("固定ルールと任意の LLM 推論で、未分類の取引を自動分類できます。"),
+      dialog.getByText(
+        "Automatically categorize uncategorized transactions with fixed rules and optional LLM inference.",
+      ),
     ).toBeInTheDocument();
     await expect(
       dialog.queryByText(/例：特定の取引のカテゴリを自動設定。/),
@@ -183,7 +185,7 @@ export const DesktopRunning: Story = {
   beforeEach: () => mockCrawlerStatus(runningStatus),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole("button", { name: "同期タイムラインを表示" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Show sync timeline" }));
 
     const popover = within(canvasElement.ownerDocument.body).getByRole("dialog");
     await waitFor(() => expect(within(popover).getAllByText("Group A")[0]).toBeVisible());
@@ -203,7 +205,7 @@ export const MobileRunning: Story = {
   beforeEach: () => mockCrawlerStatus(runningStatus),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole("button", { name: "同期タイムラインを表示" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Show sync timeline" }));
 
     const popover = within(canvasElement.ownerDocument.body).getByRole("dialog");
     await waitFor(() => expect(within(popover).getAllByText("Group A")[0]).toBeVisible());
@@ -220,16 +222,16 @@ export const Failed: Story = {
   beforeEach: () => mockCrawlerStatus(failedStatus),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole("button", { name: "同期失敗の詳細を表示" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Show sync failure details" }));
 
     const popover = within(canvasElement.ownerDocument.body).getByRole("dialog");
     await waitFor(() =>
-      expect(within(popover).getByRole("heading", { name: "同期に失敗しました" })).toBeVisible(),
+      expect(within(popover).getByRole("heading", { name: "Sync failed" })).toBeVisible(),
     );
     await expect(
       within(popover).getAllByText("MoneyForward の認証に失敗しました")[0],
     ).toBeVisible();
-    await expect(within(popover).getByRole("button", { name: "再度更新" })).toBeVisible();
+    await expect(within(popover).getByRole("button", { name: "Refresh again" })).toBeVisible();
   },
 };
 
@@ -252,7 +254,7 @@ export const Sidebar: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "ヘルプ", hidden: true }));
+    await userEvent.click(canvas.getByRole("button", { name: "Help", hidden: true }));
 
     const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog");
     const bounds = dialog.getBoundingClientRect();

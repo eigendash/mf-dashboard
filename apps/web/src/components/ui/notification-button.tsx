@@ -13,7 +13,7 @@ export function NotificationButton({ count, onClick }: NotificationButtonProps) 
       className={cn(
         "relative p-2 rounded-lg hover:bg-muted hover:opacity-100 transition-colors cursor-pointer",
       )}
-      aria-label={count > 0 ? `通知 ${count}件` : "通知"}
+      aria-label={count > 0 ? `Notifications (${count})` : "Notifications"}
       type="button"
     >
       <Bell className="h-4.5 w-4.5" />

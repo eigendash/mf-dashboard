@@ -1,5 +1,6 @@
 import { getExpenseByFixedVariable } from "@mf-dashboard/db";
 import { SlidersHorizontal } from "lucide-react";
+import { displayLabel } from "../../lib/i18n-labels";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
@@ -17,7 +18,7 @@ export async function FixedVariableBreakdown({ month, groupId }: FixedVariableBr
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={SlidersHorizontal}>固定費 vs 変動費</CardTitle>
+        <CardTitle icon={SlidersHorizontal}>Fixed vs Variable Costs</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Bar visualization */}
@@ -36,7 +37,7 @@ export async function FixedVariableBreakdown({ month, groupId }: FixedVariableBr
             <div className="font-medium text-sm mb-2 flex items-center gap-2">
               <span className="inline-block w-2.5 h-2.5 rounded-sm bg-expense-fixed" />
               <div className="flex items-center justify-between w-full">
-                <span>固定費</span>
+                <span>Fixed Costs</span>
                 <AmountDisplay
                   amount={fixed.total}
                   size="sm"
@@ -49,13 +50,13 @@ export async function FixedVariableBreakdown({ month, groupId }: FixedVariableBr
               <ul className="space-y-1">
                 {fixed.categories.map((item) => (
                   <li key={item.category} className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{item.category}</span>
+                    <span className="text-muted-foreground">{displayLabel(item.category)}</span>
                     <AmountDisplay amount={item.amount} size="sm" />
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">データなし</p>
+              <p className="text-sm text-muted-foreground">No data</p>
             )}
           </div>
 
@@ -64,7 +65,7 @@ export async function FixedVariableBreakdown({ month, groupId }: FixedVariableBr
             <div className="font-medium text-sm mb-2 flex items-center gap-2">
               <span className="inline-block w-2.5 h-2.5 rounded-sm bg-expense-variable" />
               <div className="flex items-center justify-between w-full">
-                <span>変動費</span>
+                <span>Variable Costs</span>
                 <AmountDisplay
                   amount={variable.total}
                   size="sm"
@@ -78,18 +79,18 @@ export async function FixedVariableBreakdown({ month, groupId }: FixedVariableBr
               <ul className="space-y-1">
                 {variable.categories.slice(0, 10).map((item) => (
                   <li key={item.category} className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{item.category}</span>
+                    <span className="text-muted-foreground">{displayLabel(item.category)}</span>
                     <AmountDisplay amount={item.amount} size="sm" />
                   </li>
                 ))}
                 {variable.categories.length > 10 && (
                   <li className="text-sm text-muted-foreground">
-                    他 {variable.categories.length - 10} カテゴリ
+                    {variable.categories.length - 10} more categories
                   </li>
                 )}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">データなし</p>
+              <p className="text-sm text-muted-foreground">No data</p>
             )}
           </div>
         </div>

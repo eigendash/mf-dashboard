@@ -24,7 +24,7 @@ export const Default: Story = {
 1. **家賃**: ¥75,000
 2. **税金**: ¥15,000
 
-詳細は[収支ページ](/group-a/cf/2026-06)で確認できます。`,
+詳細は[Cash Flowページ](/group-a/cf/2026-06)で確認できます。`,
   },
 };
 
@@ -36,7 +36,7 @@ export const BlockedExternalLink: Story = {
 
 export const Table: Story = {
   args: {
-    children: `先月の支出内訳
+    children: `先月のExpense内訳
 
 | カテゴリ | 金額 | 割合 |
 | --- | ---: | ---: |

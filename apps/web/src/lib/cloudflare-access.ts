@@ -39,6 +39,9 @@ function getJwks(teamDomain: string): ReturnType<typeof createRemoteJWKSet> {
 
 export async function hasValidCloudflareAccess(request: Request): Promise<boolean> {
   if (process.env.DEMO_MODE === "true" || hasLocalDevelopmentAccess(request)) return true;
+  // Self-hosted LAN deployment: a reverse proxy (HTTP basic auth) is the only way in,
+  // and this service is not published on any host port. Never set this on a public host.
+  if (process.env.TRUSTED_PROXY_AUTH === "true") return true;
 
   const teamDomain = getTeamDomain();
   const audience = process.env.CLOUDFLARE_ACCESS_AUD?.trim();

@@ -11,7 +11,7 @@ export async function MonthlyIncomeExpenseChart({ groupId }: MonthlyIncomeExpens
   const data = await getMonthlySummaries({ limit: 12, groupId });
 
   if (data.length === 0) {
-    return <EmptyState icon={TrendingUp} title="月別収支推移" />;
+    return <EmptyState icon={TrendingUp} title="Monthly Income & Expenses" />;
   }
 
   return <MonthlyIncomeExpenseChartClient data={data} groupId={groupId} />;

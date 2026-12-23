@@ -1,20 +1,16 @@
-import { Badge } from "./badge";
-
 interface TypeBadgeProps {
   type: string;
   isTransfer: boolean | null;
 }
 
+const TYPE_LABELS: Record<string, string> = {
+  income: "Income",
+  expense: "Expense",
+  transfer: "Transfer",
+};
+
 export function TypeBadge({ type, isTransfer }: TypeBadgeProps) {
-  if (isTransfer) {
-    return <Badge variant="outline">振替</Badge>;
-  }
-  switch (type) {
-    case "income":
-      return <Badge variant="success">収入</Badge>;
-    case "expense":
-      return <Badge variant="destructive">支出</Badge>;
-    default:
-      return <Badge variant="secondary">{type}</Badge>;
-  }
+  // Plain text: the amount already carries the colour.
+  const label = isTransfer ? "Transfer" : (TYPE_LABELS[type] ?? type);
+  return <span className="text-sm text-muted-foreground">{label}</span>;
 }

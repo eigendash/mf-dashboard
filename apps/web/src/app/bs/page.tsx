@@ -3,20 +3,21 @@ import { mfUrls } from "@mf-dashboard/meta/urls";
 import type { Metadata } from "next";
 import { AssetHistoryChart } from "../../components/info/asset-history-chart";
 import { BalanceSheetChart } from "../../components/info/balance-sheet-chart";
+import { DailyChangeCard } from "../../components/info/daily-change-card";
 import { HoldingsTable } from "../../components/info/holdings-table";
 import { UnrealizedGainCard } from "../../components/info/unrealized-gain-card";
 import { HoldingsFilterProvider } from "../../components/info/unrealized-gain-card.client";
 import { PageLayout } from "../../components/layout/page-layout";
 
 export const metadata: Metadata = {
-  title: "資産",
+  title: "Assets",
 };
 
 export async function BSContent({ groupId }: { groupId?: string }) {
   const showUnrealizedGain = await hasInvestmentHoldings(groupId);
 
   return (
-    <PageLayout title="資産" href={mfUrls.portfolio}>
+    <PageLayout title="Assets" href={mfUrls.portfolio}>
       <BalanceSheetChart groupId={groupId} />
       <AssetHistoryChart groupId={groupId} />
       <HoldingsFilterProvider filterAvailable={showUnrealizedGain}>
@@ -24,6 +25,7 @@ export async function BSContent({ groupId }: { groupId?: string }) {
         <HoldingsTable type="asset" groupId={groupId} enableSharedFilter />
       </HoldingsFilterProvider>
       <HoldingsTable type="liability" groupId={groupId} />
+      {showUnrealizedGain && <DailyChangeCard groupId={groupId} />}
     </PageLayout>
   );
 }

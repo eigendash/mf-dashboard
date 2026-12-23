@@ -32,9 +32,13 @@ export async function generateMetadata({ params }: PageProps<"/cf/[month]">): Pr
 }
 
 export async function CFMonthContent({ month, groupId }: { month: string; groupId?: string }) {
-  const summary = await getMonthlySummaryByMonth(month, groupId);
+  const [summary, months] = await Promise.all([
+    getMonthlySummaryByMonth(month, groupId),
+    // Of all accounts: a group without data that month still has a page.
+    getAvailableMonths(),
+  ]);
 
-  if (!summary) {
+  if (!summary || !months.some((item) => item.month === month)) {
     notFound();
   }
 
@@ -42,19 +46,19 @@ export async function CFMonthContent({ month, groupId }: { month: string; groupI
 
   return (
     <PageLayout
-      title={`収支 - ${formatMonth(month)}`}
+      title={`Cash Flow - ${formatMonth(month)}`}
       href={mfUrls.cashFlow}
       options={<MonthSelector currentMonth={month} basePath={basePath} groupId={groupId} />}
     >
       <SankeyDiagram month={month} groupId={groupId} />
 
-      <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 md:items-start">
         <CategoryBreakdown month={month} type="income" groupId={groupId} />
         <CategoryBreakdown month={month} type="expense" groupId={groupId} />
       </div>
 
       <DateFilterProvider>
-        <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
+        <div className="grid gap-6 grid-cols-1 md:grid-cols-2 md:items-start">
           <FixedVariableBreakdown month={month} groupId={groupId} />
           <DailySpendingHeatmap month={month} groupId={groupId} />
         </div>

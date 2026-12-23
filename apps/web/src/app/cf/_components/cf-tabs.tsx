@@ -1,74 +1,41 @@
 "use client";
 
 import type { Route } from "next";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { createContext, useContext, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../components/ui/tabs";
 
-type TabType = "summary" | "transactions";
-
-const CFTabContext = createContext<{
-  activeTab: TabType;
-  setActiveTab: (tab: TabType) => void;
-} | null>(null);
-
-function useCFTab() {
-  const context = useContext(CFTabContext);
-  if (!context) throw new Error("useCFTab must be used within CFTabProvider");
-  return context;
-}
-
-export function CFTabProvider({ children }: { children: ReactNode }) {
+/** Keeps the selected tab in the URL. */
+export function CFTabs({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
 
-  const tabParam = searchParams.get("tab");
-  const activeTab: TabType = tabParam === "transactions" ? "transactions" : "summary";
-
-  const setActiveTab = (tab: TabType) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (tab === "summary") {
-      params.delete("tab");
-    } else {
-      params.set("tab", tab);
-    }
+  const handleChange = (tab: string) => {
+    // Read the live URL: table filters are written to it without a navigation.
+    const params = new URLSearchParams(window.location.search);
+    if (tab === "transactions") params.set("tab", tab);
+    else params.delete("tab");
     const query = params.toString();
-    router.push(`${pathname}${query ? `?${query}` : ""}` as Route, {
-      scroll: false,
-    });
+    router.push(`${pathname}${query ? `?${query}` : ""}` as Route, { scroll: false });
   };
 
   return (
-    <CFTabContext.Provider value={{ activeTab, setActiveTab }}>{children}</CFTabContext.Provider>
+    <Tabs
+      value={searchParams.get("tab") === "transactions" ? "transactions" : "summary"}
+      onValueChange={(value) => handleChange(String(value))}
+    >
+      {children}
+    </Tabs>
   );
 }
 
 export function CFTabSelector() {
-  const { activeTab, setActiveTab } = useCFTab();
-
   return (
-    <div className="flex border-b border-border">
-      <button
-        onClick={() => setActiveTab("summary")}
-        className={`px-4 py-2 text-sm font-medium transition-colors relative cursor-pointer ${
-          activeTab === "summary"
-            ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary after:rounded-full"
-            : "text-muted-foreground hover:text-foreground"
-        }`}
-      >
-        サマリー
-      </button>
-      <button
-        onClick={() => setActiveTab("transactions")}
-        className={`px-4 py-2 text-sm font-medium transition-colors relative cursor-pointer ${
-          activeTab === "transactions"
-            ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary after:rounded-full"
-            : "text-muted-foreground hover:text-foreground"
-        }`}
-      >
-        詳細一覧
-      </button>
-    </div>
+    <TabsList aria-label="View">
+      <TabsTrigger value="summary">Summary</TabsTrigger>
+      <TabsTrigger value="transactions">Transactions</TabsTrigger>
+    </TabsList>
   );
 }
 
@@ -78,6 +45,10 @@ interface CFTabContentProps {
 }
 
 export function CFTabContent({ summaryContent, transactionsContent }: CFTabContentProps) {
-  const { activeTab } = useCFTab();
-  return activeTab === "summary" ? summaryContent : transactionsContent;
+  return (
+    <>
+      <TabsContent value="summary">{summaryContent}</TabsContent>
+      <TabsContent value="transactions">{transactionsContent}</TabsContent>
+    </>
+  );
 }

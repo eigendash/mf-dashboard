@@ -22,30 +22,30 @@ function renderText(input: SummaryInput) {
 describe("generateSummary", () => {
   test("generates full summary with all fields", () => {
     const text = renderText(baseInput);
-    expect(text).toContain("350万円をスタートに");
-    expect(text).toContain("毎月5万円を年利5%で積み立てた場合");
-    expect(text).toContain("20年後には税引後で約1,850万円になる見込み");
-    expect(text).toContain("約300万円が税引後の運用益");
-    expect(text).toContain("約19%の利益");
+    expect(text).toContain("Starting with a current investment of ¥3.5M,");
+    expect(text).toContain("contribute ¥50K per month at a 5% annual return,");
+    expect(text).toContain("by year 20, you are projected to have about ¥18.5M after tax.");
+    expect(text).toContain("about ¥3M is after-tax gains");
+    expect(text).toContain("about 19% on principal");
   });
 
   test("renders total amount in bold", () => {
     const { container } = render(<div>{generateSummary(baseInput)}</div>);
     const strong = container.querySelector("strong");
     expect(strong).not.toBeNull();
-    expect(strong?.textContent).toContain("1,850万円");
+    expect(strong?.textContent).toContain("¥18.5M");
   });
 
   test("omits initial amount when zero", () => {
     const text = renderText({ ...baseInput, initialAmount: 0 });
-    expect(text).not.toContain("スタートに");
-    expect(text).toContain("毎月5万円");
+    expect(text).not.toContain("Starting with");
+    expect(text).toContain("¥50K per month");
   });
 
   test("omits monthly contribution when zero", () => {
     const text = renderText({ ...baseInput, monthlyContribution: 0 });
-    expect(text).not.toContain("毎月");
-    expect(text).toContain("年利5%で運用した場合");
+    expect(text).not.toContain("per month");
+    expect(text).toContain("invest at a 5% annual return");
   });
 
   test("handles large amounts with oku format", () => {
@@ -54,7 +54,7 @@ describe("generateSummary", () => {
       finalTotal: 150_000_000,
       finalInterest: 100_000_000,
     });
-    expect(text).toContain("税引後で約1.5億円になる見込み");
+    expect(text).toContain("about ¥150M after tax");
   });
 
   test("omits interest breakdown narrative when interest is zero", () => {
@@ -63,7 +63,7 @@ describe("generateSummary", () => {
       finalInterest: 0,
     });
     // Narrative should not mention interest breakdown, but results table still shows it
-    expect(text).not.toContain("運用益で、元本に対して");
+    expect(text).not.toContain("gains, a return of");
   });
 
   describe("withdrawal summary", () => {
@@ -75,9 +75,9 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.02,
       });
-      expect(text).toContain("毎月手取り15万円ずつ25年間取り崩した場合");
-      expect(text).toContain("約500万円（税引後）が残る見込み");
-      expect(text).toContain("枯渇リスクは約2.0%と低水準");
+      expect(text).toContain("withdraw ¥150K per month (take-home) for 25 years,");
+      expect(text).toContain("about ¥5M (after tax) remaining");
+      expect(text).toContain("The risk of depletion is low, at about 2.0%");
     });
 
     test("generates withdrawal summary with moderate depletion risk", () => {
@@ -88,8 +88,8 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.123,
       });
-      expect(text).toContain("約500万円（税引後）が残る見込み");
-      expect(text).toContain("約12.3%の確率で枯渇するリスク");
+      expect(text).toContain("about ¥5M (after tax) remaining");
+      expect(text).toContain("about 12.3% chance of running out of funds");
     });
 
     test("generates withdrawal summary with high depletion risk and withdrawal rate", () => {
@@ -100,10 +100,10 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 3_000_000,
         depletionProbability: 0.39,
       });
-      expect(text).toContain("中央値では約300万円（税引後）が残る見込みですが");
-      expect(text).toContain("約39.0%の確率で資金が枯渇するリスク");
-      expect(text).toContain("年間引出率は");
-      expect(text).toContain("税引後の実効利回り");
+      expect(text).toContain("the median outcome leaves about ¥3M (after tax) remaining, but");
+      expect(text).toContain("about 39.0% chance of running out of funds");
+      expect(text).toContain("The annual withdrawal rate is");
+      expect(text).toContain("after-tax effective return");
     });
 
     test("shows depletion message with withdrawal rate explanation", () => {
@@ -114,10 +114,10 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 0,
         depletionProbability: 0.85,
       });
-      expect(text).toContain("約85.0%の確率で資金が枯渇する見込みです");
-      expect(text).toContain("年間引出率は");
-      expect(text).toContain("税引後の実効利回り");
-      expect(text).toContain("元本が");
+      expect(text).toContain("about a 85.0% chance of running out of funds");
+      expect(text).toContain("The annual withdrawal rate is");
+      expect(text).toContain("after-tax effective return");
+      expect(text).toContain("principal will shrink");
     });
 
     test("generates withdrawal summary with zero depletion risk", () => {
@@ -128,9 +128,9 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 10_000_000,
         depletionProbability: 0,
       });
-      expect(text).toContain("約1,000万円（税引後）が残る見込み");
-      // Narrative should not mention depletion risk, but results table shows "枯渇確率0.0%"
-      expect(text).not.toContain("枯渇するリスク");
+      expect(text).toContain("about ¥10M (after tax) remaining");
+      // Narrative should not mention depletion risk, but results table shows 0.0% depletion
+      expect(text).not.toContain("running out of funds");
     });
 
     test("does not show withdrawal summary when withdrawalYears is 0", () => {
@@ -141,20 +141,20 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.1,
       });
-      expect(text).not.toContain("取り崩し");
-      expect(text).not.toContain("枯渇");
+      expect(text).not.toContain("withdraw");
+      expect(text).not.toContain("depletion");
     });
   });
 
   describe("expense ratio", () => {
     test("includes expense ratio in return description", () => {
       const text = renderText({ ...baseInput, expenseRatio: 0.5 });
-      expect(text).toContain("信託報酬0.5%控除後");
+      expect(text).toContain("after a 0.5% expense ratio");
     });
 
     test("does not mention expense ratio when zero", () => {
       const text = renderText({ ...baseInput, expenseRatio: 0 });
-      expect(text).not.toContain("信託報酬");
+      expect(text).not.toContain("expense ratio");
     });
   });
 
@@ -169,10 +169,10 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.02,
       });
-      expect(text).toContain("開始時の資産から年4%を25年間取り崩した場合");
-      expect(text).toContain("初年度は手取り年額約60万円");
-      expect(text).toContain("実質引出率は約");
-      expect(text).toContain("以降インフレ率に応じて増額します");
+      expect(text).toContain("withdraw 4% of your starting assets per year for 25 years,");
+      expect(text).toContain("In year 1 you withdraw about ¥600K per year (take-home)");
+      expect(text).toContain("effective withdrawal rate of about");
+      expect(text).toContain("Withdrawals then increase with inflation");
     });
 
     test("uses the grossed-up tax rate in the effective withdrawal rate", () => {
@@ -187,7 +187,7 @@ describe("generateSummary", () => {
         finalInterest: 796_850,
       });
 
-      expect(text).toContain("実質引出率は約5.0%");
+      expect(text).toContain("effective withdrawal rate of about 5.0%");
     });
 
     test("generates rate mode summary text without effective rate when taxFree", () => {
@@ -201,9 +201,9 @@ describe("generateSummary", () => {
         depletionProbability: 0.02,
         taxFree: true,
       });
-      expect(text).toContain("初年度は年額約60万円");
-      expect(text).toContain("以降インフレ率に応じて増額します");
-      expect(text).not.toContain("実質引出率");
+      expect(text).toContain("In year 1 you withdraw about ¥600K per year.");
+      expect(text).toContain("Withdrawals then increase with inflation");
+      expect(text).not.toContain("effective withdrawal rate");
     });
 
     test("generates rate mode summary with overlap", () => {
@@ -218,9 +218,9 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.05,
       });
-      expect(text).toContain("積み立てながら");
-      expect(text).toContain("年目から");
-      expect(text).toContain("年4%");
+      expect(text).toContain("keep contributing");
+      expect(text).toContain("from year");
+      expect(text).toContain("4% per year");
     });
 
     test("generates rate mode with gap period", () => {
@@ -234,8 +234,8 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.05,
       });
-      expect(text).toContain("10年間積み立て、さらに5年間運用を続けた場合");
-      expect(text).toContain("開始時の資産から年4%を");
+      expect(text).toContain("for 10 years and then stay invested for 5 more years,");
+      expect(text).toContain("4% of your starting assets per year");
     });
   });
 
@@ -254,8 +254,8 @@ describe("generateSummary", () => {
       drawdownFinalTotal: 0,
       depletionProbability: 1.0,
     });
-    expect(text).toContain("初期資産");
-    expect(text).toContain("運用を開始");
+    expect(text).toContain("initial assets");
+    expect(text).toContain("start investing");
   });
 
   describe("summary year (BUG-1 fix)", () => {
@@ -270,9 +270,9 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.05,
       });
-      // Should say "30年後" (summaryYear), not "20年後" (contributionYears)
-      expect(text).toContain("30年後には");
-      expect(text).not.toContain("20年後には");
+      // Should say "year 30" (summaryYear), not "year 20" (contributionYears)
+      expect(text).toContain("by year 30,");
+      expect(text).not.toContain("by year 20,");
     });
 
     test("shows contributionYears when no withdrawal", () => {
@@ -282,7 +282,7 @@ describe("generateSummary", () => {
         withdrawalStartYear: 20,
         withdrawalYears: 0,
       });
-      expect(text).toContain("20年後には");
+      expect(text).toContain("by year 20,");
     });
   });
 
@@ -292,13 +292,13 @@ describe("generateSummary", () => {
         ...baseInput,
         currentAge: 30,
       });
-      expect(text).toContain("50歳時点（20年後）には");
+      expect(text).toContain("by age 50 (year 20),");
     });
 
     test("does not show age label when currentAge is undefined", () => {
       const text = renderText(baseInput);
-      expect(text).toContain("20年後には");
-      expect(text).not.toContain("歳時点");
+      expect(text).toContain("by year 20,");
+      expect(text).not.toContain("by age");
     });
   });
 
@@ -313,8 +313,8 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.05,
       });
-      expect(text).toContain("10年間積み立て、さらに5年間運用を続けた場合");
-      expect(text).toContain("毎月手取り10万円ずつ20年間取り崩した場合");
+      expect(text).toContain("for 10 years and then stay invested for 5 more years,");
+      expect(text).toContain("withdraw ¥100K per month (take-home) for 20 years,");
     });
 
     test("generates overlap period summary", () => {
@@ -327,8 +327,8 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 5_000_000,
         depletionProbability: 0.05,
       });
-      expect(text).toContain("積み立てながら");
-      expect(text).toContain("10年目から");
+      expect(text).toContain("keep contributing");
+      expect(text).toContain("from year 10");
     });
 
     test("generates immediate withdrawal summary", () => {
@@ -346,9 +346,9 @@ describe("generateSummary", () => {
         drawdownFinalTotal: 2_000_000,
         depletionProbability: 0.1,
       });
-      expect(text).toContain("1,000万円をスタートに");
-      expect(text).toContain("毎月手取り10万円ずつ30年間取り崩した場合");
-      expect(text).not.toContain("から運用を開始");
+      expect(text).toContain("Starting with a current investment of ¥10M,");
+      expect(text).toContain("withdraw ¥100K per month (take-home) for 30 years,");
+      expect(text).not.toContain("start investing with initial assets");
     });
   });
 });

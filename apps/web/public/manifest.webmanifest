@@ -1,13 +1,13 @@
 {
   "name": "MoneyForward Me Dashboard",
   "short_name": "MF Dashboard",
-  "description": "MoneyForward Me のデータを可視化するダッシュボード",
+  "description": "A dashboard that visualizes your MoneyForward Me data",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#020617",
-  "lang": "ja",
+  "lang": "en",
   "icons": [
     {
       "src": "icons/icon-192.png",

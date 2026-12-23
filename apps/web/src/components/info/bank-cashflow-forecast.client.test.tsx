@@ -61,10 +61,14 @@ describe("BankCashFlowForecastClient", () => {
       />,
     );
 
-    expect(screen.getByText("手入力の入出金予定")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "開く" }));
-    expect(screen.getByRole("button", { name: "予定を追加" })).toBeTruthy();
-    expect(screen.getByText("残高予測に必要な最新の口座残高がありません。")).toBeTruthy();
+    expect(screen.getByText("Manual scheduled transactions")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(screen.getByRole("button", { name: "Add event" })).toBeTruthy();
+    expect(
+      screen.getByText(
+        "The latest account balance required for the balance forecast is not available.",
+      ),
+    ).toBeTruthy();
   });
 
   it("入出金の変動がない口座も表示する", () => {
@@ -93,91 +97,103 @@ describe("BankCashFlowForecastClient", () => {
 
     expect(screen.getAllByText("銀行 A").length).toBeGreaterThan(0);
     expect(screen.getAllByText("銀行 B").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("8月3日時点（0件）")).toHaveLength(2);
+    expect(screen.getAllByText("As of Aug 3 (0 events)")).toHaveLength(2);
     expect(
       screen
-        .getAllByRole("button", { name: /入出金詳細を開く/ })
+        .getAllByRole("button", { name: /Open transaction details for/ })
         .map((button) => button.getAttribute("aria-label")),
-    ).toEqual(["銀行 Aの入出金詳細を開く"]);
-    expect(screen.queryByRole("button", { name: "銀行 Bの入出金詳細を開く" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "銀行 Cの入出金詳細を開く" })).toBeNull();
+    ).toEqual(["Open transaction details for 銀行 A"]);
+    expect(
+      screen.queryByRole("button", { name: "Open transaction details for 銀行 B" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Open transaction details for 銀行 C" }),
+    ).toBeNull();
   });
 
   it("スマホでも口座名と残高を横並びにする", () => {
     render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
     const header = screen
-      .getByRole("button", { name: "銀行 Aの入出金詳細を開く" })
+      .getByRole("button", { name: "Open transaction details for 銀行 A" })
       .querySelector(".justify-between");
     expect(header?.className).toContain("justify-between");
     expect(header?.className).not.toContain("flex-col");
-    const card = screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" });
+    const card = screen.getByRole("button", { name: "Open transaction details for 銀行 A" });
     expect(card.className).toContain("cursor-pointer");
-    expect(card.className).toContain("border-primary/30");
-    expect(card.className).toContain("hover:border-primary");
-    expect(screen.getByText("8月3日時点（1件）")).toBeTruthy();
-    expect(screen.queryByText(/入出金の詳細（/)).toBeNull();
+    expect(screen.getByText("As of Aug 3 (1 events)")).toBeTruthy();
+    expect(screen.queryByText(/Transaction details \(/)).toBeNull();
   });
 
   it("残高と詳細期間を今月末の予測として表示する", () => {
     render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
-    expect(screen.getByText("今月末予測残高")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
-    expect(screen.getByText("8月1日〜8月31日の実績と予測")).toBeTruthy();
+    expect(screen.getByText("Projected end-of-month balance")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
+    expect(screen.getByText("Actuals and forecast from Aug 1 through Aug 31")).toBeTruthy();
   });
 
   it("実績・予測の意味と今月予測の限界を説明する", () => {
     render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
-    expect(screen.queryByRole("heading", { name: "表示の見方" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "表示の見方" }));
+    expect(screen.queryByRole("heading", { name: "How to read this view" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "How to read this view" }));
 
-    expect(screen.getByRole("heading", { name: "表示の見方" })).toBeTruthy();
-    expect(screen.getByText("Money Forwardから取得済みの入出金です。")).toBeTruthy();
-    expect(screen.getByText(/過去の定期的な入出金から日付と金額を推定/)).toBeTruthy();
-    expect(screen.queryByText("要確認")).toBeNull();
-    expect(screen.getByText("実績").className).not.toBe(screen.getByText("確定").className);
-    expect(screen.getByText("残高参考")).toBeTruthy();
-    expect(screen.getByText("登録した将来の入出金予定です。")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "How to read this view" })).toBeTruthy();
     expect(
-      screen.getByText(/今月末までの実績と予測.*将来月の手入力予定は、その月になる/),
+      screen.getByText("Deposits and withdrawals already retrieved from Money Forward."),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Date and amount are estimated from past recurring deposits and withdrawals/,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Needs review")).toBeNull();
+    expect(screen.getByText("Actual").className).not.toBe(screen.getByText("Scheduled").className);
+    expect(screen.getByText("Balance-based")).toBeTruthy();
+    expect(screen.getByText("Future deposits and withdrawals you have registered.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Shows actuals and forecast through the end of this month.*Manual entries for future months are reflected/,
+      ),
     ).toBeTruthy();
   });
 
   it("詳細ボタンで日付別の入出金と取引後残高をダイアログに表示する", () => {
     render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
-    const trigger = screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" });
+    const trigger = screen.getByRole("button", { name: "Open transaction details for 銀行 A" });
     expect(screen.queryByText("家賃")).toBeNull();
 
     fireEvent.click(trigger);
 
-    const dialog = screen.getByRole("dialog", { name: "銀行 Aの入出金詳細" });
+    const dialog = screen.getByRole("dialog", { name: "銀行 A transaction details" });
     expect(dialog.className).toContain("max-h-[calc(100dvh-2rem)]");
     expect(dialog.className).toContain("max-w-4xl");
     expect(dialog.className).toContain("overflow-hidden");
-    expect(within(dialog).getByText("現在残高")).toBeTruthy();
-    expect(within(dialog).getByText("今月末予測残高")).toBeTruthy();
+    expect(within(dialog).getByText("Current balance")).toBeTruthy();
+    expect(within(dialog).getByText("Projected end-of-month balance")).toBeTruthy();
     const dialogHeader = within(dialog).getByRole("heading", {
-      name: "銀行 Aの入出金詳細",
+      name: "銀行 A transaction details",
     }).parentElement?.parentElement;
     expect(dialogHeader?.className).toContain("grid-cols-[minmax(0,1fr)_auto]");
     expect(dialogHeader?.className).toContain("sm:grid-cols-[minmax(0,1fr)_auto_auto]");
-    expect(within(dialog).getByText("現在残高").parentElement?.className).toContain("row-start-2");
-    expect(within(dialog).getByRole("button", { name: "明細を閉じる" })).toBeTruthy();
+    expect(within(dialog).getByText("Current balance").parentElement?.className).toContain(
+      "row-start-2",
+    );
+    expect(within(dialog).getByRole("button", { name: "Close details" })).toBeTruthy();
     expect(screen.getByText("家賃").closest("div.overflow-y-auto")).toBeTruthy();
     expect(screen.getByText("家賃")).toBeTruthy();
-    expect(screen.getByText(/取引後残高:/).textContent).toContain("90,000円");
-    expect(screen.queryByText(/入出金後残高:/)).toBeNull();
-    expect(screen.getByText(/過去3回/).textContent).toContain("10,000円");
-    const amount = screen.getByText("-10,000円");
+    expect(screen.getByText(/Closing balance:/).textContent).toContain("¥90,000");
+    expect(screen.queryByText(/Post-transaction balance:/)).toBeNull();
+    expect(screen.getByText(/3 past/).textContent).toContain("¥10,000");
+    const amount = screen.getByText("-¥10,000");
     expect(amount.className).toContain("text-balance-negative");
     expect(amount.parentElement?.className).toContain("text-right");
     expect(amount.closest("li")?.className).toContain("grid-cols-[minmax(0,1fr)_auto]");
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "明細を閉じる" }));
-    expect(screen.queryByRole("dialog", { name: "銀行 Aの入出金詳細" })).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close details" }));
+    expect(screen.queryByRole("dialog", { name: "銀行 A transaction details" })).toBeNull();
   });
 
   it("隔月候補の推定根拠に周期を表示する", () => {
@@ -204,8 +220,10 @@ describe("BankCashFlowForecastClient", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
-    expect(screen.getByText(/隔月の定期的な入出金の過去3回/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
+    expect(
+      screen.getByText(/3 past bimonthly recurring deposit\/withdrawal occurrences/),
+    ).toBeTruthy();
   });
 
   it("口座アンカーから対応する予想ダイアログを開く", async () => {
@@ -214,25 +232,25 @@ describe("BankCashFlowForecastClient", () => {
 
     expect(document.querySelector("#bank-forecast-account-1")).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: "銀行 Aの入出金詳細" })).toBeTruthy(),
+      expect(screen.getByRole("dialog", { name: "銀行 A transaction details" })).toBeTruthy(),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "明細を閉じる" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
     expect(window.location.hash).toBe("");
 
     window.history.replaceState(null, "", "/cf#bank-forecast-account-1");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: "銀行 Aの入出金詳細" })).toBeTruthy(),
+      expect(screen.getByRole("dialog", { name: "銀行 A transaction details" })).toBeTruthy(),
     );
-    fireEvent.click(screen.getByRole("button", { name: "明細を閉じる" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
 
     window.history.replaceState(null, "", "/cf#bank-forecast-account-1");
     window.dispatchEvent(new Event(BANK_FORECAST_ANCHOR_CHANGE_EVENT));
     await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: "銀行 Aの入出金詳細" })).toBeTruthy(),
+      expect(screen.getByRole("dialog", { name: "銀行 A transaction details" })).toBeTruthy(),
     );
-    fireEvent.click(screen.getByRole("button", { name: "明細を閉じる" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
   });
 
   it("入出金がない口座もアンカーから予想ダイアログを開く", async () => {
@@ -243,15 +261,15 @@ describe("BankCashFlowForecastClient", () => {
       />,
     );
 
-    const dialog = await screen.findByRole("dialog", { name: "銀行 Aの入出金詳細" });
-    expect(within(dialog).getByText("表示する入出金はありません。")).toBeTruthy();
+    const dialog = await screen.findByRole("dialog", { name: "銀行 A transaction details" });
+    expect(within(dialog).getByText("No transactions to display.")).toBeTruthy();
   });
 
   it("開いたダイアログで最後の入出金がなくなっても空状態を表示し続ける", () => {
     const { rerender } = render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
-    expect(screen.getByRole("dialog", { name: "銀行 Aの入出金詳細" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
+    expect(screen.getByRole("dialog", { name: "銀行 A transaction details" })).toBeTruthy();
 
     rerender(
       <BankCashFlowForecastClient
@@ -259,13 +277,15 @@ describe("BankCashFlowForecastClient", () => {
       />,
     );
 
-    const dialog = screen.getByRole("dialog", { name: "銀行 Aの入出金詳細" });
-    expect(within(dialog).getByText("表示する入出金はありません。")).toBeTruthy();
-    expect(screen.getByText("8月3日時点（0件）")).toBeTruthy();
+    const dialog = screen.getByRole("dialog", { name: "銀行 A transaction details" });
+    expect(within(dialog).getByText("No transactions to display.")).toBeTruthy();
+    expect(screen.getByText("As of Aug 3 (0 events)")).toBeTruthy();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "明細を閉じる" }));
-    expect(screen.queryByRole("dialog", { name: "銀行 Aの入出金詳細" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "銀行 Aの入出金詳細を開く" })).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close details" }));
+    expect(screen.queryByRole("dialog", { name: "銀行 A transaction details" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Open transaction details for 銀行 A" }),
+    ).toBeNull();
   });
 
   it("Money Forwardの引き落とし予定額を根拠として表示する", () => {
@@ -273,26 +293,28 @@ describe("BankCashFlowForecastClient", () => {
     confirmedForecast.days[0]!.events[0]!.amountSource = "scheduled_withdrawal";
     render(<BankCashFlowForecastClient forecasts={[confirmedForecast]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
 
-    expect(screen.getByText(/Money Forwardの引き落とし予定額/)).toBeTruthy();
-    expect(screen.getByText("確定")).toBeTruthy();
+    expect(screen.getByText(/Scheduled withdrawal amount from Money Forward/)).toBeTruthy();
+    expect(screen.getByText("Scheduled")).toBeTruthy();
   });
 
   it("定期予測をUIから却下する", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
     render(<BankCashFlowForecastClient forecasts={[forecast]} groupId="group-a" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
-    fireEvent.click(screen.getByRole("button", { name: "予測から除外" }));
-    expect(screen.getByText("本当にこの予測を除外しますか？")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude from forecast" }));
+    expect(screen.getByText("Are you sure you want to exclude this forecast?")).toBeTruthy();
     expect(
-      screen.getByText(/同じ名前の入出金が再び確認された場合は、自動的に予測へ戻ります/),
+      screen.getByText(
+        /If a transaction with the same name is detected again, it will automatically return to the forecast/,
+      ),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "除外する" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude" }));
 
     await waitFor(() => expect(routerRefreshMock).toHaveBeenCalledOnce());
-    expect(screen.queryByRole("group", { name: "予測除外の確認" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Confirm forecast exclusion" })).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/bank-forecast/dismiss",
       expect.objectContaining({
@@ -313,9 +335,9 @@ describe("BankCashFlowForecastClient", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
     render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
-    fireEvent.click(screen.getByRole("button", { name: "予測から除外" }));
-    fireEvent.click(screen.getByRole("button", { name: "除外する" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude from forecast" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(fetchMock).toHaveBeenCalledWith(
@@ -328,33 +350,33 @@ describe("BankCashFlowForecastClient", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
     render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
-    fireEvent.click(screen.getByRole("button", { name: "予測から除外" }));
-    fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude from forecast" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.queryByRole("group", { name: "予測除外の確認" })).toBeNull();
-    expect(screen.getByRole("button", { name: "予測から除外" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Confirm forecast exclusion" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Exclude from forecast" })).toBeTruthy();
   });
 
   it("通信失敗時は予測除外エラーを表示する", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("network error"));
     render(<BankCashFlowForecastClient forecasts={[forecast]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
-    fireEvent.click(screen.getByRole("button", { name: "予測から除外" }));
-    fireEvent.click(screen.getByRole("button", { name: "除外する" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude from forecast" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude" }));
 
-    expect(await screen.findByText("予測を除外できませんでした。")).toBeTruthy();
+    expect(await screen.findByText("Could not exclude the forecast.")).toBeTruthy();
     expect(routerRefreshMock).not.toHaveBeenCalled();
   });
 
   it("書き込み不可のデモでは除外操作を表示しない", () => {
     render(<BankCashFlowForecastClient forecasts={[forecast]} allowForecastChanges={false} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
 
-    expect(screen.queryByRole("button", { name: "予測から除外" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Exclude from forecast" })).toBeNull();
   });
 
   it("カード利用残高を参考にした予測へラベルを表示する", () => {
@@ -362,10 +384,10 @@ describe("BankCashFlowForecastClient", () => {
     liabilityForecast.days[0]!.events[0]!.amountSource = "liability";
     render(<BankCashFlowForecastClient forecasts={[liabilityForecast]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
 
-    expect(screen.getByText(/Money Forwardのカード利用残高を参考/)).toBeTruthy();
-    expect(screen.getByText("残高参考")).toBeTruthy();
+    expect(screen.getByText(/Based on the card balance in Money Forward/)).toBeTruthy();
+    expect(screen.getByText("Balance-based")).toBeTruthy();
   });
 
   it("根拠が1日の場合は日付を範囲表記しない", () => {
@@ -377,9 +399,9 @@ describe("BankCashFlowForecastClient", () => {
     };
     render(<BankCashFlowForecastClient forecasts={[singleDateForecast]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "銀行 Aの入出金詳細を開く" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open transaction details for 銀行 A" }));
 
-    expect(screen.getByText(/過去1回（7月25日、300,000円）/)).toBeTruthy();
-    expect(screen.queryByText(/7月25日〜7月25日/)).toBeNull();
+    expect(screen.getByText(/1 past .*occurrences? \(Jul 25, ¥300,000\)/)).toBeTruthy();
+    expect(screen.queryByText(/Jul 25 - Jul 25/)).toBeNull();
   });
 });

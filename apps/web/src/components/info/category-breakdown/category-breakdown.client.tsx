@@ -5,6 +5,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { CHART_INITIAL_DIMENSION } from "../../../lib/chart";
 import { getChartColorArray } from "../../../lib/colors";
 import { formatCurrency, formatDateShort } from "../../../lib/format";
+import { displayLabel } from "../../../lib/i18n-labels";
 import { cn } from "../../../lib/utils";
 import { chartTooltipStyle } from "../../charts/chart-tooltip";
 import { AmountDisplay, getAmountColorClass } from "../../ui/amount-display";
@@ -45,7 +46,7 @@ export function CategoryBreakdownClient({
       ? data.flatMap((item) => item.subCategories ?? []).sort((a, b) => b.amount - a.amount)
       : [];
   const incomeChartData = incomeSubCategories.map((sub) => ({
-    name: sub.subCategory,
+    name: displayLabel(sub.subCategory),
     value: sub.amount,
   }));
   const incomeChartTotal = incomeSubCategories.reduce((sum, sub) => sum + sub.amount, 0);
@@ -188,7 +189,9 @@ function IncomeSubCategoryRow({
             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
             style={{ backgroundColor: color }}
           />
-          <span className="font-medium flex-1 min-w-0 truncate">{subCategory.subCategory}</span>
+          <span className="font-medium flex-1 min-w-0 truncate">
+            {displayLabel(subCategory.subCategory)}
+          </span>
           <div className="flex items-center gap-1 shrink-0">
             <AmountDisplay
               amount={subCategory.amount}
@@ -213,7 +216,9 @@ function IncomeSubCategoryRow({
             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
             style={{ backgroundColor: color }}
           />
-          <span className="font-medium flex-1 min-w-0 truncate">{subCategory.subCategory}</span>
+          <span className="font-medium flex-1 min-w-0 truncate">
+            {displayLabel(subCategory.subCategory)}
+          </span>
           <div className="shrink-0">
             <AmountDisplay
               amount={subCategory.amount}

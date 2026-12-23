@@ -32,7 +32,7 @@ describe("AccountNotificationsClient", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "通知 1件" }));
+    fireEvent.click(screen.getByRole("button", { name: "Notifications (1)" }));
     const alertLink = await screen.findByRole("link", { name: /銀行 A/ });
     fireEvent.click(alertLink);
 
@@ -56,7 +56,7 @@ describe("AccountNotificationsClient", () => {
         />,
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "通知 1件" }));
+      fireEvent.click(screen.getByRole("button", { name: "Notifications (1)" }));
       const alertLink = await screen.findByRole("link", { name: /銀行 A/ });
       let defaultPreventedByComponent = false;
       const suppressBrowserNavigation = (event: MouseEvent) => {

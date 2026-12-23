@@ -3,6 +3,8 @@
 import { ArrowUpDown, TrendingDown, TrendingUp } from "lucide-react";
 import { useMemo } from "react";
 import { extractRanking } from "../../lib/aggregation";
+import { mergeHoldings } from "../../lib/holdings-display";
+import { displayName } from "../../lib/i18n-names";
 import { AmountDisplay } from "../ui/amount-display";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
@@ -22,7 +24,16 @@ const RANKING_COUNT = 5;
 
 export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) {
   const { topGainers, topLosers, totalChange } = useMemo(
-    () => extractRanking(holdings, RANKING_COUNT),
+    () =>
+      extractRanking(
+        // One fund held in two tax accounts is one line.
+        mergeHoldings(
+          holdings,
+          ({ name, code, accountName }) => JSON.stringify([name, code, accountName]),
+          (left, right) => ({ ...left, dailyChange: left.dailyChange + right.dailyChange }),
+        ),
+        RANKING_COUNT,
+      ),
     [holdings],
   );
 
@@ -30,9 +41,9 @@ export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) 
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
-          <CardTitle icon={ArrowUpDown}>前日比ランキング</CardTitle>
+          <CardTitle icon={ArrowUpDown}>Daily Change Ranking</CardTitle>
           <div className="text-sm">
-            <span className="text-muted-foreground mr-2">合計</span>
+            <span className="text-muted-foreground mr-2">Total</span>
             <AmountDisplay
               amount={totalChange}
               type={totalChange !== 0 ? "balance" : "neutral"}
@@ -49,7 +60,7 @@ export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) 
           <div>
             <p className="text-sm font-bold mb-3 flex items-center gap-1">
               <TrendingUp className="h-3.5 w-3.5 text-balance-positive" />
-              上昇
+              Gainers
             </p>
             {topGainers.length > 0 ? (
               <div className="space-y-2">
@@ -60,7 +71,7 @@ export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) 
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <span className="text-muted-foreground shrink-0 w-4">{i + 1}.</span>
-                      <span className="truncate">{h.name}</span>
+                      <span className="truncate">{displayName(h.name)}</span>
                     </div>
                     <AmountDisplay
                       amount={h.dailyChange}
@@ -73,7 +84,7 @@ export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) 
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">上昇銘柄なし</p>
+              <p className="text-sm text-muted-foreground">No gainers</p>
             )}
           </div>
 
@@ -81,7 +92,7 @@ export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) 
           <div>
             <p className="text-sm font-bold mb-3 flex items-center gap-1">
               <TrendingDown className="h-3.5 w-3.5 text-balance-negative" />
-              下落
+              Losers
             </p>
             {topLosers.length > 0 ? (
               <div className="space-y-2">
@@ -92,7 +103,7 @@ export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) 
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <span className="text-muted-foreground shrink-0 w-4">{i + 1}.</span>
-                      <span className="truncate">{h.name}</span>
+                      <span className="truncate">{displayName(h.name)}</span>
                     </div>
                     <AmountDisplay
                       amount={h.dailyChange}
@@ -104,7 +115,7 @@ export function DailyChangeCardClient({ holdings }: DailyChangeCardClientProps) 
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">下落銘柄なし</p>
+              <p className="text-sm text-muted-foreground">No losers</p>
             )}
           </div>
         </div>

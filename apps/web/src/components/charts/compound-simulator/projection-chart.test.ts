@@ -10,10 +10,10 @@ const projections = [
 
 describe("formatProjectionLabel", () => {
   it.each([
-    [0, undefined, "0年後"],
-    [1, 35, "36歳（1年後）"],
-    [2, undefined, "2年後（切り崩し）"],
-    [3, 35, "38歳（3年後・積立+切り崩し）"],
+    [0, undefined, "Year 0"],
+    [1, 35, "Age 36 (year 1)"],
+    [2, undefined, "Year 2 (withdrawing)"],
+    [3, 35, "Age 38 (year 3 · contributing + withdrawing)"],
   ])("formats year %d with age %j", (label, currentAge, expected) => {
     expect(formatProjectionLabel(label, projections, currentAge)).toBe(expected);
   });

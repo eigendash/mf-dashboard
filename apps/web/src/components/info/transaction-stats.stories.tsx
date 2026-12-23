@@ -91,20 +91,20 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     const screen = within(canvasElement.ownerDocument.body);
 
-    await userEvent.click(canvas.getByRole("button", { name: /食費/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Food/ }));
 
     await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
-    await expect(screen.getByText("2026年 食費の明細")).toBeVisible();
+    await expect(screen.getByText("2026 Food Details")).toBeVisible();
     await expect(screen.getByText("店舗 A")).toBeVisible();
-    await expect(screen.getByText("2件")).toBeVisible();
+    await expect(screen.getByText("2")).toBeVisible();
 
     const descriptions = screen.getAllByText(/店舗 [AB]/);
     await expect(descriptions[0]).toHaveTextContent("店舗 B");
     await expect(descriptions[1]).toHaveTextContent("店舗 A");
 
-    const sortSelect = screen.getByRole("combobox", { name: "並び順" });
-    await expect(screen.queryByText("並び順")).toBeNull();
-    await expect(sortSelect).toHaveTextContent("金額順");
+    const sortSelect = screen.getByRole("combobox", { name: "Sort order" });
+    await expect(screen.queryByText("Sort order")).toBeNull();
+    await expect(sortSelect).toHaveTextContent("By amount");
 
     const selectSortAndExpectOrder = async (label: string, expectedDescriptions: string[]) => {
       await userEvent.click(sortSelect);
@@ -119,15 +119,17 @@ export const Default: Story = {
       });
     };
 
-    await selectSortAndExpectOrder("日付順", ["店舗 A", "店舗 B"]);
-    await selectSortAndExpectOrder("金額順", ["店舗 B", "店舗 A"]);
+    await selectSortAndExpectOrder("By date", ["店舗 A", "店舗 B"]);
+    await selectSortAndExpectOrder("By amount", ["店舗 B", "店舗 A"]);
 
-    await userEvent.click(screen.getByRole("button", { name: "明細を閉じる" }));
+    await userEvent.click(screen.getByRole("button", { name: "Close details" }));
 
-    await expect(screen.queryByText("2026年 食費の明細")).toBeNull();
+    await expect(screen.queryByText("2026 Food Details")).toBeNull();
 
-    await userEvent.click(canvas.getByRole("button", { name: /食費/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Food/ }));
 
-    await expect(screen.getByRole("combobox", { name: "並び順" })).toHaveTextContent("金額順");
+    await expect(screen.getByRole("combobox", { name: "Sort order" })).toHaveTextContent(
+      "By amount",
+    );
   },
 };

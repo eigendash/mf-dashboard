@@ -84,4 +84,17 @@ describe("hasValidCloudflareAccess", () => {
     await expect(hasValidCloudflareAccess(request(undefined, url))).resolves.toBe(false);
     expect(mocks.jwtVerify).not.toHaveBeenCalled();
   });
+
+  it("trusts the request when a reverse proxy enforces auth (TRUSTED_PROXY_AUTH)", async () => {
+    vi.stubEnv("TRUSTED_PROXY_AUTH", "true");
+
+    await expect(hasValidCloudflareAccess(request())).resolves.toBe(true);
+    expect(mocks.jwtVerify).not.toHaveBeenCalled();
+  });
+
+  it("does not trust the request when TRUSTED_PROXY_AUTH is anything but true", async () => {
+    vi.stubEnv("TRUSTED_PROXY_AUTH", "1");
+
+    await expect(hasValidCloudflareAccess(request())).resolves.toBe(false);
+  });
 });

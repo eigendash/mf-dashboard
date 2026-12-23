@@ -27,7 +27,7 @@ export async function DailySpendingHeatmap({ month, groupId }: DailySpendingHeat
 
   return (
     <DailySpendingHeatmapClient
-      title="日別支出ヒートマップ"
+      title="Daily Spending Heatmap"
       year={year}
       monthIndex={m - 1}
       dailyData={dailyData}

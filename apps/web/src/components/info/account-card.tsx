@@ -1,5 +1,7 @@
 import type { AccountStatusType } from "@mf-dashboard/db/types";
 import { formatLastUpdated } from "../../lib/format";
+import { displayLabel } from "../../lib/i18n-labels";
+import { displayName } from "../../lib/i18n-names";
 import { AccountStatusBadge } from "../ui/account-status-badge";
 import { AmountDisplay } from "../ui/amount-display";
 import { Badge } from "../ui/badge";
@@ -29,14 +31,11 @@ export function AccountCard({
   const isLinkable = mfId !== "unknown";
 
   return (
-    <Card
-      href={isLinkable ? href : undefined}
-      className={isLinkable ? "border-primary/30 hover:border-primary transition-colors" : ""}
-    >
+    <Card href={isLinkable ? href : undefined}>
       <CardContent className="pt-6">
         <div className="flex items-start justify-between mb-4">
-          <span className="font-semibold text-foreground">{name}</span>
-          <Badge variant="outline">{type}</Badge>
+          <span className="font-semibold text-foreground">{displayName(name)}</span>
+          <Badge variant="outline">{displayLabel(type)}</Badge>
         </div>
 
         <div className="mb-3">
@@ -47,9 +46,9 @@ export function AccountCard({
           <div className="flex items-center gap-2">
             {type !== "手動" && <AccountStatusBadge status={status} />}
           </div>
-          {type !== "手動" && formatLastUpdated(lastUpdated) && (
+          {formatLastUpdated(lastUpdated) && (
             <span className="text-sm text-muted-foreground">
-              取得日時: {formatLastUpdated(lastUpdated)}
+              Updated {formatLastUpdated(lastUpdated)}
             </span>
           )}
         </div>

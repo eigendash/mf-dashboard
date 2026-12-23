@@ -24,11 +24,11 @@ interface HoldingsTableProps {
 
 const CONFIG = {
   asset: {
-    title: "保有資産",
+    title: "Holdings",
     icon: PiggyBankIcon,
   },
   liability: {
-    title: "負債",
+    title: "Liabilities",
     icon: LandmarkIcon,
   },
 } as const;

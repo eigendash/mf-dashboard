@@ -1,4 +1,5 @@
 import type { Transaction, SortColumn } from "../components/info/transaction-table/types";
+import { displayLabel } from "./i18n-labels";
 
 export function countBy<T>(items: T[], keyFn: (item: T) => string): Map<string, number> {
   const map = new Map<string, number>();
@@ -15,6 +16,30 @@ export interface TransactionFilters {
   types: string[];
   accounts: string[];
   date: string | null;
+  /** Sub-category to match; "" matches transactions without one. */
+  subCategory?: string | null;
+}
+
+const labelCache = new Map<string, string>();
+
+/** The stored text together with the text shown on screen, so either can be searched. */
+function searchable(value: string): string {
+  let text = labelCache.get(value);
+  if (text === undefined) {
+    text = `${value}\n${displayLabel(value)}`.toLowerCase();
+    labelCache.set(value, text);
+  }
+  return text;
+}
+
+function matchesSearch(transaction: Transaction, searchText: string): boolean {
+  const search = searchText.trim().toLowerCase();
+  if (!search) return true;
+  if (transaction.description?.toLowerCase().includes(search)) return true;
+  const labels = [transaction.category ?? "振替", transaction.subCategory, transaction.accountName];
+  if (labels.some((label) => label && searchable(label).includes(search))) return true;
+  const digits = search.replace(/[¥,\s]/g, "");
+  return /^\d+$/.test(digits) && String(Math.abs(transaction.amount)).startsWith(digits);
 }
 
 export function filterTransactionsByYear(
@@ -30,12 +55,9 @@ export function filterTransactions(
   filters: TransactionFilters,
 ): Transaction[] {
   return transactions.filter((t) => {
-    if (filters.searchText) {
-      const search = filters.searchText.toLowerCase();
-      const matchDesc = t.description?.toLowerCase().includes(search);
-      const matchCat = (t.category ?? "振替").toLowerCase().includes(search);
-      if (!matchDesc && !matchCat) return false;
-    }
+    if (!matchesSearch(t, filters.searchText)) return false;
+
+    if (filters.subCategory != null && (t.subCategory ?? "") !== filters.subCategory) return false;
 
     const category = t.category ?? "振替";
     if (filters.categories.length > 0 && !filters.categories.includes(category)) {
