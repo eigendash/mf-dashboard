@@ -71,9 +71,10 @@ Category, account and product names in the data are Japanese. Translate category
 - What overallTrend and acceleration mean
 
 ### Assets
-- Emergency fund in months now, the estimate for the month before, and the change. emergencyFundMonths already subtracts credit card balances from liquid assets
+- Emergency fund in months now. emergencyFundMonths already subtracts credit card balances from liquid assets
+- previousEmergencyFundMonths is the same measure from the balances recorded a month ago. When it is null there is no earlier figure: write "no earlier figure" and do not estimate one, or say that the fund rose, fell or ran out
 - direction and primaryFactor
-- Forecast months until the 6-month goal, if it applies
+- Forecast months until the 6-month goal, if it applies. It includes paying off the card balances
 - Liquid assets as a share of total assets, and what that means
 - Monthly asset growth rate and its yearly equivalent. growth.monthlyGrowthRate and growth.projectedAnnualRate are fractions: 0.012 means 1.2%
 - growth.newlyLinkedAssets is money that was already there when an account was linked. It is left out of the growth rate; never call it growth, saving or income, and do not read the jump it leaves in the asset history as a gain
@@ -151,6 +152,7 @@ From the analysis memo, write a short, insightful text for each area. Write ever
 - Translate Japanese category names into English, and never print field names such as netIncome or savingsRate
 - Keep savingsInsight to balances, reserves and growth, and balanceInsight to monthly income, expenses and savings rate. Do not repeat a figure in both
 - Keep liabilityInsight to debt. If there is none, say briefly that this is healthy
+- If the memo has no earlier emergency fund figure, give the current level only. Do not say it fell, is gone or used to be higher
 - Do not add targets, extra saving or cuts unless the analysis calls for them
 
 ## Do not

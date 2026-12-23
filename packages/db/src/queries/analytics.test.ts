@@ -25,7 +25,9 @@ function createMockMetrics(
       totalAssets: 5000000,
       liquidAssets: 2000000,
       monthlyExpenseAvg: 200000,
+      cardBalance: 0,
       emergencyFundMonths: 10,
+      previousEmergencyFundMonths: null,
       ...overrides.savings,
     },
     investment: {

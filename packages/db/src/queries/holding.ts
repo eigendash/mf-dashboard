@@ -59,10 +59,18 @@ export async function getHoldingsWithLatestValues(groupIdParam?: string, db: Db 
     return [];
   }
 
+  return getHoldingsAtSnapshot(latestSnapshot.id, groupIdParam, db);
+}
+
+export async function getHoldingsAtSnapshot(
+  snapshotId: number,
+  groupIdParam?: string,
+  db: Db = getDb(),
+) {
   const groupId = await resolveGroupId(db, groupIdParam);
   const accountIds = groupId ? await getHoldingAccountIdsForGroup(db, groupId) : [];
 
-  const whereCondition = buildHoldingWhereCondition(latestSnapshot.id, accountIds);
+  const whereCondition = buildHoldingWhereCondition(snapshotId, accountIds);
 
   return await db
     .select({

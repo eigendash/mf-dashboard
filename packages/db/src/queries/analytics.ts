@@ -1,10 +1,11 @@
 import {
+  addDaysToIsoDateKey,
   addMonthsToIsoDateKey,
   getJstTodayIsoDate,
   getJstYearMonthKey,
   parseIsoDateKey,
 } from "@mf-dashboard/date-utils";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { getDb, type Db, schema } from "../index";
 import {
   getHoldingsWithLatestValues,
@@ -15,6 +16,7 @@ import {
 } from "../index";
 import { type AssetHistoryDay, findNewlyRecordedAssets } from "../shared/asset-history-events";
 import { resolveGroupId } from "../shared/group-filter";
+import { getHoldingsAtSnapshot } from "./holding";
 
 // ============================================================================
 // 型定義
@@ -25,7 +27,12 @@ export interface AnalyticsMetrics {
     totalAssets: number;
     liquidAssets: number;
     monthlyExpenseAvg: number;
+    /** Credit card balances, due within weeks. */
+    cardBalance: number;
+    /** Months of expenses that liquid assets cover after paying `cardBalance`. */
     emergencyFundMonths: number;
+    /** The same measure from balances recorded a month ago. Null when they were not recorded. */
+    previousEmergencyFundMonths: number | null;
   };
   investment: {
     holdings: Array<{
@@ -115,6 +122,12 @@ function getDateThreshold(): string {
   return addMonthsToIsoDateKey(getJstTodayIsoDate(), -ANALYSIS_MONTHS);
 }
 
+/** Money at hand, and the card balances that will be paid from it. */
+interface Reserve {
+  liquidAssets: number;
+  liabilities: Array<{ category: string; amount: number }>;
+}
+
 interface CollectedData {
   totalAssets: number;
   liquidAssets: number;
@@ -137,6 +150,58 @@ interface CollectedData {
     type: string;
   }>;
   assetHistory: AssetHistoryDay[];
+  previousReserve: Reserve | null;
+}
+
+const MAX_DAYS_BEYOND_A_MONTH = 14;
+
+type Holdings = Awaited<ReturnType<typeof getHoldingsWithLatestValues>>;
+
+/**
+ * The reserve about a month ago. Null unless that day has both the asset history and a balance for
+ * every card held now: a card that was not linked yet would make the old reserve look larger.
+ */
+export async function getPreviousReserve(
+  groupId: string,
+  current: Holdings,
+  history: readonly AssetHistoryDay[],
+  today: string,
+  db: Db,
+): Promise<Reserve | null> {
+  const monthAgo = addMonthsToIsoDateKey(today, -1);
+  const snapshot = await db
+    .select()
+    .from(schema.dailySnapshots)
+    .where(
+      and(
+        lte(schema.dailySnapshots.date, monthAgo),
+        gte(schema.dailySnapshots.date, addDaysToIsoDateKey(monthAgo, -MAX_DAYS_BEYOND_A_MONTH)),
+      ),
+    )
+    .orderBy(desc(schema.dailySnapshots.date), desc(schema.dailySnapshots.id))
+    .limit(1)
+    .get();
+  const day = snapshot && history.find(({ date }) => date === snapshot.date);
+  if (!snapshot || !day) return null;
+
+  const past = await getHoldingsAtSnapshot(snapshot.id, groupId, db);
+  const cardAccounts = (holdings: Holdings) =>
+    new Set(
+      holdings
+        .filter((h) => h.type === "liability" && isCardLiability(h.liabilityCategory ?? ""))
+        .map((h) => h.accountId ?? `holding-${h.id}`),
+    );
+  const pastAccounts = cardAccounts(past);
+  if ([...cardAccounts(current)].some((account) => !pastAccounts.has(account))) return null;
+
+  return {
+    liquidAssets: Object.entries(day.categories)
+      .filter(([category]) => isLiquidAssetCategory(category))
+      .reduce((sum, [, amount]) => sum + amount, 0),
+    liabilities: past
+      .filter((h) => h.type === "liability")
+      .map((h) => ({ category: h.liabilityCategory ?? "その他", amount: h.amount ?? 0 })),
+  };
 }
 
 async function collectData(groupId: string, db: Db): Promise<CollectedData> {
@@ -183,7 +248,23 @@ async function collectData(groupId: string, db: Db): Promise<CollectedData> {
 
   const assetHistory = assetHistoryRaw.toSorted((a, b) => a.date.localeCompare(b.date));
 
-  return { totalAssets, liquidAssets, holdings, liabilities, transactions, assetHistory };
+  const previousReserve = await getPreviousReserve(
+    groupId,
+    holdingsRaw,
+    assetHistory,
+    getJstTodayIsoDate(),
+    db,
+  );
+
+  return {
+    totalAssets,
+    liquidAssets,
+    holdings,
+    liabilities,
+    transactions,
+    assetHistory,
+    previousReserve,
+  };
 }
 
 // ============================================================================
@@ -197,6 +278,16 @@ function countUniqueMonths(dates: string[]): number {
 
 const CARD_LIABILITY = /カード/;
 
+function isCardLiability(category: string): boolean {
+  return CARD_LIABILITY.test(category) && !category.includes("ローン");
+}
+
+function sumCardBalances(liabilities: ReadonlyArray<{ category: string; amount: number }>): number {
+  return liabilities
+    .filter(({ category }) => isCardLiability(category))
+    .reduce((sum, { amount }) => sum + amount, 0);
+}
+
 /** Months of expenses covered by liquid assets once card balances, due within weeks, are paid. */
 export function calculateEmergencyFundMonths(
   liquidAssets: number,
@@ -204,10 +295,7 @@ export function calculateEmergencyFundMonths(
   monthlyExpenseAvg: number,
 ): number {
   if (monthlyExpenseAvg <= 0) return 0;
-  const cardBalance = liabilities
-    .filter(({ category }) => CARD_LIABILITY.test(category) && !category.includes("ローン"))
-    .reduce((sum, { amount }) => sum + amount, 0);
-  const available = Math.max(0, liquidAssets - cardBalance);
+  const available = Math.max(0, liquidAssets - sumCardBalances(liabilities));
   return Math.round((available / monthlyExpenseAvg) * 10) / 10;
 }
 
@@ -222,7 +310,21 @@ function calculateSavings(data: CollectedData): AnalyticsMetrics["savings"] {
     liabilities,
     monthlyExpenseAvg,
   );
-  return { totalAssets, liquidAssets, monthlyExpenseAvg, emergencyFundMonths };
+  return {
+    totalAssets,
+    liquidAssets,
+    monthlyExpenseAvg,
+    cardBalance: sumCardBalances(liabilities),
+    emergencyFundMonths,
+    // The same average for both, so the change shows the reserve and not the spending window.
+    previousEmergencyFundMonths:
+      data.previousReserve &&
+      calculateEmergencyFundMonths(
+        data.previousReserve.liquidAssets,
+        data.previousReserve.liabilities,
+        monthlyExpenseAvg,
+      ),
+  };
 }
 
 export function isInvestmentCategory(categoryName: string): boolean {

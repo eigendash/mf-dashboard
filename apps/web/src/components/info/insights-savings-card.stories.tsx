@@ -15,7 +15,9 @@ const baseMetrics = {
     totalAssets: 99_800_000,
     liquidAssets: 45_000_000,
     monthlyExpenseAvg: 420_000,
+    cardBalance: 0,
     emergencyFundMonths: 10.7,
+    previousEmergencyFundMonths: null,
   },
   investment: {
     holdings: [],
@@ -92,7 +94,9 @@ export const LowEmergencyFund: Story = {
       savings: {
         ...baseMetrics.savings,
         liquidAssets: 1_000_000,
+        cardBalance: 0,
         emergencyFundMonths: 2.4,
+        previousEmergencyFundMonths: null,
       },
     },
     insights: null,

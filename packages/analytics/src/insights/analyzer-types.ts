@@ -109,7 +109,9 @@ export interface SavingsInput {
   totalAssets: number;
   liquidAssets: number;
   monthlyExpenseAvg: number;
+  cardBalance: number;
   emergencyFundMonths: number;
+  previousEmergencyFundMonths: number | null;
 }
 
 export interface SavingsTrajectoryResult {
@@ -117,12 +119,7 @@ export interface SavingsTrajectoryResult {
   previousEmergencyFundMonths: number | null;
   emergencyFundChange: number | null;
   direction: "improving" | "declining" | "stable";
-  primaryFactor:
-    | "expense_increase"
-    | "expense_decrease"
-    | "asset_increase"
-    | "asset_decrease"
-    | "mixed";
+  primaryFactor: "reserve_increase" | "reserve_decrease" | "mixed";
   monthsToSixMonthTarget: number | null;
   savingsRateHistory: Array<{ month: string; savingsRate: number }>;
   averageSavingsRate: number;

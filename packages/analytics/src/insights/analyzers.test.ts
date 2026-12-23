@@ -404,55 +404,47 @@ describe("analyzePortfolioRisk", () => {
 });
 
 describe("analyzeSavingsTrajectory", () => {
-  it("should detect improving direction when previous expense was higher", () => {
-    const current: SavingsInput = {
-      totalAssets: 5000000,
-      liquidAssets: 2000000,
-      monthlyExpenseAvg: 200000,
-      emergencyFundMonths: 10,
-    };
-    const summaries: MonthlySummary[] = [
-      { month: "2025-01", totalIncome: 400000, totalExpense: 250000, netIncome: 150000 },
-      { month: "2025-02", totalIncome: 400000, totalExpense: 200000, netIncome: 200000 },
-    ];
-    // previousFundMonths = 2000000 / 250000 = 8
-    // change = 10 - 8 = 2 > 0.5 → improving
-    const result = analyzeSavingsTrajectory(current, summaries);
-    expect(result.direction).toBe("improving");
-    expect(result.emergencyFundChange).toBeCloseTo(2);
-    expect(result.primaryFactor).toBe("expense_decrease");
+  const savings = (overrides: Partial<SavingsInput>): SavingsInput => ({
+    totalAssets: 5000000,
+    liquidAssets: 1000000,
+    monthlyExpenseAvg: 200000,
+    cardBalance: 0,
+    emergencyFundMonths: 5,
+    previousEmergencyFundMonths: null,
+    ...overrides,
+  });
+  const summaries: MonthlySummary[] = [
+    { month: "2025-01", totalIncome: 400000, totalExpense: 250000, netIncome: 150000 },
+    { month: "2025-02", totalIncome: 400000, totalExpense: 150000, netIncome: 250000 },
+  ];
+
+  it.each([
+    [3, 2, "improving", "reserve_increase"],
+    [5.5, -0.5, "stable", "mixed"],
+    [7, -2, "declining", "reserve_decrease"],
+  ])(
+    "compares with %s recorded months a month ago",
+    (previousEmergencyFundMonths, change, direction, primaryFactor) => {
+      const result = analyzeSavingsTrajectory(savings({ previousEmergencyFundMonths }), summaries);
+      expect(result.emergencyFundChange).toBeCloseTo(change);
+      expect(result).toMatchObject({ direction, primaryFactor });
+    },
+  );
+
+  it("reports no change when last month's balances were not recorded", () => {
+    expect(analyzeSavingsTrajectory(savings({}), summaries)).toMatchObject({
+      previousEmergencyFundMonths: null,
+      emergencyFundChange: null,
+      direction: "stable",
+    });
   });
 
-  it("should detect declining direction", () => {
-    const current: SavingsInput = {
-      totalAssets: 5000000,
-      liquidAssets: 1000000,
-      monthlyExpenseAvg: 200000,
-      emergencyFundMonths: 5,
-    };
-    const summaries: MonthlySummary[] = [
-      { month: "2025-01", totalIncome: 300000, totalExpense: 150000, netIncome: 150000 },
-      { month: "2025-02", totalIncome: 300000, totalExpense: 200000, netIncome: 100000 },
-    ];
-    // previousFundMonths = 1000000 / 150000 ≈ 6.67
-    // change = 5 - 6.67 ≈ -1.67 < -0.5 → declining
-    const result = analyzeSavingsTrajectory(current, summaries);
-    expect(result.direction).toBe("declining");
-    expect(result.primaryFactor).toBe("expense_increase");
-  });
-
-  it("should return null change when only one month of data", () => {
-    const current: SavingsInput = {
-      totalAssets: 5000000,
-      liquidAssets: 2000000,
-      monthlyExpenseAvg: 200000,
-      emergencyFundMonths: 10,
-    };
-    const result = analyzeSavingsTrajectory(current, [
-      { month: "2025-01", totalIncome: 400000, totalExpense: 200000, netIncome: 200000 },
-    ]);
-    expect(result.emergencyFundChange).toBeNull();
-    expect(result.direction).toBe("stable");
+  it("counts card balances in the time to the six-month goal", () => {
+    // Saves 200,000 a month. The goal is 1,200,000, with 1,000,000 at hand.
+    const months = (cardBalance: number) =>
+      analyzeSavingsTrajectory(savings({ cardBalance }), summaries).monthsToSixMonthTarget;
+    expect(months(0)).toBe(1);
+    expect(months(800000)).toBe(5);
   });
 
   it("should calculate savings rate history", () => {
@@ -460,7 +452,9 @@ describe("analyzeSavingsTrajectory", () => {
       totalAssets: 5000000,
       liquidAssets: 2000000,
       monthlyExpenseAvg: 200000,
+      cardBalance: 0,
       emergencyFundMonths: 10,
+      previousEmergencyFundMonths: null,
     };
     const summaries: MonthlySummary[] = [
       { month: "2025-01", totalIncome: 400000, totalExpense: 200000, netIncome: 200000 },
@@ -480,7 +474,9 @@ describe("analyzeSavingsTrajectory", () => {
       totalAssets: 5000000,
       liquidAssets: 2000000,
       monthlyExpenseAvg: 200000,
+      cardBalance: 0,
       emergencyFundMonths: 10,
+      previousEmergencyFundMonths: null,
     };
     const summaries: MonthlySummary[] = [
       { month: "2025-01", totalIncome: 400000, totalExpense: 200000, netIncome: 200000 },
@@ -495,7 +491,9 @@ describe("analyzeSavingsTrajectory", () => {
       totalAssets: 5000000,
       liquidAssets: 2000000,
       monthlyExpenseAvg: 200000,
+      cardBalance: 0,
       emergencyFundMonths: 10,
+      previousEmergencyFundMonths: null,
     };
     const summaries: MonthlySummary[] = [
       { month: "2025-01", totalIncome: 400000, totalExpense: 200000, netIncome: 200000 },

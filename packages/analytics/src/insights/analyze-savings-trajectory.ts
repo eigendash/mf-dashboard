@@ -7,7 +7,6 @@ export function analyzeSavingsTrajectory(
 ): SavingsTrajectoryResult {
   const currentFundMonths = currentMetrics.emergencyFundMonths;
   const sorted = [...monthlySummaries].sort((a, b) => a.month.localeCompare(b.month));
-  const previousSummary = sorted.at(-2);
 
   // Savings rate history
   const savingsRateHistory = sorted.map((m) => ({
@@ -36,16 +35,9 @@ export function analyzeSavingsTrajectory(
       ? (currentMetrics.liquidAssets / currentMetrics.totalAssets) * 100
       : 0;
 
-  // Emergency fund change estimation
-  let previousEmergencyFundMonths: number | null = null;
-  let emergencyFundChange: number | null = null;
-  if (previousSummary) {
-    const previousMonthExpense = previousSummary.totalExpense;
-    if (previousMonthExpense > 0) {
-      previousEmergencyFundMonths = currentMetrics.liquidAssets / previousMonthExpense;
-      emergencyFundChange = currentFundMonths - previousEmergencyFundMonths;
-    }
-  }
+  const { previousEmergencyFundMonths } = currentMetrics;
+  const emergencyFundChange =
+    previousEmergencyFundMonths === null ? null : currentFundMonths - previousEmergencyFundMonths;
 
   // Direction
   let direction: "improving" | "declining" | "stable" = "stable";
@@ -54,24 +46,9 @@ export function analyzeSavingsTrajectory(
     else if (emergencyFundChange < -0.5) direction = "declining";
   }
 
-  // Primary factor
   let primaryFactor: SavingsTrajectoryResult["primaryFactor"] = "mixed";
-  if (previousSummary) {
-    const prevExpense = previousSummary.totalExpense;
-    const expenseChanged =
-      prevExpense > 0 &&
-      Math.abs(currentMetrics.monthlyExpenseAvg - prevExpense) / prevExpense > 0.05;
-
-    if (expenseChanged && currentMetrics.monthlyExpenseAvg > prevExpense) {
-      primaryFactor = "expense_increase";
-    } else if (expenseChanged && currentMetrics.monthlyExpenseAvg < prevExpense) {
-      primaryFactor = "expense_decrease";
-    } else if (direction === "improving") {
-      primaryFactor = "asset_increase";
-    } else if (direction === "declining") {
-      primaryFactor = "asset_decrease";
-    }
-  }
+  if (direction === "improving") primaryFactor = "reserve_increase";
+  else if (direction === "declining") primaryFactor = "reserve_decrease";
 
   // Months to 6-month target
   let monthsToSixMonthTarget: number | null = null;
@@ -80,7 +57,8 @@ export function analyzeSavingsTrajectory(
     const estimatedMonthlySaving = avgIncome * (averageSavingsRate / 100);
     if (estimatedMonthlySaving > 0) {
       const targetLiquidAssets = currentMetrics.monthlyExpenseAvg * 6;
-      const gap = targetLiquidAssets - currentMetrics.liquidAssets;
+      // Card balances are paid from the same money, so they have to be saved for as well.
+      const gap = targetLiquidAssets + currentMetrics.cardBalance - currentMetrics.liquidAssets;
       if (gap > 0) {
         monthsToSixMonthTarget = Math.ceil(gap / estimatedMonthlySaving);
       }

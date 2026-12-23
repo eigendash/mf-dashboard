@@ -11,7 +11,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const baseMetrics = {
-  savings: { totalAssets: 0, liquidAssets: 0, monthlyExpenseAvg: 0, emergencyFundMonths: 0 },
+  savings: {
+    totalAssets: 0,
+    liquidAssets: 0,
+    monthlyExpenseAvg: 0,
+    cardBalance: 0,
+    emergencyFundMonths: 0,
+    previousEmergencyFundMonths: null,
+  },
   investment: {
     holdings: [
       {
