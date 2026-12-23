@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import type { BudgetBreakdownItem, BudgetLineView } from "../../lib/budget";
+import { budgetYearHref } from "../../lib/budget-year";
 import { formatCurrency, formatMonth, formatPercent } from "../../lib/format";
 import { displayLabel } from "../../lib/i18n-labels";
 import { writeTransactionFilters } from "../../lib/transaction-filter-params";
@@ -31,6 +32,8 @@ interface BudgetLineContext {
   paceFraction: number;
   /** Cash Flow page of the month, which lists its transactions. */
   transactionsPath: string;
+  /** Budget page; the yearly pages of each category live below it. */
+  basePath: string;
 }
 
 function BudgetLineItem({
@@ -39,6 +42,7 @@ function BudgetLineItem({
   isCurrent,
   paceFraction,
   transactionsPath,
+  basePath,
 }: BudgetLineContext & { line: BudgetLineView }) {
   const yearly = line.mode === "yearly";
   const { year } = line;
@@ -80,14 +84,23 @@ function BudgetLineItem({
             {yearly ? " this year" : ""}
             {total > 0 && ` (${formatPercent((spent / total) * 100, 0)})`}
           </span>
-          {(yearly || line.breakdown.length > 0) && (
-            <CollapsibleTrigger
-              aria-label={`${line.label} details`}
-              className="shrink-0 hover:text-foreground"
+          <span className="flex shrink-0 items-center gap-4">
+            <Link
+              href={budgetYearHref(basePath, line.id, month.slice(0, 4))}
+              aria-label={`${line.label}, all ${month.slice(0, 4)} transactions`}
+              className="underline-offset-4 hover:text-foreground hover:underline"
             >
-              Details
-            </CollapsibleTrigger>
-          )}
+              All of {month.slice(0, 4)}
+            </Link>
+            {(yearly || line.breakdown.length > 0) && (
+              <CollapsibleTrigger
+                aria-label={`${line.label} details`}
+                className="hover:text-foreground"
+              >
+                Details
+              </CollapsibleTrigger>
+            )}
+          </span>
         </div>
         <CollapsibleContent className="mt-2 space-y-2 text-sm text-muted-foreground tabular-nums">
           {yearly && (

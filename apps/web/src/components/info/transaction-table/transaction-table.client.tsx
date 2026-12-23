@@ -2,7 +2,7 @@
 
 import { ListOrdered } from "lucide-react";
 import { Suspense, useRef } from "react";
-import { formatDate } from "../../../lib/format";
+import { formatCurrency, formatDate } from "../../../lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
 import { Pagination } from "../../ui/pagination";
 import { Select } from "../../ui/select";
@@ -37,6 +37,8 @@ interface TransactionTableClientProps {
   pageSize?: number;
   isMonthView?: boolean;
   showYearSelector?: boolean;
+  /** Every row is an expense: show one total and leave out the income figures and type filter. */
+  expensesOnly?: boolean;
 }
 
 // The filters live in the URL, and reading it needs a Suspense boundary on prerendered pages.
@@ -53,6 +55,7 @@ function TransactionTableView({
   pageSize = 50,
   isMonthView = false,
   showYearSelector = false,
+  expensesOnly = false,
 }: TransactionTableClientProps) {
   const scrollTargetRef = useRef<HTMLDivElement>(null);
   const dateFilter = useDateFilter();
@@ -118,6 +121,12 @@ function TransactionTableView({
         className="pb-4"
         action={
           yearSelector ??
+          (expensesOnly ? (
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {kpi.count} {kpi.count === 1 ? "expense" : "expenses"},{" "}
+              <span className="font-semibold text-expense">{formatCurrency(kpi.totalExpense)}</span>
+            </span>
+          ) : undefined) ??
           (!isMonthView && !selectedDate && dateRange ? (
             <span className="text-sm text-muted-foreground">{formatDateRange(dateRange)}</span>
           ) : undefined)
@@ -126,7 +135,7 @@ function TransactionTableView({
         <CardTitle icon={ListOrdered}>Transactions</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <TransactionKpiSummary kpi={kpi} />
+        {!expensesOnly && <TransactionKpiSummary kpi={kpi} />}
 
         <TransactionFilters
           searchText={searchText}
@@ -139,7 +148,7 @@ function TransactionTableView({
           categoryCount={categoryCount}
           accounts={accounts}
           accountCount={accountCount}
-          typeOptions={typeOptions}
+          typeOptions={expensesOnly ? [] : typeOptions}
           onSearchChange={handleSearchChange}
           onCategoriesChange={handleCategoriesChange}
           onTypesChange={handleTypesChange}
@@ -157,6 +166,7 @@ function TransactionTableView({
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           onSort={handleSort}
+          expensesOnly={expensesOnly}
         />
 
         <TransactionMobileView transactions={paginatedTransactions} />

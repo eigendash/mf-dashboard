@@ -4,6 +4,9 @@ import { getAccountIdsForGroup, resolveGroupId } from "../shared/group-filter";
 import { buildGroupTransactionCondition, getDeduplicatedTransferExpense } from "./summary";
 
 export interface BudgetExpenseRow {
+  /** Missing for transfers, which are summed by month. */
+  id?: number;
+  accountName?: string | null;
   /** YYYY-MM */
   month: string;
   date: string;
@@ -29,6 +32,8 @@ export async function getBudgetExpenses(
 
   const expenses = await db
     .select({
+      id: schema.transactions.id,
+      accountName: schema.accounts.name,
       month: sql<string>`substr(${schema.transactions.date}, 1, 7)`,
       date: schema.transactions.date,
       category: schema.transactions.category,
@@ -37,6 +42,7 @@ export async function getBudgetExpenses(
       amount: schema.transactions.amount,
     })
     .from(schema.transactions)
+    .leftJoin(schema.accounts, eq(schema.accounts.id, schema.transactions.accountId))
     .where(
       and(
         buildGroupTransactionCondition(accountIds, groupId),

@@ -37,10 +37,10 @@ export function buildTimelineSegments(
 }
 
 const phaseChipStyles: Record<PhaseType, string> = {
-  contribution: "bg-blue-50 text-blue-800",
-  idle: "bg-gray-100 text-gray-600",
-  withdrawal: "bg-orange-50 text-orange-800",
-  overlap: "bg-purple-50 text-purple-800",
+  contribution: "bg-blue-700/10 text-foreground",
+  idle: "bg-muted text-foreground",
+  withdrawal: "bg-orange-700/10 text-foreground",
+  overlap: "bg-purple-700/10 text-foreground",
 };
 
 const phaseLabels: Record<PhaseType, string> = {

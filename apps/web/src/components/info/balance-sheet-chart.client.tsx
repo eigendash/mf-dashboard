@@ -163,14 +163,14 @@ export function BalanceSheetChartClient({
             <XAxis
               dataKey="name"
               tickFormatter={(value) => displayLabel(String(value))}
-              tick={{ fontSize: 12, fill: "#4B5563", fontWeight: 500 }}
-              axisLine={{ stroke: "#E2E8F0" }}
+              tick={{ fontSize: 12, fill: "var(--color-muted-foreground)", fontWeight: 500 }}
+              axisLine={{ stroke: "var(--color-border)" }}
               tickLine={false}
             />
             <YAxis
               tickFormatter={(value) => formatCompactCurrency(value)}
-              tick={{ fontSize: 12, fill: "#4B5563" }}
-              axisLine={{ stroke: "#E2E8F0" }}
+              tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+              axisLine={{ stroke: "var(--color-border)" }}
               tickLine={false}
             />
             <Tooltip

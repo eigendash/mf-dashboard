@@ -107,13 +107,15 @@ export function TransactionFilters({
           onChange={onCategoriesChange}
           getLabel={categoryLabel}
         />
-        <MultiSelectFilter
-          label="Type"
-          options={typeOptions}
-          selected={selectedTypes}
-          onChange={onTypesChange}
-          getLabel={typeLabel}
-        />
+        {typeOptions.length > 0 && (
+          <MultiSelectFilter
+            label="Type"
+            options={typeOptions}
+            selected={selectedTypes}
+            onChange={onTypesChange}
+            getLabel={typeLabel}
+          />
+        )}
         <MultiSelectFilter
           label="Institutions"
           options={accounts}

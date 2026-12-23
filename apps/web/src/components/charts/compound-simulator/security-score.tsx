@@ -5,8 +5,8 @@ import type { SensitivityRow } from "./simulate-monte-carlo";
 
 const levelStyles: Record<SecurityLevel, string> = {
   safe: "text-balance-positive",
-  caution: "text-amber-800",
-  warning: "text-amber-800",
+  caution: "text-warning-foreground",
+  warning: "text-warning-foreground",
   danger: "text-expense",
 };
 

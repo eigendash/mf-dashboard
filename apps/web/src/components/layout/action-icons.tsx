@@ -21,6 +21,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } 
 import { IconButton } from "../ui/icon-button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { showToast } from "../ui/toaster";
+import { ThemeMenu } from "./theme-menu";
 
 interface ActionIconsProps {
   variant: "header" | "sidebar";
@@ -49,6 +50,7 @@ export function ActionIcons({ variant, notifications, lastScrapedAt }: ActionIco
       <RefreshControl iconSize={iconSize} />
       {notifications}
       <MoneyForwardButton iconSize={iconSize} />
+      <ThemeMenu iconSize={iconSize} />
       <HelpButton iconSize={iconSize} className="hidden lg:block" />
     </div>
   );

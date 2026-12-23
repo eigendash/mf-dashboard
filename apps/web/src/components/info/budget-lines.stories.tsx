@@ -47,6 +47,7 @@ export const Monthly: Story = {
     isCurrent: true,
     paceFraction: 0.5,
     transactionsPath: "/cf/2025-03/",
+    basePath: "/budget",
     lines: [
       line("a", "Within pace", 6000, "within"),
       line("b", "Ahead of pace", 15000, "fast"),

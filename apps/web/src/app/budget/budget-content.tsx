@@ -53,6 +53,7 @@ export async function BudgetContent({ month, groupId }: { month?: string; groupI
     month: shown,
     isCurrent: view.isCurrent,
     paceFraction: view.day / view.daysInMonth,
+    basePath,
     transactionsPath: `${buildGroupPath(groupId, "cf")}/${shown}/`,
   };
   const dayToDay = view.lines.filter((line) => line.group === "day-to-day");

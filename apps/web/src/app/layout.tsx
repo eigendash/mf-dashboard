@@ -13,6 +13,7 @@ import { Toaster } from "../components/ui/toaster";
 import { parseChatSuggestedPrompts } from "../lib/chat-config";
 import { createRootMetadata } from "../lib/metadata";
 import { waitForRuntimeData } from "../lib/runtime-rendering";
+import { THEME_SCRIPT } from "../lib/theme";
 
 export const metadata = createRootMetadata();
 
@@ -83,7 +84,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   }
 
   return (
-    <html lang="en">
+    // The script sets data-theme before React runs, so the server cannot know it.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className={bodyClassName}>{content}</body>
     </html>
   );

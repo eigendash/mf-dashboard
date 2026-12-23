@@ -197,7 +197,9 @@ export function SankeyDiagramClient({
               labelPosition="outside"
               labelOrientation="horizontal"
               labelPadding={16}
-              labelTextColor={{ from: "color", modifiers: [["darker", 1.2]] }}
+              labelTextColor="var(--color-foreground)"
+              // The default "multiply" turns the flows black on a dark card.
+              linkBlendMode="normal"
               label={(node) => {
                 const id = node.id as string;
                 // Every flow passes through the middle, so its label says nothing.

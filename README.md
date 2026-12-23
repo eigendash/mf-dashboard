@@ -10,8 +10,9 @@ Japanese README is [README.ja.md](README.ja.md).
 - **English interface.** Labels, charts, insights and the chat prompt are English. Merchant names stay as Money Forward
   provides them.
 - **Lighter design.** Built on shadcn-style components over Base UI, with net assets and the budget on the dashboard.
-- **Budget tab.** Monthly and yearly limits, pace, and a history ([docs/budget.md](docs/budget.md)).
-- **True Cash Flow tab.** Spending from a database you build yourself ([docs/true-cash-flow.md](docs/true-cash-flow.md)).
+- **Themes.** Cool, Neutral, Warm and Dark, chosen in the header and remembered in the browser.
+- **Budget tab.** Monthly and yearly limits, pace, history, and each category's transactions over a year
+  ([docs/budget.md](docs/budget.md)).
 - **LAN-only hosting.** The original Cloudflare and 1Password setup still works; this adds one without them.
 - **Finance docs for language models** ([docs/llm](docs/llm/README.md)).
 

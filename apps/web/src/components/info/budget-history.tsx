@@ -2,6 +2,7 @@ import { History } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import type { BudgetHistoryYear, BudgetLineView, BudgetStatus } from "../../lib/budget";
+import { budgetYearHref } from "../../lib/budget-year";
 import {
   formatCompactCurrency,
   formatCurrency,
@@ -73,7 +74,7 @@ export function BudgetHistory({ years, lines, selectedMonth, basePath }: BudgetH
         <CardTitle icon={History}>Past months</CardTitle>
         <CardDescription>
           Triangle: over budget. Gauge: ahead of pace. Yearly rows are judged on the year up to that
-          month.
+          month. Select a category for its transactions of the year.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -152,7 +153,13 @@ export function BudgetHistory({ years, lines, selectedMonth, basePath }: BudgetH
                         ...section.lines.map((line) => (
                           <tr key={line.id} className="border-b last:border-0">
                             <th scope="row" className={cn(stickyCell, "py-1.5 font-normal")}>
-                              {line.label}
+                              <Link
+                                href={budgetYearHref(basePath, line.id, year)}
+                                aria-label={`${line.label}, all ${year} transactions`}
+                                className="underline-offset-4 hover:underline"
+                              >
+                                {line.label}
+                              </Link>
                             </th>
                             <td className={cn(valueCell, "border-r")}>
                               <Cell spent={totals[line.id].spent} status={totals[line.id].status} />

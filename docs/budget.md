@@ -3,6 +3,11 @@
 `/budget` compares actual Money Forward spending with monthly limits. It reads `data/moneyforward.db`, the same data
 as Cash Flow.
 
+## A category over a year
+
+**All of (year)** on a budget line, or its name under **Past months**, opens `/budget/category/<id>/<year>`: the year
+against its budget, one column per month and every transaction. Select a month to list only its transactions.
+
 ## Limits and categories
 
 Settings live in `data/budgets.json` (gitignored). Until the file exists the page shows example limits. **Edit limits**

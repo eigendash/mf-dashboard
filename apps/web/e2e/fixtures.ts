@@ -20,7 +20,11 @@ export const pages = [
   { name: "Cash Flow", path: "/cf", heading: "Cash Flow" },
   { name: "Cash Flow (monthly)", path: "/cf/2025-12", heading: "Cash Flow - Dec 2025" },
   { name: "Budget", path: "/budget", heading: /^Budget - / },
-  { name: "True Cash Flow", path: "/true-cf", heading: "True Cash Flow" },
+  {
+    name: "Budget category (yearly)",
+    path: "/budget/category/groceries/2025",
+    heading: "Groceries - 2025",
+  },
   { name: "Simulator", path: "/simulator", heading: "Simulator" },
   { name: "Insights", path: "/insights", heading: "Financial Insights" },
   {

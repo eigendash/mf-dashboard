@@ -27,8 +27,8 @@ const INTENSITY_CLASSES = [
   "bg-muted",
   "bg-expense/20",
   "bg-expense/40",
-  "bg-expense/60 text-white",
-  "bg-expense/80 text-white",
+  "bg-expense/50 text-foreground",
+  "bg-expense/80 text-card",
 ] as const;
 
 function getIntensityClass(amount: number, max: number): string {
@@ -104,7 +104,7 @@ export function DailySpendingHeatmapClient({
             <div className="h-3 w-3 rounded-sm bg-muted" />
             <div className="h-3 w-3 rounded-sm bg-expense/20" />
             <div className="h-3 w-3 rounded-sm bg-expense/40" />
-            <div className="h-3 w-3 rounded-sm bg-expense/60" />
+            <div className="h-3 w-3 rounded-sm bg-expense/50" />
             <div className="h-3 w-3 rounded-sm bg-expense/80" />
           </div>
         </div>

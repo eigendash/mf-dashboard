@@ -79,7 +79,12 @@ describe("getBudgetExpenses", () => {
     const rows = await getBudgetExpenses(GROUP_NONE_ID, db);
 
     expect(total(rows)).toBe(1200);
-    expect(rows[0]).toMatchObject({ month: "2025-02", category: "食費" });
+    expect(rows[0]).toMatchObject({
+      month: "2025-02",
+      category: "食費",
+      accountName: "Bank A",
+    });
+    expect(rows.every((row) => row.id !== undefined)).toBe(true);
   });
 
   it("counts a transfer into the group that has no normal transaction", async () => {

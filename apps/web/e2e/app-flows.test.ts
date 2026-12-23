@@ -226,6 +226,28 @@ test.describe("App flows", () => {
     await expect(page.getByRole("button", { name: /^Remove .* filter/ }).first()).toBeVisible();
   });
 
+  test("shows a budget category over a year and filters it by month", async ({ page }) => {
+    await page.goto("/budget/2025-12");
+    await page.getByRole("link", { name: "Groceries, all 2025 transactions" }).first().click();
+    await expectLocation(page, "/budget/category/groceries/2025");
+    await expectHeading(page, "Groceries - 2025");
+
+    const month = page.getByRole("button", { name: /^Dec 2025, / });
+    await month.click();
+    await expect(month).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Show all months" }).click();
+    await expect(month).toHaveAttribute("aria-pressed", "false");
+
+    await page.getByRole("combobox", { name: "Select budget category" }).click();
+    await page.getByRole("option", { name: "Transport" }).click();
+    await expectLocation(page, "/budget/category/transport/2025");
+    await page.getByRole("link", { name: "Back to Budget" }).click();
+    await expectHeading(page, /^Budget - /);
+
+    const missing = await page.goto("/budget/category/missing/2025");
+    expect(missing?.status()).toBe(404);
+  });
+
   test("disables monthly navigation at the available date boundaries", async ({ page }) => {
     await page.goto("/cf/2025-02");
     await expectHeading(page, "Cash Flow - Feb 2025");

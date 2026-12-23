@@ -14,6 +14,8 @@ interface TransactionDesktopViewProps {
   sortColumn: SortColumn;
   sortDirection: "asc" | "desc";
   onSort: (column: string) => void;
+  /** Leaves out the type column and the category colours, which only main categories have. */
+  expensesOnly?: boolean;
 }
 
 export function TransactionDesktopView({
@@ -21,6 +23,7 @@ export function TransactionDesktopView({
   sortColumn,
   sortDirection,
   onSort,
+  expensesOnly = false,
 }: TransactionDesktopViewProps) {
   // Scrollable table content must be focusable for keyboard panning.
   return (
@@ -50,13 +53,15 @@ export function TransactionDesktopView({
               currentDirection={sortDirection}
               onSort={onSort}
             />
-            <SortableTableHead
-              column="type"
-              label="Type"
-              currentSort={sortColumn}
-              currentDirection={sortDirection}
-              onSort={onSort}
-            />
+            {!expensesOnly && (
+              <SortableTableHead
+                column="type"
+                label="Type"
+                currentSort={sortColumn}
+                currentDirection={sortDirection}
+                onSort={onSort}
+              />
+            )}
             <SortableTableHead
               column="accountName"
               label="Institution"
@@ -87,17 +92,23 @@ export function TransactionDesktopView({
                 </TableCell>
                 <TableCell>
                   <span className="inline-flex items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="size-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: getCategoryColor(transaction.category ?? "振替") }}
-                    />
+                    {!expensesOnly && (
+                      <span
+                        aria-hidden="true"
+                        className="size-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: getCategoryColor(transaction.category ?? "振替"),
+                        }}
+                      />
+                    )}
                     {displayLabel(transaction.category ?? "振替")}
                   </span>
                 </TableCell>
-                <TableCell>
-                  <TypeBadge type={transaction.type} isTransfer={transaction.isTransfer} />
-                </TableCell>
+                {!expensesOnly && (
+                  <TableCell>
+                    <TypeBadge type={transaction.type} isTransfer={transaction.isTransfer} />
+                  </TableCell>
+                )}
                 <TableCell className="text-sm text-muted-foreground">
                   {displayLabel(transaction.accountName) || "-"}
                 </TableCell>
@@ -118,7 +129,7 @@ export function TransactionDesktopView({
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={6}>
+              <TableCell colSpan={expensesOnly ? 5 : 6}>
                 <EmptyState message="No transactions found" />
               </TableCell>
             </TableRow>

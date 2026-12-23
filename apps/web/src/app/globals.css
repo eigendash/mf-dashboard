@@ -89,6 +89,110 @@
   --color-cat-uncategorized: #b45e01; /* 本家: #fe9626 */
 }
 
+/*
+ * Themes. The values above are "warm". The others override them through data-theme on <html>.
+ * lib/theme.test.ts checks that every text colour keeps 4.5:1 on cards and on the page.
+ */
+@layer theme {
+  [data-theme="neutral"] {
+    --color-background: #fafafa;
+    --color-balance-negative: #a11d2e;
+    --color-warning: #ececec;
+    --color-warning-foreground: #525252;
+    --color-liability: #a11d2e;
+    --color-expense-variable: #737373;
+    --color-expense-fixed: #262626;
+  }
+
+  [data-theme="cool"] {
+    --color-background: #f6f8fb;
+    --color-foreground: #0f172a;
+    --color-card: #ffffff;
+    --color-card-foreground: #0f172a;
+    --color-popover: #ffffff;
+    --color-popover-foreground: #0f172a;
+    --color-primary: #1e3a5f;
+    --color-primary-foreground: #f8fafc;
+    --color-secondary: #eef2f7;
+    --color-secondary-foreground: #1e293b;
+    --color-muted: #eef2f7;
+    --color-muted-foreground: #526077;
+    --color-accent: #eaf0f7;
+    --color-accent-foreground: #1e293b;
+    --color-border: #dde4ed;
+    --color-input: #cfd8e3;
+    --color-ring: #5b7da6;
+    --color-income: #1d5fa8;
+    --color-expense: #b3193d;
+    --color-balance-positive: #0b6b5d;
+    --color-balance-negative: #a2195b;
+    --color-warning: #e3e7fb;
+    --color-warning-foreground: #4338ca;
+    --color-liability: #a2195b;
+    --color-net-assets: #0b6b5d;
+    --color-expense-variable: #7c6fe0;
+    --color-cat-cash-card: #64748b;
+    --color-cat-tax: #475569;
+    --color-cat-clothing: #7a5bb0;
+    --color-cat-other: #6b7a90;
+    --color-cat-uncategorized: #56708f;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-background: #0d1117;
+    --color-foreground: #e6eaf0;
+    --color-card: #151b24;
+    --color-card-foreground: #e6eaf0;
+    --color-popover: #1a212c;
+    --color-popover-foreground: #e6eaf0;
+    --color-primary: #d5deea;
+    --color-primary-foreground: #10161f;
+    --color-secondary: #222b38;
+    --color-secondary-foreground: #e6eaf0;
+    --color-muted: #222b38;
+    --color-muted-foreground: #a3afbf;
+    --color-accent: #222b38;
+    --color-accent-foreground: #e6eaf0;
+    --color-destructive: #f87171;
+    --color-destructive-foreground: #1a0b0b;
+    --color-border: #2a3443;
+    --color-input: #364254;
+    --color-ring: #7d95b5;
+    --color-income: #6cb6e8;
+    --color-expense: #f98b8b;
+    --color-balance-positive: #5fcf9a;
+    --color-balance-negative: #f28bb5;
+    --color-success: #5fcf9a;
+    --color-success-foreground: #08150f;
+    --color-warning: #2b2f52;
+    --color-warning-foreground: #b4b9ff;
+    --color-transfer: #9aa6b6;
+    --color-total-assets: #5aa9e0;
+    --color-liability: #f28bb5;
+    --color-net-assets: #5fcf9a;
+    --color-expense-variable: #a78bfa;
+    --color-cat-cash-card: #94a3b8;
+    --color-cat-housing: #9d92c9;
+    --color-cat-utility: #4fb0d6;
+    --color-cat-communication: #b583da;
+    --color-cat-automobile: #9aa0a8;
+    --color-cat-tax: #8496b0;
+    --color-cat-daily: #6fb980;
+    --color-cat-food: #f0777c;
+    --color-cat-education: #8ba2e0;
+    --color-cat-entertainment: #f2699b;
+    --color-cat-clothing: #ab8fdc;
+    --color-cat-health: #3fb3a8;
+    --color-cat-special: #9ab868;
+    --color-cat-other: #93a0b3;
+    --color-cat-transport: #8f88ad;
+    --color-cat-social: #7ba4e0;
+    --color-cat-income: #5fb0cf;
+    --color-cat-uncategorized: #7f9cbd;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -98,6 +202,11 @@
     @apply bg-background text-foreground;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
+}
+
+/* Recharts colours legend text like its series, which is too faint for text in some themes. */
+.recharts-legend-item-text {
+  color: var(--color-foreground) !important;
 }
 
 /* Mobile navigation animations */
