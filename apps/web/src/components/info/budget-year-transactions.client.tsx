@@ -95,12 +95,16 @@ export function BudgetYearTransactions({
                       className="relative flex h-32 w-full items-end justify-center"
                     >
                       <span
-                        className={cn(
-                          "w-3/5 rounded-t-sm",
-                          over ? "bg-balance-negative" : "bg-foreground/70",
-                        )}
+                        className="flex w-3/5 flex-col overflow-hidden rounded-t-sm bg-foreground/70"
                         style={{ height: `${(Math.max(spent, 0) / scale) * 100}%` }}
-                      />
+                      >
+                        {over && (
+                          <span
+                            className="bg-balance-negative"
+                            style={{ height: `${((spent - limit) / spent) * 100}%` }}
+                          />
+                        )}
+                      </span>
                       {monthly && limit > 0 && status !== "no-data" && (
                         <span
                           className="absolute inset-x-1 h-0.5 bg-foreground ring-1 ring-card"

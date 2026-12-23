@@ -25,10 +25,10 @@ const WEEKDAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 const INTENSITY_CLASSES = [
   "bg-muted",
-  "bg-expense/20",
-  "bg-expense/40",
-  "bg-expense/50 text-foreground",
-  "bg-expense/80 text-card",
+  "bg-primary/10",
+  "bg-primary/25",
+  "bg-primary/40",
+  "bg-primary/85 text-card",
 ] as const;
 
 function getIntensityClass(amount: number, max: number): string {
@@ -102,10 +102,10 @@ export function DailySpendingHeatmapClient({
 
           <div className="flex items-center justify-end gap-1.5 mt-3 text-sm text-muted-foreground">
             <div className="h-3 w-3 rounded-sm bg-muted" />
-            <div className="h-3 w-3 rounded-sm bg-expense/20" />
-            <div className="h-3 w-3 rounded-sm bg-expense/40" />
-            <div className="h-3 w-3 rounded-sm bg-expense/50" />
-            <div className="h-3 w-3 rounded-sm bg-expense/80" />
+            <div className="h-3 w-3 rounded-sm bg-primary/10" />
+            <div className="h-3 w-3 rounded-sm bg-primary/25" />
+            <div className="h-3 w-3 rounded-sm bg-primary/40" />
+            <div className="h-3 w-3 rounded-sm bg-primary/85" />
           </div>
         </div>
       </CardContent>

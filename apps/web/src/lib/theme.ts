@@ -1,8 +1,8 @@
 export const THEMES = [
-  { id: "cool", label: "Cool", swatch: ["#f6f8fb", "#1e3a5f", "#1d5fa8", "#a2195b"] },
-  { id: "neutral", label: "Neutral", swatch: ["#fafafa", "#262626", "#737373", "#a11d2e"] },
+  { id: "cool", label: "Cool", swatch: ["#f6f8fb", "#1e3a5f", "#0d6bbf", "#c8282d"] },
+  { id: "neutral", label: "Neutral", swatch: ["#fafafa", "#262626", "#737373", "#b91c1c"] },
   { id: "warm", label: "Warm", swatch: ["#fafafa", "#262626", "#256a82", "#9c3f00"] },
-  { id: "dark", label: "Dark", swatch: ["#0d1117", "#d5deea", "#6cb6e8", "#f28bb5"] },
+  { id: "dark", label: "Dark", swatch: ["#0d1117", "#d5deea", "#6cb6e8", "#ff9592"] },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];

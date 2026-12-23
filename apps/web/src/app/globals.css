@@ -96,11 +96,11 @@
 @layer theme {
   [data-theme="neutral"] {
     --color-background: #fafafa;
-    --color-balance-negative: #a11d2e;
-    --color-warning: #ececec;
-    --color-warning-foreground: #525252;
-    --color-liability: #a11d2e;
-    --color-expense-variable: #737373;
+    --color-balance-negative: #b91c1c;
+    --color-warning: #fef3c7;
+    --color-warning-foreground: #92400e;
+    --color-liability: #525252;
+    --color-expense-variable: #a3a3a3;
     --color-expense-fixed: #262626;
   }
 
@@ -122,20 +122,46 @@
     --color-border: #dde4ed;
     --color-input: #cfd8e3;
     --color-ring: #5b7da6;
-    --color-income: #1d5fa8;
-    --color-expense: #b3193d;
-    --color-balance-positive: #0b6b5d;
-    --color-balance-negative: #a2195b;
-    --color-warning: #e3e7fb;
-    --color-warning-foreground: #4338ca;
-    --color-liability: #a2195b;
-    --color-net-assets: #0b6b5d;
-    --color-expense-variable: #7c6fe0;
+    --color-income: #0d6bbf;
+    --color-expense: #c8282d;
+    --color-balance-positive: #18794e;
+    --color-balance-negative: #c8282d;
+    --color-warning: #fff7e0;
+    --color-warning-foreground: #a84b08;
+    --color-liability: #566379;
+    --color-net-assets: #18794e;
+    --color-expense-variable: #5aa9e6;
+    --color-expense-fixed: #1e3a5f;
+  }
+
+  /* Chart colours without the pinks and purples of the warm theme. */
+  [data-theme="cool"],
+  [data-theme="neutral"] {
+    --color-chart-1: #257de0;
+    --color-chart-2: #f47230;
+    --color-chart-3: #00a383;
+    --color-chart-4: #d99400;
+    --color-chart-5: #008a17;
+    --color-total-assets: #1e3a5f;
+    --color-asset-deposit: #257de0;
+    --color-asset-fund: #d9640f;
+    --color-asset-stock: #00a383;
+    --color-asset-point: #d99400;
+    --color-asset-crypto: #1e3a5f;
+    --color-asset-insurance: #667d3c;
     --color-cat-cash-card: #64748b;
+    --color-cat-housing: #1e3a5f;
+    --color-cat-communication: #00917c;
     --color-cat-tax: #475569;
-    --color-cat-clothing: #7a5bb0;
-    --color-cat-other: #6b7a90;
-    --color-cat-uncategorized: #56708f;
+    --color-cat-food: #d9640f;
+    --color-cat-education: #4f6fb5;
+    --color-cat-entertainment: #2f6fe0;
+    --color-cat-clothing: #b98300;
+    --color-cat-other: #8391a6;
+    --color-cat-transport: #3b7a9e;
+    --color-cat-social: #4a9be0;
+    --color-cat-income: #0d6bbf;
+    --color-cat-uncategorized: #7a879b;
   }
 
   [data-theme="dark"] {
@@ -160,18 +186,18 @@
     --color-input: #364254;
     --color-ring: #7d95b5;
     --color-income: #6cb6e8;
-    --color-expense: #f98b8b;
+    --color-expense: #ff9592;
     --color-balance-positive: #5fcf9a;
-    --color-balance-negative: #f28bb5;
+    --color-balance-negative: #ff9592;
     --color-success: #5fcf9a;
     --color-success-foreground: #08150f;
     --color-warning: #2b2f52;
     --color-warning-foreground: #b4b9ff;
     --color-transfer: #9aa6b6;
     --color-total-assets: #5aa9e0;
-    --color-liability: #f28bb5;
+    --color-liability: #8493a8;
     --color-net-assets: #5fcf9a;
-    --color-expense-variable: #a78bfa;
+    --color-expense-variable: #7fc1f0;
     --color-cat-cash-card: #94a3b8;
     --color-cat-housing: #9d92c9;
     --color-cat-utility: #4fb0d6;

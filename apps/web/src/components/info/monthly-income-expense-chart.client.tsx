@@ -190,7 +190,7 @@ export function MonthlyIncomeExpenseChartClient({
             <Bar
               dataKey="income"
               fill={semanticColors.income}
-              fillOpacity={0.5}
+              fillOpacity={0.85}
               stackId="stack"
               barSize={40}
               cursor="pointer"
@@ -201,7 +201,7 @@ export function MonthlyIncomeExpenseChartClient({
             <Bar
               dataKey="expense"
               fill={semanticColors.expense}
-              fillOpacity={0.5}
+              fillOpacity={0.85}
               stackId="stack"
               barSize={40}
               cursor="pointer"

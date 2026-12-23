@@ -8,8 +8,8 @@ import { BUDGET_STATUS } from "./budget-status";
 
 const BAR_COLOR: Record<BudgetStatus, string> = {
   within: "bg-foreground/70",
-  fast: "bg-warning-foreground",
-  over: "bg-balance-negative/45",
+  fast: "bg-foreground/70",
+  over: "bg-foreground/70",
   "no-data": "bg-muted-foreground",
 };
 
