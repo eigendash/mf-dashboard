@@ -27,12 +27,6 @@ export const Default: Story = {
   },
 };
 
-export const TrueCFActive: Story = {
-  parameters: {
-    nextjs: { appDirectory: true, navigation: { pathname: "/group-a/true-cf/2025-04/" } },
-  },
-};
-
 export const CFActive: Story = {
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: "/cf" } },

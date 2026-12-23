@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   TrendingUp,
   PiggyBank,
-  ReceiptText,
   Target,
   Landmark,
   Calculator,
@@ -42,10 +41,6 @@ const navItems: NavItem[] = [
     path: "cf",
     icon: TrendingUp,
   },
-  // Backed by a local-only database that the static demo never has.
-  ...(process.env.NEXT_PUBLIC_STATIC_DEMO_BUILD === "true"
-    ? []
-    : [{ title: "True Cash Flow", path: "true-cf" as const, icon: ReceiptText }]),
   {
     title: "Budget",
     path: "budget",

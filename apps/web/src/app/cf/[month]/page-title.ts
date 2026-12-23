@@ -2,10 +2,10 @@ import { formatMonth } from "../../../lib/format";
 
 const fallbackMonthParam = "_";
 
-export function formatCashFlowPageTitle(month: string, base = "Cash Flow"): string {
+export function formatCashFlowPageTitle(month: string): string {
   if (month === fallbackMonthParam) {
-    return base;
+    return "Cash Flow";
   }
 
-  return `${base} - ${formatMonth(month)}`;
+  return `Cash Flow - ${formatMonth(month)}`;
 }

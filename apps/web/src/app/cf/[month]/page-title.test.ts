@@ -10,11 +10,6 @@ describe("formatCashFlowPageTitle", () => {
     expect(formatCashFlowPageTitle("_")).toBe("Cash Flow");
   });
 
-  it("uses another page's base title", () => {
-    expect(formatCashFlowPageTitle("2025-04", "True Cash Flow")).toBe("True Cash Flow - Apr 2025");
-    expect(formatCashFlowPageTitle("_", "True Cash Flow")).toBe("True Cash Flow");
-  });
-
   it("throws for invalid month keys other than the fallback", () => {
     expect(() => formatCashFlowPageTitle("invalid")).toThrow("Invalid year-month key: invalid");
   });

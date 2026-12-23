@@ -30,30 +30,8 @@ const CATEGORY_VAR_MAP: Record<CategoryName, string> = {
   未分類: "--color-cat-uncategorized",
 };
 
-// Categories of the local recategorised spending database (True Cash Flow page)
-const RECATEGORISED_VAR_MAP: Record<string, string> = {
-  "Rent & housing": "--color-cat-housing",
-  "Travel & trips": "--color-cat-utility",
-  "Shopping (clothes, tech, home)": "--color-cat-clothing",
-  "Eating out & delivery": "--color-cat-food",
-  "Groceries & daily goods": "--color-cat-daily",
-  "Taxes & social insurance": "--color-cat-tax",
-  "Family support": "--color-cat-communication",
-  "Utilities & phone": "--color-cat-income",
-  "Nights out & social": "--color-cat-entertainment",
-  "Hobbies, events & sport": "--color-cat-special",
-  "Local transport": "--color-cat-transport",
-  "Education & admin": "--color-cat-education",
-  "Health & fitness": "--color-cat-health",
-  "Work expenses": "--color-cat-automobile",
-  "Personal subscriptions": "--color-chart-5",
-  Gifts: "--color-cat-social",
-  "Fees & insurance": "--color-cat-cash-card",
-  "Needs review": "--color-cat-uncategorized",
-};
-
 export function getCategoryColor(category: string): string {
-  const cssVar = CATEGORY_VAR_MAP[category as CategoryName] ?? RECATEGORISED_VAR_MAP[category];
+  const cssVar = CATEGORY_VAR_MAP[category as CategoryName];
   if (!cssVar) return "var(--color-cat-other)";
   return `var(${cssVar})`;
 }

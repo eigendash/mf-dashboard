@@ -2,8 +2,7 @@
 # Pulls a consistent read-only copy of the production database from the server into data/snapshot/ (gitignored,
 # mode 600) so LLM tools can query it without touching the live database. Needs ssh access to the server.
 #   MF_HOST (required, for example user@server)   MF_REMOTE_DIR (default mf-dashboard)   MF_SNAPSHOT_DIR
-# This replaces data/snapshot/moneyforward.db. If you build data/recategorise from that file, set MF_SNAPSHOT_DIR to
-# another folder instead (docs/true-cash-flow.md).
+# This replaces data/snapshot/moneyforward.db. Set MF_SNAPSHOT_DIR to another folder to keep the copy that is there.
 set -euo pipefail
 HOST="${MF_HOST:?Set MF_HOST to user@server}"
 REMOTE_DIR="${MF_REMOTE_DIR:-mf-dashboard}"
