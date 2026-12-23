@@ -1,0 +1,13 @@
+# Optional addition to compose.lan.yml: reach a model gateway in another Docker stack over a shared network.
+# Enable with COMPOSE_FILE=compose.lan.yml:compose.lan.ai.yml in .env. Guide: docs/lan.md, "AI".
+# Attach only the gateway to this network: web trusts whatever can reach it.
+services:
+  web:
+    networks: [default, ai]
+  crawler:
+    networks: [default, ai]
+
+networks:
+  ai:
+    external: true
+    name: ${AI_NETWORK:?Set AI_NETWORK to the shared Docker network}

@@ -1,81 +1,78 @@
-<div align="center">
-  <img src="apps/web/public/logo.png" alt="MoneyForward Me Dashboardのロゴ" width="120">
-  <h1>MoneyForward Me Dashboard</h1>
-  <p>Money Forward MEのデータ取得・更新・可視化を自動化するダッシュボード</p>
-</div>
+# MoneyForward ME Dashboard (English, self-hosted)
 
-Money Forward MEの家計・資産・投資データを定期的に取得し、Webダッシュボードで確認できる。更新結果の通知、取引カテゴリの自動決定、AIアシスタントからのデータ照会にも対応する。
+A dashboard for your [Money Forward ME](https://moneyforward.com/) data. A crawler logs in on a schedule and stores
+balances, holdings and transactions in SQLite; a Next.js app shows them as charts and tables, with insights, an AI
+chat and a simulator. Fork of [hiroppy/mf-dashboard](https://github.com/hiroppy/mf-dashboard) (MIT); the original
+Japanese README is [README.ja.md](README.ja.md).
 
-[デモを見る](https://mf-dashboard-demo.vercel.app/) · [本番環境をセットアップする](docs/setup.md)
+## What this fork changes
 
-## 主な機能
+- **English interface.** Labels, charts, insights and the chat prompt are English. Merchant names stay as Money Forward
+  provides them.
+- **Lighter design.** Built on shadcn-style components over Base UI, with net assets and the budget on the dashboard.
+- **Budget tab.** Monthly and yearly limits, pace, and a history ([docs/budget.md](docs/budget.md)).
+- **True Cash Flow tab.** Spending from a database you build yourself ([docs/true-cash-flow.md](docs/true-cash-flow.md)).
+- **LAN-only hosting.** The original Cloudflare and 1Password setup still works; this adds one without them.
+- **Finance docs for language models** ([docs/llm](docs/llm/README.md)).
 
-### 金融機関の情報を自動更新
+## Layout
 
-crawlerコンテナ内のsupercronicが、登録金融機関の「一括更新」を定期的に実行して完了を監視する。既定の実行時刻は毎日6:30と15:30。
+| Path                           | What                                                  |
+| ------------------------------ | ----------------------------------------------------- |
+| `apps/web`                     | Next.js dashboard, API, AI chat                       |
+| `apps/crawler`                 | Playwright scraper with scheduler (06:30 / 15:30 JST) |
+| `apps/mcp`                     | Read-only MCP server over the SQLite data             |
+| `apps/simulator`, `packages/*` | Simulator, DB schema and queries, analytics           |
 
-### 更新結果をSlackやDiscordへ通知
+## Try it locally (demo data)
 
-通知先を設定すると、更新結果や前日との差分をSlackまたはDiscordへ投稿できる。
+Needs Node 26 and pnpm.
 
-<img src="./.github/assets/slack.png" alt="Slackに投稿された更新結果" width="420" />
-
-### 家計・資産情報を可視化
-
-予算機能を除くダッシュボードの表示を、[公開デモ](https://mf-dashboard-demo.vercel.app/)で確認できる。
-
-| 月次画面                                                                     | ダッシュボード                                                                             |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| <img src="./.github/assets/demo-month.png" alt="月次収支画面" width="600" /> | <img src="./.github/assets/demo-dashboard.png" alt="資産ダッシュボード画面" width="600" /> |
-
-### スクレイピング処理をフックで拡張
-
-スクレイピング中に独自のスクリプトを実行できる。MoneyForward Meでなにか処理を挟み込みたいときに利用する。
-
-### 未分類取引のカテゴリを自動決定
-
-`data/category-rules.json`を用意すると、新規の未分類取引へ固定ルールを適用できる。ルールに一致しない取引には、任意でLLMによる推論も利用できる。決定したカテゴリはMoneyForward MEへ反映し、対象月を再取得してデータベースへ保存する。
-
-[カテゴリ決定機能を設定する](docs/setup.md#未分類取引のカテゴリ決定)
-
-### AIによる財務インサイトと家計データ照会
-
-インサイトページでは、取得した家計データをもとに、貯蓄の健全性、収支バランス、支出パターン、投資パフォーマンス、負債状況を分析する。財務健全性スコアや主要な指標に加えて、AIが生成した要約と各項目へのコメントをまとめて確認できる。
-
-Webアプリ右下の家計AIチャットでは、「先月の食費はいくら？」「資産が前月からどのくらい増えた？」といった質問を自然言語で入力できる。選択中のグループに保存された家計・資産・投資データを参照し、回答に必要な集計や比較を行うため、画面を行き来せずに知りたい情報を調べられる。
-
-ローカルのSQLiteデータは、read-onlyの[MCPサーバー](apps/mcp/README.md)を通じてCodexやClaude DesktopなどのMCPクライアントから直接照会することもできる。
-
-| 財務インサイト                                                                     | 家計AIチャット                                                                  |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| <img src="./.github/assets/ai-insight.png" alt="財務インサイト画面" width="600" /> | <img src="./.github/assets/ai-chat.png" alt="家計AIチャット画面" width="600" /> |
-
-### 複利シミュレーション
-
-積立額や取崩額、年金などの条件を設定し、モンテカルロ法で資産推移をシミュレーションできる。[公開サイト](https://asset-melt.party/)でも利用可能。
-
-<img src="./.github/assets/simulator.png" alt="複利シミュレーション画面" />
-
-## システム構成
-
-Docker Composeで次の3サービスを動かす。
-
-- **web**: SQLiteのデータを表示するNext.jsアプリ
-- **crawler**: Money Forward MEからデータを取得し、SQLiteへ保存するPlaywrightアプリ
-- **cloudflare**: Cloudflare Tunnelへ接続し、認証済みユーザーへWebアプリを公開
-
-```mermaid
-flowchart TD
-    U[利用者] -->|Cloudflare Accessで認証| T[Cloudflare]
-    T --> W[web]
-    W -->|手動更新| C[crawler]
-    S[supercronic<br/>6:30 / 15:30 JST] --> C
-    O[1Password<br/>認証情報とOTP] --> C
-    C --> M[Money Forward ME]
-    M --> C
-    C -->|保存| D[(SQLite)]
-    D -->|読み取り| W
-    C -->|表示を更新| W
+```sh
+pnpm install
+pnpm --filter @mf-dashboard/db build:demo
+pnpm dev        # http://localhost:3000
 ```
 
-SQLiteはwebとcrawlerで共有する。外部アクセスはCloudflare TunnelとAccessで保護し、Googleログインとメールアドレスの許可リストを通過したユーザーだけに限定する。詳しい構築手順は[セットアップガイド](docs/setup.md)を参照。
+## Self-host
+
+| Setup          | Reachable from                     | Files                                       | Guide                                     |
+| -------------- | ---------------------------------- | ------------------------------------------- | ----------------------------------------- |
+| **LAN only**   | Your network                       | `compose.lan.yml`, `.env.lan.example`       | [docs/lan.md](docs/lan.md)                |
+| **Cloudflare** | The internet, after a Google login | `compose.yml`, `.env.example`, `terraform/` | [docs/setup.md](docs/setup.md) (Japanese) |
+
+LAN only, on the server:
+
+```sh
+./scripts/lan-set-secrets.sh
+./scripts/lan-gen-proxy-cert.sh
+docker compose up -d --build
+./scripts/lan-mf-login.sh
+```
+
+`data/`, `secrets/` and `.env` hold personal data. They are gitignored and kept out of the images: never commit them.
+Automated access may breach Money Forward's terms: your risk.
+
+## Logs and telemetry
+
+`~/mf-dashboard-logs/` on the server (outside the repo) keeps 60 days of container logs, failures (including a
+stale-session alert), per-run crawler telemetry and resource CSVs. Details in [docs/lan.md](docs/lan.md).
+
+## Ask your finances with an LLM
+
+[docs/llm/](docs/llm/README.md) has a system prompt, tested SQL recipes and a digest generator for Claude Haiku (via
+MCP or SQL) or a local Qwen. It reads a read-only snapshot: `MF_HOST=user@server ./scripts/db-snapshot.sh`.
+
+## Configuration
+
+Optional env vars (see `.env.lan.example` and `.env.example`): `AI_PROVIDER` / `AI_MODEL` / `AI_API_KEY` (insights and chat) and
+`AI_BASE_URL` (any OpenAI-compatible server such as LiteLLM or llama.cpp, see [docs/lan.md](docs/lan.md)),
+`SLACK_BOT_TOKEN` / `DISCORD_WEBHOOK_URL` (notifications), `SCRAPE_MODE` (`month` or `history`), `SKIP_REFRESH=true`
+(don't trigger Money Forward's bank refresh), `LOGIN_TRACE=true` (screenshots of each login step).
+
+## Development
+
+`pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm knip`. A pre-commit hook runs format, lint and knip.
+A weekly workflow can open a PR with upstream changes (variable `UPSTREAM_SYNC=true` and secret `SYNC_PAT`).
+
+MIT, as upstream: [LICENSE](LICENSE).

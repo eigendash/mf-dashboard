@@ -1,0 +1,25 @@
+# Static demo build (seeded demo.db -> `next build` with DEMO_MODE) served by nginx.
+# No crawler, Cloudflare or 1Password needed. Used by compose.demo.yml.
+FROM node:26.15.0-bookworm-slim AS builder
+WORKDIR /app
+ENV PNPM_HOME=/pnpm \
+    COREPACK_HOME=/pnpm/corepack \
+    COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    PATH=/pnpm:$PATH \
+    HOME=/home/node
+RUN mkdir -p /pnpm \
+    && npm install --global corepack@0.36.0 \
+    && corepack enable \
+    && apt-get update && apt-get install -y --no-install-recommends ca-certificates python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
+COPY . .
+RUN package_manager=$(node -p "require('./package.json').packageManager") \
+    && corepack prepare "$package_manager" --activate \
+    && pnpm install --frozen-lockfile --filter "@mf-dashboard/web..." --filter "@mf-dashboard/db..." --ignore-scripts \
+    && pnpm rebuild --pending
+RUN pnpm --filter @mf-dashboard/db build:demo
+RUN cd apps/web && DB_PATH=../../data/demo.db DEMO_MODE=true ./node_modules/.bin/next build
+
+FROM nginx:1.29-alpine
+COPY --from=builder /app/apps/web/out /usr/share/nginx/html
+EXPOSE 80

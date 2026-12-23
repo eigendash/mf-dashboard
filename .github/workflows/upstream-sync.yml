@@ -1,0 +1,84 @@
+name: upstream-sync
+
+# Weekly: merge hiroppy/mf-dashboard main into a branch and open a PR. Never touches main directly.
+# Clean merge -> PR (CI runs on it). Conflicts -> an issue listing the new upstream commits.
+# Set the repo variable UPSTREAM_SYNC=true to turn it on.
+# Needs the repo secret SYNC_PAT (fine-grained PAT: Contents, Pull requests, Issues, Workflows = read/write),
+# because the default GITHUB_TOKEN cannot push commits that change .github/workflows/.
+on:
+  schedule:
+    - cron: "0 21 * * 0" # Monday 06:00 JST
+  workflow_dispatch:
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    # Off until the repository variable is set, so other forks do not fail every week.
+    if: vars.UPSTREAM_SYNC == 'true'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.SYNC_PAT }}
+      BRANCH: upstream-sync
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_PAT }}
+
+      - name: Fetch upstream
+        id: upstream
+        run: |
+          git config user.name "upstream-sync"
+          git config user.email "upstream-sync@users.noreply.github.com"
+          git remote add upstream https://github.com/hiroppy/mf-dashboard.git
+          git fetch --quiet upstream main
+          behind=$(git rev-list --count HEAD..upstream/main)
+          echo "behind=$behind" >> "$GITHUB_OUTPUT"
+          echo "main is $behind upstream commit(s) behind"
+
+      - name: Merge upstream into a branch
+        id: merge
+        if: steps.upstream.outputs.behind != '0'
+        run: |
+          git checkout -B "$BRANCH" origin/main
+          if git merge --no-edit -m "Merge upstream hiroppy/mf-dashboard main" upstream/main; then
+            git push --force origin "$BRANCH"
+            echo "clean=true" >> "$GITHUB_OUTPUT"
+          else
+            git merge --abort
+            echo "clean=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the pull request
+        if: steps.merge.outputs.clean == 'true'
+        run: |
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "Sync upstream hiroppy/mf-dashboard" \
+              --body "Automated merge of upstream main (${{ steps.upstream.outputs.behind }} new commits). Review, check CI, then merge. Nothing is redeployed automatically."
+          fi
+
+      - name: Report conflicts
+        if: steps.merge.outputs.clean == 'false'
+        run: |
+          title="Upstream sync needs a manual merge"
+          if [ -z "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
+            {
+              echo "Merging upstream main conflicts with local changes (most likely translated strings)."
+              echo
+              echo "Resolve locally: \`git fetch upstream && git merge upstream/main\` (enable \`git config rerere.enabled true\` first)."
+              echo
+              echo "New upstream commits:"
+              git log --oneline HEAD..upstream/main | head -40 | sed 's/^/- /'
+            } > body.md
+            gh issue create --title "$title" --body-file body.md
+          fi

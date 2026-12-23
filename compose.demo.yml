@@ -1,0 +1,10 @@
+# Dashboard with made-up data, no crawler. Run: docker compose -f compose.demo.yml up -d --build
+services:
+  mf-dashboard-demo:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile.demo
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${DEMO_BIND:-127.0.0.1}:${DEMO_PORT:-3100}:80"
+    restart: unless-stopped

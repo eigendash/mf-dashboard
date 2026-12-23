@@ -2,6 +2,9 @@ node_modules/
 dist/
 *.log
 .env
+.env.*
+!.env.example
+!.env.lan.example
 *.tsbuildinfo
 
 next-env.d.ts

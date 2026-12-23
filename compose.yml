@@ -42,6 +42,7 @@ services:
     environment:
       AI_CHAT_PRESETS: ${AI_CHAT_PRESETS:-}
       AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_PROVIDER: ${AI_PROVIDER:-}
       CRAWLER_URL: http://crawler:8766
@@ -75,6 +76,7 @@ services:
     shm_size: "1gb"
     environment:
       AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_PROVIDER: ${AI_PROVIDER:-}
       AUTH_STATE_PATH: /app/crawler-state/auth-state.json
