@@ -388,7 +388,7 @@ function LastUpdatedAt({ lastScrapedAt }: LastUpdatedAtProps) {
 
   return (
     <time
-      className="mr-1 shrink-0 whitespace-nowrap text-xs text-muted-foreground"
+      className="mr-1 hidden shrink-0 whitespace-nowrap text-xs text-muted-foreground sm:block"
       dateTime={lastScrapedAt ?? undefined}
     >
       Synced {formattedLastScrapedAt}

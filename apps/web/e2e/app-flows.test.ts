@@ -293,7 +293,7 @@ test.describe("App flows", () => {
     await page.getByRole("link", { name: /^SMBC Bank / }).click();
     await expectLocation(page, "/accounts/demo_000001");
     await expectHeading(page, "SMBC Bank");
-    await expect(page.getByText("Savings").first()).toBeVisible();
+    await expect(page.getByRole("main").getByText("Savings").first()).toBeVisible();
     await expect(page.getByText("Transactions").first()).toBeVisible();
 
     await page.goto("/accounts");
