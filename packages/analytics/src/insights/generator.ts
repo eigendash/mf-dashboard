@@ -75,7 +75,8 @@ Category, account and product names in the data are Japanese. Translate category
 - direction and primaryFactor
 - Forecast months until the 6-month goal, if it applies
 - Liquid assets as a share of total assets, and what that means
-- Monthly asset growth rate and its yearly equivalent
+- Monthly asset growth rate and its yearly equivalent. growth.monthlyGrowthRate and growth.projectedAnnualRate are fractions: 0.012 means 1.2%
+- growth.newlyLinkedAssets is money that was already there when an account was linked. It is left out of the growth rate; never call it growth, saving or income, and do not read the jump it leaves in the asset history as a gain
 - Projected assets in 1, 3 and 5 years
 
 ### Investments

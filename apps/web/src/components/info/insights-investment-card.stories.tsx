@@ -33,7 +33,7 @@ const baseMetrics = {
     diversificationScore: 65,
   },
   spending: { monthlyAverage: 0, byCategory: {}, topCategories: [], anomalies: [] },
-  growth: { monthlyGrowthRate: 0, projectedAnnualRate: 0, projections: [] },
+  growth: { monthlyGrowthRate: 0, newlyLinkedAssets: 0, projectedAnnualRate: 0, projections: [] },
   balance: { monthlyIncome: 0, monthlyExpense: 0, savingsRate: 0, trend: [] },
   liability: { totalLiabilities: 0, byCategory: [], debtToAssetRatio: 0 },
   healthScore: { totalScore: 0, categories: [] },

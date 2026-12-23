@@ -23,6 +23,11 @@ const config: StorybookConfig = {
       resolve: {
         ...config.resolve,
         alias: Object.assign({}, baseAlias, {
+          // Pure code without a database, so stories can use the real module. It must come first.
+          "@mf-dashboard/db/shared/asset-history-events": join(
+            __dirname,
+            "../../../packages/db/src/shared/asset-history-events.ts",
+          ),
           "@mf-dashboard/db": join(__dirname, "../__mocks__/@mf-dashboard/db.ts"),
         }),
       },

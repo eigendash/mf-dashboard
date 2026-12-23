@@ -9,10 +9,11 @@ import { getDb, type Db, schema } from "../index";
 import {
   getHoldingsWithLatestValues,
   getTransactions,
-  getAssetHistory,
+  getAssetHistoryWithCategories,
   getLatestTotalAssets,
   getAssetBreakdownByCategory,
 } from "../index";
+import { type AssetHistoryDay, findNewlyRecordedAssets } from "../shared/asset-history-events";
 import { resolveGroupId } from "../shared/group-filter";
 
 // ============================================================================
@@ -45,7 +46,10 @@ export interface AnalyticsMetrics {
     anomalies: Array<{ category: string; amount: number; deviation: number }>;
   };
   growth: {
+    /** A fraction: 0.01 is 1% a month. Accounts linked during the period are left out. */
     monthlyGrowthRate: number;
+    /** What accounts linked during the period were worth when they first appeared. */
+    newlyLinkedAssets: number;
     projectedAnnualRate: number;
     projections: Array<{ years: number; amount: number }>;
   };
@@ -132,11 +136,7 @@ interface CollectedData {
     amount: number;
     type: string;
   }>;
-  assetHistory: Array<{
-    date: string;
-    totalAssets: number;
-    change: number;
-  }>;
+  assetHistory: AssetHistoryDay[];
 }
 
 async function collectData(groupId: string, db: Db): Promise<CollectedData> {
@@ -144,7 +144,7 @@ async function collectData(groupId: string, db: Db): Promise<CollectedData> {
 
   const holdingsRaw = await getHoldingsWithLatestValues(groupId, db);
   const transactionsRaw = await getTransactions({ groupId }, db);
-  const assetHistoryRaw = await getAssetHistory({ groupId }, db);
+  const assetHistoryRaw = await getAssetHistoryWithCategories({ groupId }, db);
   const totalAssets = (await getLatestTotalAssets(groupId, db)) ?? 0;
   const categoryBreakdown = await getAssetBreakdownByCategory(groupId, db);
 
@@ -181,13 +181,7 @@ async function collectData(groupId: string, db: Db): Promise<CollectedData> {
       type: t.type,
     }));
 
-  const assetHistory = assetHistoryRaw
-    .filter((h) => h.date >= dateThreshold)
-    .map((h) => ({
-      date: h.date,
-      totalAssets: h.totalAssets,
-      change: h.change,
-    }));
+  const assetHistory = assetHistoryRaw.toSorted((a, b) => a.date.localeCompare(b.date));
 
   return { totalAssets, liquidAssets, holdings, liabilities, transactions, assetHistory };
 }
@@ -390,60 +384,61 @@ function calculateLiability(data: CollectedData): AnalyticsMetrics["liability"] 
   return { totalLiabilities, byCategory, debtToAssetRatio };
 }
 
-function calculateGrowth(data: CollectedData): AnalyticsMetrics["growth"] {
-  const { assetHistory, totalAssets } = data;
+/**
+ * Average growth of total assets since `since`. Linking an account adds money that was already
+ * there, so a day that records one is compared without the new categories.
+ */
+export function calculateGrowth(
+  history: readonly AssetHistoryDay[],
+  totalAssets: number,
+  since: string,
+): AnalyticsMetrics["growth"] {
   const years = [1, 3, 5];
+  const flat = (newlyLinkedAssets: number) => ({
+    monthlyGrowthRate: 0,
+    newlyLinkedAssets,
+    projectedAnnualRate: 0,
+    projections: years.map((y) => ({ years: y, amount: totalAssets })),
+  });
 
-  if (assetHistory.length < 2) {
-    return {
-      monthlyGrowthRate: 0,
-      projectedAnnualRate: 0,
-      projections: years.map((y) => ({ years: y, amount: totalAssets })),
-    };
-  }
+  const period = history.filter(({ date }) => date >= since);
+  if (period.length < 2) return flat(0);
 
-  const sortedHistory = [...assetHistory].sort((a, b) => a.date.localeCompare(b.date));
-  const first = sortedHistory[0];
-  const last = sortedHistory[sortedHistory.length - 1];
+  // The whole history decides what is new, so a category from before the period is not.
+  const linked = new Map(
+    findNewlyRecordedAssets(history)
+      .filter(({ date }) => date > period[0].date)
+      .map(({ date, amount }) => [date, amount]),
+  );
+  const newlyLinkedAssets = [...linked.values()].reduce((sum, amount) => sum + amount, 0);
 
-  if (first.totalAssets <= 0) {
-    return {
-      monthlyGrowthRate: 0,
-      projectedAnnualRate: 0,
-      projections: years.map((y) => ({ years: y, amount: totalAssets })),
-    };
-  }
-
-  const startDate = parseIsoDateKey(first.date);
-  const endDate = parseIsoDateKey(last.date);
+  const startDate = parseIsoDateKey(period[0].date);
+  const endDate = parseIsoDateKey(period[period.length - 1].date);
   const monthsDiff = (endDate.year - startDate.year) * 12 + (endDate.month - startDate.month);
+  if (monthsDiff <= 0) return flat(newlyLinkedAssets);
 
-  if (monthsDiff <= 0) {
-    return {
-      monthlyGrowthRate: 0,
-      projectedAnnualRate: 0,
-      projections: years.map((y) => ({ years: y, amount: totalAssets })),
-    };
+  let factor = 1;
+  let start = period[0].totalAssets;
+  for (const day of period) {
+    const amount = linked.get(day.date);
+    if (amount === undefined) continue;
+    if (start <= 0) return flat(newlyLinkedAssets);
+    // Close the stretch before the link without the new money, then start again with it.
+    factor *= (day.totalAssets - amount) / start;
+    start = day.totalAssets;
   }
+  if (start <= 0) return flat(newlyLinkedAssets);
+  factor *= period[period.length - 1].totalAssets / start;
+  if (factor <= 0) return flat(newlyLinkedAssets);
 
-  const monthlyGrowthRate =
-    Math.round((Math.pow(last.totalAssets / first.totalAssets, 1 / monthsDiff) - 1) * 10000) /
-    10000;
-
-  if (Math.abs(monthlyGrowthRate) < 0.0001) {
-    return {
-      monthlyGrowthRate: 0,
-      projectedAnnualRate: 0,
-      projections: years.map((y) => ({ years: y, amount: totalAssets })),
-    };
-  }
+  const monthlyGrowthRate = Math.round((Math.pow(factor, 1 / monthsDiff) - 1) * 10000) / 10000;
+  if (Math.abs(monthlyGrowthRate) < 0.0001) return flat(newlyLinkedAssets);
 
   const annualRate = Math.pow(1 + monthlyGrowthRate, 12) - 1;
-  const projectedAnnualRate = Math.round(annualRate * 1000) / 1000;
-
   return {
     monthlyGrowthRate,
-    projectedAnnualRate,
+    newlyLinkedAssets,
+    projectedAnnualRate: Math.round(annualRate * 1000) / 1000,
     projections: years.map((y) => ({
       years: y,
       amount: Math.round(totalAssets * Math.pow(1 + annualRate, y)),
@@ -572,7 +567,7 @@ function computeMetrics(data: CollectedData): AnalyticsMetrics {
   const savings = calculateSavings(data);
   const investment = calculateInvestment(data);
   const spending = calculateSpending(data);
-  const growth = calculateGrowth(data);
+  const growth = calculateGrowth(data.assetHistory, data.totalAssets, getDateThreshold());
   const balance = calculateBalance(data);
   const liability = calculateLiability(data);
   const healthScore = calculateHealthScore({

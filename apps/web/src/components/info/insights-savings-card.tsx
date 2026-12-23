@@ -63,7 +63,7 @@ export function InsightsSavingsCard({ metrics, insights }: InsightsSavingsCardPr
           <div>
             <MetricLabel
               title="Monthly Growth Rate"
-              description="Month-over-month change in total assets."
+              description="Average monthly change in total assets over the last 12 months. Accounts linked in that time are not counted as growth."
             />
             <div className={`text-xl font-semibold ${growthColor}`}>
               {formatPercent(metrics.growth.monthlyGrowthRate * 100)}

@@ -19,7 +19,7 @@ const MIN_SHARE_EXPLAINED = 0.5;
 /**
  * Days when a listed asset category appears for the first time and lifts the total with it. That
  * is what linking an account looks like. Buying funds with cash is not reported, because the total
- * barely moves. `data` is daily and oldest first.
+ * barely moves. `data` is oldest first.
  */
 export function findNewlyRecordedAssets(data: readonly AssetHistoryDay[]): NewlyRecordedAssets[] {
   const events: NewlyRecordedAssets[] = [];

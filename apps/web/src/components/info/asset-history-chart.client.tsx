@@ -1,5 +1,6 @@
 "use client";
 
+import { findNewlyRecordedAssets } from "@mf-dashboard/db/shared/asset-history-events";
 import { LineChart as LineChartIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
@@ -13,7 +14,6 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { sortByAmountDescending } from "../../lib/amount-order";
-import { findNewlyRecordedAssets } from "../../lib/asset-history-events";
 import {
   CHART_INITIAL_DIMENSION,
   CHART_PERIOD_OPTIONS,

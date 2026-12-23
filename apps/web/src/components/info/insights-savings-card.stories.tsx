@@ -32,6 +32,7 @@ const baseMetrics = {
   },
   growth: {
     monthlyGrowthRate: 0.029,
+    newlyLinkedAssets: 0,
     projectedAnnualRate: 0.403,
     projections: [],
   },
@@ -72,7 +73,12 @@ export const NegativeGrowth: Story = {
   args: {
     metrics: {
       ...baseMetrics,
-      growth: { monthlyGrowthRate: -0.015, projectedAnnualRate: -0.165, projections: [] },
+      growth: {
+        monthlyGrowthRate: -0.015,
+        newlyLinkedAssets: 0,
+        projectedAnnualRate: -0.165,
+        projections: [],
+      },
     },
     insights: null,
   },

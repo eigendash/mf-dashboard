@@ -26,6 +26,7 @@
     "./queries/holding": "./src/queries/holding.ts",
     "./queries/read-only-query": "./src/queries/read-only-query.ts",
     "./queries/transaction": "./src/queries/transaction.ts",
+    "./shared/asset-history-events": "./src/shared/asset-history-events.ts",
     "./shared/transfer": "./src/shared/transfer.ts",
     "./types": "./src/types.ts",
     "./utils": "./src/utils.ts",

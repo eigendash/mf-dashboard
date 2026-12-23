@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { AnalyticsMetrics } from "./analytics";
 import {
   calculateEmergencyFundMonths,
+  calculateGrowth,
   calculateHealthScore,
   isInvestmentCategory,
   isLiquidAssetCategory,
@@ -44,6 +45,7 @@ function createMockMetrics(
     },
     growth: {
       monthlyGrowthRate: 0.01,
+      newlyLinkedAssets: 0,
       projectedAnnualRate: 0.127,
       projections: [],
       ...overrides.growth,
@@ -271,5 +273,74 @@ describe("calculateEmergencyFundMonths", () => {
 
   it("is zero without expenses to compare with", () => {
     expect(calculateEmergencyFundMonths(100000, [], 0)).toBe(0);
+  });
+});
+
+describe("calculateGrowth", () => {
+  const day = (date: string, categories: Record<string, number>) => ({
+    date,
+    categories,
+    totalAssets: Object.values(categories).reduce((sum, value) => sum + value, 0),
+  });
+
+  it("averages plain growth over the months", () => {
+    const growth = calculateGrowth(
+      [day("2025-01-31", { cash: 1000 }), day("2025-03-31", { cash: 1210 })],
+      1210,
+      "2025-01-01",
+    );
+    expect(growth.monthlyGrowthRate).toBeCloseTo(0.1);
+    expect(growth.newlyLinkedAssets).toBe(0);
+  });
+
+  it("does not count a newly linked account as growth", () => {
+    const growth = calculateGrowth(
+      [
+        day("2025-01-31", { cash: 1000, funds: 0 }),
+        day("2025-02-28", { cash: 1000, funds: 500 }),
+        day("2025-03-31", { cash: 1000, funds: 500 }),
+      ],
+      1500,
+      "2025-01-01",
+    );
+    expect(growth).toEqual({
+      monthlyGrowthRate: 0,
+      newlyLinkedAssets: 500,
+      projectedAnnualRate: 0,
+      projections: [1, 3, 5].map((years) => ({ years, amount: 1500 })),
+    });
+  });
+
+  it("keeps growth before and after the link", () => {
+    const growth = calculateGrowth(
+      [
+        day("2025-01-31", { cash: 1000 }),
+        day("2025-02-28", { cash: 1100, funds: 1100 }),
+        day("2025-03-31", { cash: 1210, funds: 1210 }),
+      ],
+      2420,
+      "2025-01-01",
+    );
+    expect(growth.monthlyGrowthRate).toBeCloseTo(0.1);
+  });
+
+  it("ignores accounts linked before the period and handles missing history", () => {
+    const history = [
+      day("2024-01-31", { cash: 1000 }),
+      day("2024-02-28", { cash: 1000, funds: 1000 }),
+      day("2025-01-31", { cash: 1000, funds: 1000 }),
+      day("2025-02-28", { cash: 1000, funds: 1020 }),
+    ];
+    const growth = calculateGrowth(history, 2020, "2025-01-01");
+    expect(growth.monthlyGrowthRate).toBeCloseTo(0.01);
+    expect(growth.newlyLinkedAssets).toBe(0);
+    expect(calculateGrowth([], 0, "2025-01-01").monthlyGrowthRate).toBe(0);
+    expect(
+      calculateGrowth(
+        [day("2025-01-31", { cash: 0 }), day("2025-02-28", { cash: 10 })],
+        10,
+        "2025-01-01",
+      ).monthlyGrowthRate,
+    ).toBe(0);
   });
 });
