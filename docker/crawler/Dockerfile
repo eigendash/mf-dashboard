@@ -28,6 +28,12 @@ RUN arch="$(dpkg --print-architecture)" \
     && install -m 0755 /tmp/supercronic /usr/local/bin/supercronic \
     && rm -f /tmp/supercronic
 
+# Optional: categorise transactions with the owner's own Claude plan. Empty leaves it out (about 200 MB).
+ARG CLAUDE_CODE_VERSION=
+RUN if [ -n "${CLAUDE_CODE_VERSION}" ]; then \
+      npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" && claude --version; \
+    fi
+
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/crawler/package.json ./apps/crawler/
 COPY packages/db/package.json ./packages/db/

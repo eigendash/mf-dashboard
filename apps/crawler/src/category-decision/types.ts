@@ -9,6 +9,8 @@ export interface CategoryRuleConfig {
 export interface ReclassifiedCategory {
   category: string;
   subCategory: string;
+  /** Often right already, so only a rule may change it, never the model. */
+  rulesOnly?: boolean;
 }
 
 export interface CategoryDecisionConfig {
@@ -16,6 +18,8 @@ export interface CategoryDecisionConfig {
     enabled?: boolean;
     maxPerRun?: number;
     minConfidence?: number;
+    /** Offer the model only categories that a rule uses, not every one in Money Forward. */
+    onlyRuleCategories?: boolean;
   };
   reclassify?: ReclassifiedCategory[];
   rules?: CategoryRuleConfig[];
@@ -26,6 +30,7 @@ export interface NormalizedCategoryDecisionConfig {
     enabled: boolean;
     maxPerRun: number;
     minConfidence: number;
+    onlyRuleCategories?: boolean;
   };
   /** Treated like 未分類. Empty unless set in the file. */
   reclassify?: ReclassifiedCategory[];

@@ -129,11 +129,20 @@ export class CategoryDecisionEngine {
     if (ruleDecision) return ruleDecision;
 
     if (!this.#config.llm.enabled || !this.#llmDecider) return null;
+    // Income descriptions are mostly people and employers, not shops.
+    if (transaction.type !== "expense") return null;
+    const isRulesOnly = this.#config.reclassify?.some(
+      ({ category, subCategory, rulesOnly }) =>
+        rulesOnly && transaction.category === category && transaction.subCategory === subCategory,
+    );
+    if (isRulesOnly) return null;
     if (this.#usage.llmCallsUsed >= this.#config.llm.maxPerRun) return null;
 
     try {
-      const llmCandidates = this.#candidates.filter((candidate) =>
-        candidateTypeMatches(candidate, transaction),
+      const llmCandidates = this.#candidates.filter(
+        (candidate) =>
+          candidateTypeMatches(candidate, transaction) &&
+          (!this.#config.llm.onlyRuleCategories || this.#isUsedByRule(candidate)),
       );
       if (llmCandidates.length === 0) return null;
 
@@ -150,6 +159,13 @@ export class CategoryDecisionEngine {
       this.#warn("LLM category decision failed (code: LLM_REQUEST_FAILED).");
       return null;
     }
+  }
+
+  #isUsedByRule(candidate: CategoryCandidate): boolean {
+    return this.#config.rules.some(
+      ({ category, subCategory }) =>
+        category === candidate.largeCategoryName && subCategory === candidate.middleCategoryName,
+    );
   }
 
   #decideByRule(transaction: TransactionForCategorization): ResolvedCategoryDecision | null {

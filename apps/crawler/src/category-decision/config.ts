@@ -69,7 +69,10 @@ function parseReclassify(
   return value.flatMap((item) => {
     const category = isRecord(item) ? parseOptionalNonEmptyString(item.category) : undefined;
     const subCategory = isRecord(item) ? parseOptionalNonEmptyString(item.subCategory) : undefined;
-    if (category && subCategory) return [{ category, subCategory }];
+    if (category && subCategory) {
+      const rulesOnly = isRecord(item) && item.rulesOnly === true;
+      return [{ category, subCategory, ...(rulesOnly ? { rulesOnly } : {}) }];
+    }
     warn("Invalid reclassify entry ignored: category and subCategory must be non-empty strings");
     return [];
   });
@@ -96,6 +99,7 @@ function normalizeCategoryDecisionConfig(
       enabled: rawConfig.llm?.enabled === true,
       maxPerRun: positiveNumberOrDefault(rawConfig.llm?.maxPerRun, DEFAULT_MAX_PER_RUN),
       minConfidence: confidenceOrDefault(rawConfig.llm?.minConfidence, DEFAULT_MIN_CONFIDENCE),
+      ...(rawConfig.llm?.onlyRuleCategories === true ? { onlyRuleCategories: true } : {}),
     },
     rules: parseRules(rawConfig.rules, warn),
   };

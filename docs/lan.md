@@ -135,7 +135,16 @@ The crawler can correct new entries by part of the text. Create `data/category-r
 
 - **This writes to your Money Forward account.** Only new entries that are uncategorised or listed in `reclassify` change.
 - A rule's category must exist in Money Forward. The first matching rule wins.
-- `"llm": { "enabled": true }` lets the configured model choose for entries no rule matches, up to `maxPerRun` a run.
+- `"llm": { "enabled": true }` lets the configured model choose for entries no rule matches, up to `maxPerRun` a run (default 5).
+  It sees expenses only. Each request holds the date, amount, description and the category list.
+- `"onlyRuleCategories": true` inside `llm` offers the model only categories that a rule uses.
+- `"rulesOnly": true` on a `reclassify` entry keeps the model away from a category that is often right already.
+- To use a different model from insights and chat, set `CATEGORY_AI_PROVIDER`, `CATEGORY_AI_MODEL` and
+  `CATEGORY_AI_API_KEY` in `.env`, for example `anthropic` and `claude-haiku-5-5`. It never falls back to `AI_*`.
+- To use your own Claude plan (Pro or higher) instead of an API key, run `claude setup-token` on a computer with a
+  browser, then `./scripts/lan-set-claude-token.sh` on the server and `docker compose up -d --build`. The crawler then
+  runs Claude Code with web search as its only tool, so shop names are also sent to a search engine. It counts towards
+  the plan's usage limits, and the token lasts one year. `minConfidence` of 0.7 is a good start.
 - A wallet top-up (such as Rakuten Pay's auto charge) names no shop, so no rule can tell what it paid for.
 
 ## Demo

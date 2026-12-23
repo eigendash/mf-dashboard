@@ -79,6 +79,9 @@ services:
       AI_BASE_URL: ${AI_BASE_URL:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_PROVIDER: ${AI_PROVIDER:-}
+      CATEGORY_AI_PROVIDER: ${CATEGORY_AI_PROVIDER:-}
+      CATEGORY_AI_MODEL: ${CATEGORY_AI_MODEL:-}
+      CATEGORY_AI_API_KEY: ${CATEGORY_AI_API_KEY:-}
       AUTH_STATE_PATH: /app/crawler-state/auth-state.json
       CLEANUP_GROUPS: ${CLEANUP_GROUPS:-}
       CRAWLER_HOST: 0.0.0.0

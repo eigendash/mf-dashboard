@@ -35,6 +35,20 @@ describe("loadCategoryDecisionConfig", () => {
     expect(warn).toHaveBeenCalledOnce();
   });
 
+  test("rulesOnlyとonlyRuleCategoriesを読み込む", async () => {
+    const configPath = join(tempDir, "category-rules.json");
+    const entry = { category: "趣味・娯楽", subCategory: "旅行", rulesOnly: true };
+    await writeFile(
+      configPath,
+      JSON.stringify({ reclassify: [entry], llm: { enabled: true, onlyRuleCategories: true } }),
+    );
+
+    const { config } = await loadCategoryDecisionConfig(configPath);
+
+    expect(config?.reclassify).toEqual([entry]);
+    expect(config?.llm).toMatchObject({ enabled: true, onlyRuleCategories: true });
+  });
+
   test("設定ファイルが存在する場合はLLM defaultを補完して読み込む", async () => {
     const configPath = join(tempDir, "category-rules.json");
     await writeFile(

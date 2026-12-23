@@ -226,6 +226,35 @@ describe("CategoryDecisionEngine", () => {
     });
   });
 
+  test("onlyRuleCategoriesでは固定ルールで使うカテゴリだけをLLMへ渡す", async () => {
+    const llmDecider = vi.fn<LLMCategoryDecider>().mockResolvedValue(null);
+    const config: NormalizedCategoryDecisionConfig = {
+      llm: { enabled: true, maxPerRun: 5, minConfidence: 0.65, onlyRuleCategories: true },
+      rules: [{ descriptionContains: "Shop B", category: "食費", subCategory: "食料品" }],
+    };
+    const engine = new CategoryDecisionEngine({ config, candidates, llmDecider });
+
+    await engine.decideMany([tx({ description: "Shop A" })]);
+
+    expect(llmDecider.mock.calls[0]?.[1]).toEqual([candidates[0]]);
+  });
+
+  test.each([
+    ["収入", { type: "income" as const }],
+    ["rulesOnlyのカテゴリ", { category: "趣味・娯楽", subCategory: "旅行" }],
+  ])("%sはLLMへ渡さない", async (_name, overrides) => {
+    const llmDecider = vi.fn<LLMCategoryDecider>();
+    const config: NormalizedCategoryDecisionConfig = {
+      llm: { enabled: true, maxPerRun: 5, minConfidence: 0.65 },
+      reclassify: [{ category: "趣味・娯楽", subCategory: "旅行", rulesOnly: true }],
+      rules: [],
+    };
+    const engine = new CategoryDecisionEngine({ config, candidates, llmDecider });
+
+    expect(await engine.decideMany([tx(overrides)])).toEqual([]);
+    expect(llmDecider).not.toHaveBeenCalled();
+  });
+
   test("LLMが候補にないカテゴリIDを返した場合は採用しない", async () => {
     const warn = vi.fn<(...args: unknown[]) => void>();
     const llmDecider = vi.fn<LLMCategoryDecider>().mockResolvedValue({

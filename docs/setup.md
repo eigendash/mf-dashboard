@@ -351,6 +351,9 @@ cp data/category-rules.example.json data/category-rules.json
 固定ルールに一致しなかった取引だけをLLMで推論する場合は、`llm.enabled`を`true`へ変更し、`.env`に`AI_PROVIDER`、`AI_MODEL`、`AI_API_KEY`を設定する。
 
 - Money Forward MEから取得した候補カテゴリの中から選択し、カテゴリIDは生成しない
+- 対象は支出のみ。収入は推論しない
+- `llm.onlyRuleCategories`を`true`にすると、固定ルールで使うカテゴリだけを候補にする
+- `CATEGORY_AI_PROVIDER`、`CATEGORY_AI_MODEL`、`CATEGORY_AI_API_KEY`を設定すると、カテゴリ推論だけ別のモデルを使う
 - 1回の実行件数は`llm.maxPerRun`で制限する。既定値は`5`
 - 推論結果の確信度が`llm.minConfidence`未満の場合は反映しない。既定値は`0.65`
 - 取引の日付、種別、金額、内容、候補カテゴリのIDと名称を外部プロバイダーへ送信する

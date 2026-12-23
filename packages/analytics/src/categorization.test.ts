@@ -1,7 +1,8 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { generateCategoryDecisionWithLLM } from "./categorization.js";
-import { isLLMEnabled } from "./config.js";
+import { generateWithClaudeCode } from "./claude-code.js";
+import { getSettings, isLLMEnabled } from "./config.js";
 
 vi.mock("ai", () => ({
   generateText: vi.fn<() => Promise<unknown>>(),
@@ -10,7 +11,13 @@ vi.mock("ai", () => ({
   },
 }));
 
+vi.mock("./claude-code.js", () => ({
+  generateWithClaudeCode: vi.fn<() => Promise<unknown>>(),
+}));
+
 vi.mock("./config.js", () => ({
+  CLAUDE_CODE_PROVIDER: "claude-code",
+  getSettings: vi.fn<() => unknown>(() => ({ provider: "openai" })),
   getModel: vi.fn<() => string>(() => "mock-model"),
   isLLMEnabled: vi.fn<() => boolean>(),
 }));
@@ -51,6 +58,30 @@ describe("generateCategoryDecisionWithLLM", () => {
     const result = await generateCategoryDecisionWithLLM({ transaction, candidates });
 
     expect(result).toBeNull();
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  test("claude-codeの場合はClaude Codeだけを呼ぶ", async () => {
+    vi.mocked(getSettings).mockReturnValueOnce({
+      provider: "claude-code",
+      model: "claude-haiku-5-5",
+      apiKey: "test-token",
+      baseURL: undefined,
+    });
+    const decision = {
+      largeCategoryId: "11",
+      middleCategoryId: "41",
+      confidence: 0.9,
+      reason: "grocery store",
+    };
+    vi.mocked(generateWithClaudeCode).mockResolvedValue(decision);
+
+    const result = await generateCategoryDecisionWithLLM({ transaction, candidates });
+
+    expect(result).toEqual({ source: "llm", ...decision });
+    expect(generateWithClaudeCode).toHaveBeenCalledWith(
+      expect.objectContaining({ token: "test-token", model: "claude-haiku-5-5" }),
+    );
     expect(generateText).not.toHaveBeenCalled();
   });
 

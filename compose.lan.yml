@@ -10,6 +10,8 @@ x-crawler-image: &crawler-image
   build:
     context: .
     dockerfile: docker/crawler/Dockerfile
+    args:
+      CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-}
 
 services:
   migrate:
@@ -68,6 +70,11 @@ services:
       AI_MODEL: ${AI_MODEL:-}
       AI_BASE_URL: ${AI_BASE_URL:-}
       AI_API_KEY: ${AI_API_KEY:-}
+      # Optional separate model for categorising transactions.
+      CATEGORY_AI_PROVIDER: ${CATEGORY_AI_PROVIDER:-}
+      CATEGORY_AI_MODEL: ${CATEGORY_AI_MODEL:-}
+      CATEGORY_AI_API_KEY: ${CATEGORY_AI_API_KEY:-}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
     secrets:
       - mf_username
       - mf_password
