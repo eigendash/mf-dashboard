@@ -14,7 +14,7 @@ vi.mock("./credentials.js", () => ({
   getOTP: vi.fn<() => Promise<string>>(),
 }));
 
-import { login } from "./login.js";
+import { handleEmailOtp, login } from "./login.js";
 
 function createPage(
   finalUrl: string,
@@ -59,7 +59,8 @@ function createPage(
     waitForTimeout: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     waitForURL: vi.fn<(matcher: unknown) => Promise<void>>((matcher) => {
       if (typeof matcher === "function") {
-        return Promise.reject(new Error("URL did not change"));
+        const matches = (matcher as (url: URL) => boolean)(new URL(currentUrl));
+        return matches ? Promise.resolve() : Promise.reject(new Error("URL did not change"));
       }
       if (typeof matcher === "string") {
         currentUrl = finalUrl;
@@ -114,5 +115,32 @@ describe("login", () => {
 
     await expect(login(page)).rejects.toThrow("Login failed");
     expect(log).not.toHaveBeenCalledWith("Login successful!");
+  });
+});
+
+describe("login (password submission)", () => {
+  test("fails clearly when Money Forward stays on the password page", async () => {
+    getCredentials.mockResolvedValue({ username: "user-a@example.com", password: "wrong" });
+    const page = createPage(mfUrls.auth.password);
+    // Make the page report that it never leaves the password URL.
+    (page.waitForURL as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error("Timeout"),
+    );
+
+    await expect(login(page)).rejects.toThrow("did not accept the password");
+  });
+});
+
+describe("handleEmailOtp", () => {
+  test("fails with instructions when there is no terminal to type the code into", async () => {
+    const original = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
+    Object.defineProperty(process.stdin, "isTTY", { value: false, configurable: true });
+    try {
+      const page = createPage("https://id.moneyforward.com/email_otp");
+      await expect(handleEmailOtp(page)).rejects.toThrow("lan-mf-login.sh");
+    } finally {
+      if (original) Object.defineProperty(process.stdin, "isTTY", original);
+      else delete (process.stdin as { isTTY?: boolean }).isTTY;
+    }
   });
 });

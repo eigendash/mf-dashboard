@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { chmod, mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { BrowserContext } from "playwright";
 import { debug } from "../logger.js";
@@ -31,5 +31,7 @@ export async function saveAuthState(context: BrowserContext): Promise<void> {
   const authStatePath = getAuthStatePath();
   await mkdir(path.dirname(authStatePath), { recursive: true });
   await context.storageState({ path: authStatePath });
+  // The file holds live session cookies: owner-only.
+  await chmod(authStatePath, 0o600);
   debug(`Auth state saved to ${authStatePath}`);
 }

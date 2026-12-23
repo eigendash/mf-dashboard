@@ -1,6 +1,10 @@
 import { desc, eq, and, gte, sql, inArray, or } from "drizzle-orm";
 import { getDb, type Db, schema } from "../index";
-import { resolveGroupId, getAccountIdsForGroup } from "../shared/group-filter";
+import {
+  buildGroupAccountCondition,
+  getAccountIdsForGroup,
+  resolveGroupId,
+} from "../shared/group-filter";
 import { transformTransferToIncome } from "../shared/transfer";
 
 export async function getTransactions(
@@ -40,10 +44,10 @@ export async function getTransactions(
       and(
         options?.includeTransferTargetAccounts
           ? or(
-              inArray(schema.transactions.accountId, accountIds),
+              buildGroupAccountCondition(accountIds, groupId),
               inArray(schema.transactions.transferTargetAccountId, accountIds),
             )
-          : inArray(schema.transactions.accountId, accountIds),
+          : buildGroupAccountCondition(accountIds, groupId),
         options?.startDate ? gte(schema.transactions.date, options.startDate) : undefined,
       ),
     )
@@ -93,7 +97,7 @@ export async function getTransactionsByMonth(
       and(
         gte(schema.transactions.date, startDate),
         sql`${schema.transactions.date} <= ${endDate}`,
-        inArray(schema.transactions.accountId, accountIds),
+        buildGroupAccountCondition(accountIds, groupId),
       ),
     )
     .orderBy(desc(schema.transactions.date))

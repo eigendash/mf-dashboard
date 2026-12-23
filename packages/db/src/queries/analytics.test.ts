@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import type { AnalyticsMetrics } from "./analytics";
-import { calculateHealthScore, isInvestmentCategory, isLiquidAssetCategory } from "./analytics";
+import {
+  calculateEmergencyFundMonths,
+  calculateHealthScore,
+  isInvestmentCategory,
+  isLiquidAssetCategory,
+} from "./analytics";
 
 type FullMetrics = Omit<AnalyticsMetrics, "healthScore">;
 
@@ -249,5 +254,22 @@ describe("isInvestmentCategory", () => {
   it("does not classify empty or whitespace-only strings as investment", () => {
     expect(isInvestmentCategory("")).toBe(false);
     expect(isInvestmentCategory("   ")).toBe(false);
+  });
+});
+
+describe("calculateEmergencyFundMonths", () => {
+  const card = { category: "クレジットカード利用残高", amount: 400000 };
+
+  it("subtracts card balances but not loans", () => {
+    const loan = { category: "住宅ローン", amount: 9000000 };
+    expect(calculateEmergencyFundMonths(1000000, [card, loan], 200000)).toBe(3);
+  });
+
+  it("does not go below zero", () => {
+    expect(calculateEmergencyFundMonths(100000, [card], 200000)).toBe(0);
+  });
+
+  it("is zero without expenses to compare with", () => {
+    expect(calculateEmergencyFundMonths(100000, [], 0)).toBe(0);
   });
 });

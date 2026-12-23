@@ -1,7 +1,12 @@
 import { getJstDateParts, getJstYearMonthKey } from "@mf-dashboard/date-utils";
 import { eq, and, like, sql, inArray, or, notInArray } from "drizzle-orm";
 import { getDb, type Db, schema } from "../index";
-import { resolveGroupId, getAccountIdsForGroup } from "../shared/group-filter";
+import {
+  GROUP_NONE_ID,
+  buildGroupAccountCondition,
+  getAccountIdsForGroup,
+  resolveGroupId,
+} from "../shared/group-filter";
 import {
   createNormalTransactionMirrorKeys,
   createTransferMovementKey,
@@ -64,11 +69,12 @@ export function buildOutsideTransferCondition(accountIds: number[]) {
  * グループの収支計算に含めるべきトランザクションの共通条件を構築
  * - グループ内アカウントのトランザクション（通常の収入/支出 + グループ外への振替）
  * - グループ外からグループ内への振替（収入として扱う）
+ * - 「グループ選択なし」の場合は口座を持たない収入/支出も含む
  */
-export function buildGroupTransactionCondition(accountIds: number[]) {
+export function buildGroupTransactionCondition(accountIds: number[], groupId?: string) {
   return or(
     and(
-      inArray(schema.transactions.accountId, accountIds),
+      buildGroupAccountCondition(accountIds, groupId),
       buildIncludedTransactionCondition(accountIds),
     ),
     buildOutsideTransferCondition(accountIds),
@@ -84,8 +90,6 @@ export function buildRegularIncomeSum() {
     else 0
   end)`.as("regular_income");
 }
-
-const GROUP_NONE_ID = "0";
 
 /**
  * 振替の収入/支出分類を判定
@@ -337,7 +341,7 @@ export async function getMonthlySummaries(
       month: sql<string>`MIN(substr(${schema.transactions.date}, 1, 7))`.as("month"),
     })
     .from(schema.transactions)
-    .where(inArray(schema.transactions.accountId, accountIds))
+    .where(buildGroupAccountCondition(accountIds, groupId))
     .get();
 
   if (!oldestResult?.month) return [];
@@ -354,7 +358,7 @@ export async function getMonthlySummaries(
       totalExpense: buildExpenseSum(accountIds),
     })
     .from(schema.transactions)
-    .where(buildGroupTransactionCondition(accountIds))
+    .where(buildGroupTransactionCondition(accountIds, groupId))
     .groupBy(sql`substr(${schema.transactions.date}, 1, 7)`)
     .all();
 
@@ -409,7 +413,7 @@ export async function getAvailableMonths(groupIdParam?: string, db: Db = getDb()
       month: sql<string>`MIN(substr(${schema.transactions.date}, 1, 7))`.as("month"),
     })
     .from(schema.transactions)
-    .where(inArray(schema.transactions.accountId, accountIds))
+    .where(buildGroupAccountCondition(accountIds, groupId))
     .get();
 
   if (!oldestResult?.month) return [];
@@ -443,7 +447,10 @@ export async function getMonthlySummaryByMonth(
     })
     .from(schema.transactions)
     .where(
-      and(like(schema.transactions.date, `${month}%`), buildGroupTransactionCondition(accountIds)),
+      and(
+        like(schema.transactions.date, `${month}%`),
+        buildGroupTransactionCondition(accountIds, groupId),
+      ),
     )
     .get();
 
@@ -504,7 +511,10 @@ export async function getMonthlyCategoryTotals(
     })
     .from(schema.transactions)
     .where(
-      and(like(schema.transactions.date, `${month}%`), buildGroupTransactionCondition(accountIds)),
+      and(
+        like(schema.transactions.date, `${month}%`),
+        buildGroupTransactionCondition(accountIds, groupId),
+      ),
     )
     .groupBy(
       schema.transactions.category,
@@ -610,7 +620,7 @@ export async function getYearToDateSummary(
     .where(
       and(
         like(schema.transactions.date, `${yearPrefix}%`),
-        buildGroupTransactionCondition(accountIds),
+        buildGroupTransactionCondition(accountIds, groupId),
       ),
     )
     .get();

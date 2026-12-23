@@ -23,6 +23,9 @@ vi.spyOn(process, "exit").mockImplementation(() => {
   throw new Error("process.exit called");
 });
 
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { getCredentials, getOTP, _resetOpClient } from "./credentials.js";
 
 describe("credentials", () => {
@@ -96,6 +99,42 @@ describe("credentials", () => {
       mockResolve.mockResolvedValue("");
 
       await expect(getOTP()).rejects.toThrow("OTP の取得に失敗しました");
+    });
+  });
+
+  describe("file-based credentials (MF_SECRETS_DIR)", () => {
+    let dir: string;
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), "mf-secrets-"));
+      process.env.MF_SECRETS_DIR = dir;
+    });
+
+    afterEach(() => {
+      rmSync(dir, { recursive: true, force: true });
+    });
+
+    test("reads username and password from files without calling 1Password", async () => {
+      writeFileSync(join(dir, "mf_username"), "me@example.com\n");
+      writeFileSync(join(dir, "mf_password"), "s3cret pass");
+
+      await expect(getCredentials()).resolves.toEqual({
+        username: "me@example.com",
+        password: "s3cret pass",
+      });
+      expect(mockCreateClient).not.toHaveBeenCalled();
+    });
+
+    test("rejects an empty secret file", async () => {
+      writeFileSync(join(dir, "mf_username"), "me@example.com");
+      writeFileSync(join(dir, "mf_password"), "\n");
+
+      await expect(getCredentials()).rejects.toThrow("mf_password is empty");
+    });
+
+    test("getOTP explains that there is no TOTP source", async () => {
+      await expect(getOTP()).rejects.toThrow("no TOTP source");
+      expect(mockCreateClient).not.toHaveBeenCalled();
     });
   });
 });

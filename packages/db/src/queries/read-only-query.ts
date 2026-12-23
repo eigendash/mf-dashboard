@@ -548,6 +548,7 @@ function createScopedDatabaseSql(databasePath: string, groupId: string): string 
           account_id IN (${accountIds}) OR transfer_target_account_id IN (${accountIds})
         ))
         OR (type <> 'transfer' AND account_id IN (${accountIds}))
+        OR (type <> 'transfer' AND account_id IS NULL AND ${selectedGroup} = ${globalSnapshotGroup})
       )
         AND (
           type <> 'transfer'

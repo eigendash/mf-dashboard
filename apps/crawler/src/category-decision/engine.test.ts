@@ -65,6 +65,39 @@ describe("selectTransactionsForCategorization", () => {
   });
 });
 
+describe("reclassify", () => {
+  const eMoney = { category: "現金・カード", subCategory: "電子マネー" };
+
+  test("指定したカテゴリの新規取引だけを未分類と同じように扱う", () => {
+    const transactions = [
+      tx({ mfId: "e-money", ...eMoney }),
+      tx({ mfId: "atm", category: "現金・カード", subCategory: "ATM引き出し" }),
+      tx({ mfId: "existing", ...eMoney }),
+    ];
+    const select = (reclassify?: (typeof eMoney)[]) =>
+      selectTransactionsForCategorization(transactions, new Set(["existing"]), reclassify).map(
+        ({ mfId }) => mfId,
+      );
+
+    expect(select([eMoney])).toEqual(["e-money"]);
+    expect(select()).toEqual([]);
+  });
+
+  test("全角と半角の違いを無視してルールに一致させる", async () => {
+    const engine = new CategoryDecisionEngine({
+      config: {
+        llm: { enabled: false, maxPerRun: 5, minConfidence: 0.65 },
+        rules: [{ descriptionContains: "QP/テスト", category: "食費", subCategory: "食料品" }],
+      },
+      candidates,
+    });
+
+    const decisions = await engine.decideMany([tx({ description: "ＱＵＩＣＰａｙ利用(QP/ﾃｽﾄ)" })]);
+
+    expect(decisions[0]?.decision.category).toBe("食費");
+  });
+});
+
 describe("CategoryDecisionEngine", () => {
   test("固定ルールがmatchした場合はrule決定を返しLLMを呼ばない", async () => {
     const llmDecider = vi.fn<LLMCategoryDecider>();

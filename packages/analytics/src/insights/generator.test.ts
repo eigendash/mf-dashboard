@@ -145,15 +145,15 @@ describe("generateInsights", () => {
     await generateInsights(mockDb, groupId);
 
     const stage2Args = mockGenerateText.mock.calls[1][0];
-    expect(stage2Args.system).toContain("最初の1文で、その分野で最も重要な結論");
-    expect(stage2Args.system).toContain("見出しやラベルを一切付けず");
-    expect(stage2Args.system).toContain("短い語句＋コロン");
-    expect(stage2Args.system).toContain("網羅性より重要度を優先する");
-    expect(stage2Args.system).toContain("行動を変えるべき場合だけ");
-    expect(stage2Args.system).toContain("重要性の高い事実だけを伝える");
-    expect(stage2Args.system).toContain("推測、一般論、定型的な助言は書かない");
-    expect(stage2Args.system).toContain("大きな変化はない");
-    expect(stage2Args.system).toContain("改善効果の数値を作ること");
+    expect(stage2Args.system).toContain("Write everything in English");
+    expect(stage2Args.system).toContain(
+      "most important conclusion for the area in the first sentence",
+    );
+    expect(stage2Args.system).toContain("no headings or labels");
+    expect(stage2Args.system).toContain("Prefer importance to completeness");
+    expect(stage2Args.system).toContain("only if the reader should act");
+    expect(stage2Args.system).toContain("say there is no major change");
+    expect(stage2Args.system).toContain("Invent anything the memo does not contain");
   });
 
   it("should use JST date context across UTC year boundary", async () => {
@@ -165,11 +165,11 @@ describe("generateInsights", () => {
     await generateInsights(mockDb, groupId);
 
     const stage1Args = mockGenerateText.mock.calls[0][0];
-    expect(stage1Args.prompt).toContain("今日は2026-01-01です");
-    expect(stage1Args.system).toContain("今日は2026-01-01です");
-    expect(stage1Args.system).toContain("当月2026-01");
-    expect(stage1Args.system).toContain("最新の確定月は**2025-12**");
-    expect(stage1Args.system).toContain("2025-12は2025-11比");
+    expect(stage1Args.prompt).toContain("Today is 2026-01-01");
+    expect(stage1Args.system).toContain("Today is 2026-01-01");
+    expect(stage1Args.system).toContain("the current month, 2026-01");
+    expect(stage1Args.system).toContain("The latest complete month is **2025-12**");
+    expect(stage1Args.system).toContain("2025-12 compared with 2025-11");
   });
 
   it("should return structured insights from Stage 2 output", async () => {
@@ -183,12 +183,12 @@ describe("generateInsights", () => {
 
   it("should remove leading labels from every generated insight", async () => {
     const labeledOutput = {
-      summary: "結論：家計は安定しています。要点：支出も横ばいです。補足（例：臨時収入）です。",
-      savingsInsight: "最重要結論：予備資金は十分です。",
-      investmentInsight: "評価: 分散されています。",
-      spendingInsight: "比較事実：支出は前月比で減少しました。",
-      balanceInsight: "収支：黒字を維持しています。",
-      liabilityInsight: "アクション：追加対応は不要です。",
+      summary: "Conclusion: finances are stable. Key point: spending is flat.",
+      savingsInsight: "Key takeaway: reserves are sufficient.",
+      investmentInsight: "Assessment: holdings are diversified.",
+      spendingInsight: "Comparison: spending fell.",
+      balanceInsight: "Balance: still in surplus.",
+      liabilityInsight: "Action: nothing to do.",
     };
     mockGenerateText
       .mockResolvedValueOnce(mockStage1Result("memo"))
@@ -197,20 +197,20 @@ describe("generateInsights", () => {
     const result = await generateInsights(mockDb, groupId);
 
     expect(result).toEqual({
-      summary: "家計は安定しています。支出も横ばいです。補足（例、臨時収入）です。",
-      savingsInsight: "予備資金は十分です。",
-      investmentInsight: "分散されています。",
-      spendingInsight: "支出は前月比で減少しました。",
-      balanceInsight: "黒字を維持しています。",
-      liabilityInsight: "追加対応は不要です。",
+      summary: "Finances are stable. Spending is flat.",
+      savingsInsight: "Reserves are sufficient.",
+      investmentInsight: "Holdings are diversified.",
+      spendingInsight: "Spending fell.",
+      balanceInsight: "Still in surplus.",
+      liabilityInsight: "Nothing to do.",
     });
   });
 
   it("should preserve substantive text surrounding colons", async () => {
     const output = {
       ...validOutput,
-      summary: "1月の収支は収入：50万円、支出：30万円です。",
-      savingsInsight: "総資産に対する現金と投資の比率は2:3です。",
+      summary: "January had two totals: income of ¥500,000 and expenses of ¥300,000.",
+      savingsInsight: "Cash and investments are in a 2:3 ratio.",
     };
     mockGenerateText
       .mockResolvedValueOnce(mockStage1Result("memo"))
@@ -218,14 +218,14 @@ describe("generateInsights", () => {
 
     const result = await generateInsights(mockDb, groupId);
 
-    expect(result.summary).toBe("1月の収支は収入、50万円、支出、30万円です。");
-    expect(result.savingsInsight).toBe("総資産に対する現金と投資の比率は2、3です。");
+    expect(result.summary).toBe(output.summary);
+    expect(result.savingsInsight).toBe(output.savingsInsight);
   });
 
   it("should remove labels after line breaks and indentation", async () => {
     const output = {
       ...validOutput,
-      summary: "結論：家計は安定しています。\n  要点：支出も横ばいです。",
+      summary: "Conclusion: finances are stable.\n  Key point: spending is flat.",
     };
     mockGenerateText
       .mockResolvedValueOnce(mockStage1Result("memo"))
@@ -233,7 +233,7 @@ describe("generateInsights", () => {
 
     const result = await generateInsights(mockDb, groupId);
 
-    expect(result.summary).toBe("家計は安定しています。\n  支出も横ばいです。");
+    expect(result.summary).toBe("Finances are stable.\n  Spending is flat.");
   });
 
   it("should throw when Stage 2 output is null", async () => {

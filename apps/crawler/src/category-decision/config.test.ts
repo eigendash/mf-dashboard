@@ -23,6 +23,18 @@ describe("loadCategoryDecisionConfig", () => {
     expect(result.config).toBeNull();
   });
 
+  test("reclassifyは不正な項目を除いて読み込む", async () => {
+    const configPath = join(tempDir, "category-rules.json");
+    const entry = { category: "現金・カード", subCategory: "電子マネー" };
+    await writeFile(configPath, JSON.stringify({ reclassify: [entry, { category: "食費" }] }));
+    const warn = vi.fn<(...args: unknown[]) => void>();
+
+    const result = await loadCategoryDecisionConfig(configPath, warn);
+
+    expect(result.config?.reclassify).toEqual([entry]);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
   test("設定ファイルが存在する場合はLLM defaultを補完して読み込む", async () => {
     const configPath = join(tempDir, "category-rules.json");
     await writeFile(

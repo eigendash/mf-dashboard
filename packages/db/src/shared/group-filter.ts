@@ -1,6 +1,18 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray, isNull, or } from "drizzle-orm";
 import type { Db } from "../index";
 import { schema } from "../index";
+
+/** 「グループ選択なし」（全データ）のグループID */
+export const GROUP_NONE_ID = "0";
+
+/**
+ * グループの取引を口座で絞り込む条件。
+ * 口座を持たない取引（手入力など）は Money Forward と同じく「グループ選択なし」にのみ含める。
+ */
+export function buildGroupAccountCondition(accountIds: number[], groupId?: string) {
+  const inGroup = inArray(schema.transactions.accountId, accountIds);
+  return groupId === GROUP_NONE_ID ? or(inGroup, isNull(schema.transactions.accountId)) : inGroup;
+}
 
 /** 現在のグループID（isCurrent=true）を取得 */
 export async function getDefaultGroupId(db: Db): Promise<string | null> {

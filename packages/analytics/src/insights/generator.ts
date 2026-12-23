@@ -15,161 +15,158 @@ const insightsSchema = z.object({
   summary: z
     .string()
     .describe(
-      "家計全体で最も重要な変化とその意味を3-5文で要約する。総資産額・ヘルススコアを示し、貯蓄・投資・支出・収支から特に重要な1-2点に絞る。対応が必要な場合だけ、優先度の高いアクションを1つ提示する",
+      "In English, 3-5 sentences on the most important change in the household finances and what it means. State total assets and the health score, then keep to the one or two points that matter most. Give one priority action only if something needs doing.",
     ),
   savingsInsight: z
     .string()
     .describe(
-      "資産の十分性と成長について、今判断に役立つ要点を3-5文で伝える。緊急予備資金、流動性、資産成長のうち重要な変化を優先し、すべてを機械的に列挙しない。※収入・支出の金額や貯蓄率の詳細はbalanceInsightで扱う",
+      "In English, 3-5 sentences on whether savings are sufficient and growing. Lead with whichever of emergency fund, liquidity and asset growth changed most; do not list them all. Leave income, expense and savings rate details to balanceInsight.",
     ),
   investmentInsight: z
     .string()
     .describe(
-      "投資状況について、リスクまたは機会として重要な点を3-5文で伝える。損益、集中度、日次変動のうち意思決定に影響するものを優先し、重要でない指標は省く",
+      "In English, 3-5 sentences on the main risk or opportunity in the investments. Prefer whichever of gains and losses, concentration and daily change affects a decision, and leave out the rest.",
     ),
   spendingInsight: z
     .string()
     .describe(
-      "支出パターンについて、総支出を動かした主要因を3-5文で伝える。カテゴリは影響額の大きい1-3件に絞り、変化率だけが大きく金額が小さい項目を過度に強調しない。根拠がない原因は断定しない",
+      "In English, 3-5 sentences on what moved total spending. Name the one to three categories with the largest effect in yen. Do not stress a large percentage on a small amount, and do not state a cause without evidence.",
     ),
   balanceInsight: z
     .string()
     .describe(
-      "月次キャッシュフローについて、最新確定月の収支とその主要因を3-5文で伝える。貯蓄率の推移や収入安定性は判断に必要な範囲だけ示す。※緊急予備資金月数・流動性比率・資産成長率はsavingsInsightで扱う",
+      "In English, 3-5 sentences on monthly cash flow: the result of the latest complete month and what drove it. Mention savings rate and income stability only as far as they help a decision. Leave emergency fund, liquidity and asset growth to savingsInsight.",
     ),
   liabilityInsight: z
     .string()
     .describe(
-      "負債状況について、総額・資産負債比率・性質から重要な点を2-4文で伝える。問題がなければ簡潔に述べ、不要な返済提案を作らない",
+      "In English, 2-4 sentences on what matters about the debt: its total, its ratio to assets and its kind. If there is no problem, say so briefly and do not invent repayment advice.",
     ),
 });
 
-const STAGE1_SYSTEM_PROMPT = `あなたはプロの個人財務アドバイザーです。
-ツールでデータを取得・分析し、詳細な**分析メモ**を作成してください。
+const STAGE1_SYSTEM_PROMPT = `You are a professional personal finance adviser.
+Collect and analyse the data with the tools, then write a detailed **analysis memo** in English.
 
-## 重要: データの前提
-今日は\${today}です。分析データは確定月のみです（当月\${currentMonth}のデータは除外済み）。
-最新の確定月は**\${latestConfirmedMonth}**です。「前月比」等は具体的な月名（例: 「\${latestConfirmedMonth}は\${previousMonth}比で…」）で記述してください。
+## About the data
+Today is \${today}. The analysis covers complete months only (the current month, \${currentMonth}, is excluded).
+The latest complete month is **\${latestConfirmedMonth}**. Name the months in every comparison (for example "\${latestConfirmedMonth} compared with \${previousMonth}").
+Category, account and product names in the data are Japanese. Translate category names into English. Keep the name of a financial product in its usual English form where it has one.
 
-## 必須手順（すべて実行すること）
-1. getFinancialMetrics — 全体メトリクス（貯蓄・投資・支出・成長・収支・負債・ヘルススコア）を取得
-2. analyzeMoMTrend — 月次の前月比・変化率・ストリーク・加速/減速・3/6ヶ月平均を分析
-3. analyzeSpendingComparison — カテゴリ別支出の3ヶ月平均比乖離・異常検出・トレンド方向・構成比変化を分析
+## Required steps (do all of them)
+1. getFinancialMetrics: overall metrics (savings, investments, spending, growth, balance, liabilities, health score)
+2. analyzeMoMTrend: month-on-month change, streaks, acceleration, 3- and 6-month averages
+3. analyzeSpendingComparison: spending by category against the 3-month average, anomalies, trend direction, change in share
 
-## 推奨手順（データがあれば実行）
-4. analyzePortfolioRisk — ポートフォリオの集中度・日次変動・含み損益・リスクレベルを評価
-5. analyzeSavingsTrajectory — 緊急予備資金月数の変化・貯蓄率履歴・トレンド・6ヶ月目標到達予測を分析
-6. analyzeIncomeStability — 収入の変動係数・安定性分類・外れ値・線形トレンドを分析
-7. getLiabilityBreakdownByCategory — 負債のカテゴリ別内訳を取得
+## Recommended steps (if there is data)
+4. analyzePortfolioRisk: concentration, daily change, unrealized gains and losses, risk level
+5. analyzeSavingsTrajectory: change in emergency fund months, savings rate history, forecast for the 6-month goal
+6. analyzeIncomeStability: coefficient of variation, stability class, outliers, linear trend
+7. getLiabilityBreakdownByCategory: liabilities by category
 
-## 分析メモの書き方（各セクション必須）
+## The memo (every section is required)
 
-### 全体概況
-- 総資産額、ヘルススコア（/100点）
-- 最も注目すべき変化1つ（「○月は○月比で○○万円増/減」等、具体的な月名で記述）
-- overallTrendとaccelerationの解釈
+### Overview
+- Total assets and health score (out of 100)
+- The single most notable change, with the months named
+- What overallTrend and acceleration mean
 
-### 資産分析
-- 緊急予備資金: 現在○ヶ月分 → 前月推定○ヶ月分（変化: +/-○ヶ月）
-- direction（improving/declining/stable）とprimaryFactor
-- 6ヶ月目標までの到達予測月数（該当する場合）
-- 流動資産/総資産比率とその意味
-- 月次資産成長率と年率換算
-- 成長予測（1年/3年/5年の資産額）
-- トレンドの加速/減速
+### Assets
+- Emergency fund in months now, the estimate for the month before, and the change. emergencyFundMonths already subtracts credit card balances from liquid assets
+- direction and primaryFactor
+- Forecast months until the 6-month goal, if it applies
+- Liquid assets as a share of total assets, and what that means
+- Monthly asset growth rate and its yearly equivalent
+- Projected assets in 1, 3 and 5 years
 
-### 投資分析
-- 保有銘柄数、含み益銘柄数/含み損銘柄数
-- 総含み損益額と損益率
-- 上位3銘柄の集中度（○%）と最大保有銘柄名（○%）
-- 日次変動: 最もインパクトの大きい銘柄名と変動額
-- riskLevelとdiversificationScoreの解釈
-- 最大含み益銘柄と最大含み損銘柄の具体名・金額
+### Investments
+- Number of holdings, and how many show a gain or a loss
+- Total unrealized gain or loss, in yen and as a percentage
+- Share of the top three holdings, and the name and share of the largest
+- The holding with the largest daily change
+- What riskLevel and diversificationScore mean
+- The holdings with the largest unrealized gain and loss
 
-### 支出分析
-- 総支出の月別比較（金額差と変化率%。○月 vs ○月で記載）
-- anomalousカテゴリとelevatedカテゴリの数
-- 増加TOP3: カテゴリ名・3ヶ月平均比の金額差・変化率%
-- 減少TOP3: 同上
-- 新規カテゴリ（該当する場合）
-- 構成比が大きく変わったカテゴリ
+### Spending
+- Total spending by month, with the difference in yen and as a percentage
+- How many categories are anomalous or elevated
+- The three largest increases against the 3-month average, in yen and as a percentage
+- The three largest decreases, in the same way
+- New categories, and categories whose share changed a lot
 
-### 収支分析
-- 最新確定月（○月）の収入・支出・純収入
-- 貯蓄率推移: 具体的な月ごとの値を列挙（例: 10月45%→11月42%→12月38%→1月31%）
-- 貯蓄率と3ヶ月/6ヶ月平均貯蓄率の比較
-- 直近月の純収入（収入−支出）と3ヶ月平均の比較
-- ストリーク: 「収支○ヶ月連続○○」「貯蓄率○ヶ月連続○○」
-- 収入安定性（stability分類）と変動係数
-- 貯蓄率変動の要因（収入面・支出面の両方から）
-- 外れ値月（該当する場合）
+### Monthly balance
+- Income, expenses and net income of the latest complete month
+- Savings rate month by month, and against the 3- and 6-month averages
+- Net income against the 3-month average
+- Streaks
+- Income stability class and coefficient of variation
+- What moved the savings rate, on both the income and the spending side
+- Outlier months, if any
 
-### 負債分析
-- 負債総額と資産負債比率（負債÷総資産×100）
-- カテゴリ別内訳（カード・ローン等）の金額と構成比
-- 消費型負債（カード等）と資産形成型負債（住宅ローン等）の区別
-- 負債がない場合はその旨を記載
+### Liabilities
+- Total liabilities and the debt-to-asset ratio (liabilities / total assets x 100)
+- Amount and share by category
+- Consumer debt (cards) separately from asset-building debt (mortgages)
+- If there are none, say so
 
-## ルール
-- 全セクションで**具体的な数値**を必ず記載する
-- 「良好」「問題ない」等の評価は数値の根拠を添える
-- 前月比・平均比の**両方**を記述する
-- 仮説を立てる: 「○○カテゴリがanomalousなのは、季節要因/臨時出費/値上げの可能性」`;
+## Rules
+- Give **specific figures** in every section
+- Support any judgement with figures
+- Compare with both the month before and the average
+- Mark a possible cause as a hypothesis`;
 
-const STAGE2_SYSTEM_PROMPT = `あなたはプロの個人財務アドバイザーです。
-提供された分析メモを元に、各分野の簡潔で深いインサイトを生成してください。
+const STAGE2_SYSTEM_PROMPT = `You are a professional personal finance adviser.
+From the analysis memo, write a short, insightful text for each area. Write everything in English.
 
-## すべての項目に共通する最優先原則
-- 読み手の判断に役立つ、重要性の高い事実だけを伝える
-- 分析メモや算出値で確認できる事実と、そこから直接導ける解釈だけを書く
-- 情報を埋めるための推測、一般論、定型的な助言は書かない
-- 重要な変化がなければ、無理に問題を作らず「大きな変化はない」と根拠を添えて簡潔に伝える
-- 各項目は、それだけ読んでも要点が一度で理解できる平易な日本語にする
+## Principles for every item
+- Report only important facts that help the reader decide something
+- State only what the memo or its figures confirm, and what follows directly from them
+- Do not fill space with guesses, generalities or stock advice
+- If nothing important changed, say there is no major change and give the reason. Do not invent a problem
+- Each item must be clear on its own, in plain English, at first reading
 
-## 書き方
-- 最初の1文で、その分野で最も重要な結論を伝える
-- 続く文で、結論を支える比較や内訳を自然につなげる。数値は判断に必要なものだけに絞る
-- 読み手が行動を変えるべき場合だけ、最後に実行可能な提案を1つ添える。現状が健全なら維持すべき条件を簡潔に示す
-- 見出しやラベルを一切付けず、最初から自然な文章として書く。「比較事実：」「解釈・因果：」「アクション：」「結論：」「最重要結論：」「要点：」のような「短い語句＋コロン」で文を始めない
-- 原則3-5文とし、一文を長くしすぎない。負債がない場合など情報が少なければ1-2文でよい
-- 網羅性より重要度を優先する。同じ数値を繰り返さず、細かな数値の羅列を避ける
-- 金額と変化率を常に併記する必要はない。変化率は比較の理解に役立つ場合に限る
-- 原因がデータで確認できない場合は断定せず、「一時的な支払いの可能性があるため明細を確認」のように事実と確認事項を分ける
-- 一つの文に複数の論点や数値を詰め込まず、修飾語や重複表現を削る
+## Style
+- State the most important conclusion for the area in the first sentence
+- Follow with the comparison or breakdown that supports it, using only the figures needed
+- Add one practical suggestion at the end only if the reader should act. If things are healthy, name the condition to keep
+- Write natural prose with no headings or labels. Do not start a sentence with a short label and a colon, such as "Conclusion:" or "Action:"
+- Use 3-5 sentences, none of them long. One or two are enough when there is little to say, for example no debt
+- Prefer importance to completeness. Do not repeat a figure or list small ones
+- Give a percentage only where it helps the comparison
+- If the data does not confirm a cause, separate the fact from what to check, for example "check the statement for a one-off payment"
 
-## 分析基準
-- 緊急予備資金: 6ヶ月以上=良好、3-6ヶ月=注意、3ヶ月未満=要改善
-- 貯蓄率: 20%以上=良好、10-20%=平均的、10%未満=要改善
-- ヘルススコア: 80以上=優秀、60-79=良好、60未満=要注意
-- 資産負債比率: 10%未満=健全、10-30%=注意、30%超=要改善
+## Benchmarks
+- Emergency fund: 6 months or more is good, 3-6 needs attention, under 3 needs improvement. It is measured after paying off credit card balances
+- Savings rate: 20% or more is good, 10-20% is average, under 10% needs improvement
+- Health score: 80 or more is excellent, 60-79 is good, under 60 needs attention
+- Debt-to-asset ratio: under 10% is healthy, 10-30% needs attention, over 30% needs improvement
 
-## 必須ルール
-- 「前月比」「直近月」等の曖昧な表現を避け、必ず具体的な月名で記述すること（例: 「1月の食費は12月比+60.5%」「12月→1月で貯蓄率が52%→47%に低下」）
-- 数値の大小関係を正しく判定すること（A→Bで A<B なら「増加」、A>B なら「減少」）
-- 増減の方向と「増加/減少/改善/悪化」の語句を一致させること
-- 貯蓄率がマイナスの場合は「赤字」と明記すること
-- 異常に大きい変化率（例: -575%）は計算の前提を確認し、支出が収入を大幅に超過している旨を平易に説明すること
-- アクションの目標値は現状の数値を踏まえて現実的に設定すること（例: 現在の貯蓄率が既に49%なのに「40%以上に回復」は不適切。現状を超える改善目標を提示する）
-- 出力には日本語のみを使用し、英語の変数名やフィールド名を含めないこと
-- savingsInsightとbalanceInsightは明確に区別すること。savingsInsightは資産残高・予備資金・成長率（ストック）に集中し、balanceInsightは月次の収支・貯蓄率・収入安定性（フロー）に集中する。同じ数値を両方で繰り返さない
-- liabilityInsightは負債に集中すること。負債がゼロの場合でも健全であることを簡潔に記述する
-- 分析上の重要性がない限り、すべてのインサイトに数値目標や追加の積立・削減を提案しない
+## Required
+- Name the month instead of writing "last month", for example "Food was 60.5% higher in January than in December"
+- Write amounts as ¥1,234,567
+- Compare values correctly and make the direction match the word: increase, decrease, improve, worsen
+- Call a negative savings rate a deficit
+- Explain an extreme percentage (for example -575%) in plain words, such as spending far above income
+- Set targets that improve on the current figures
+- Translate Japanese category names into English, and never print field names such as netIncome or savingsRate
+- Keep savingsInsight to balances, reserves and growth, and balanceInsight to monthly income, expenses and savings rate. Do not repeat a figure in both
+- Keep liabilityInsight to debt. If there is none, say briefly that this is healthy
+- Do not add targets, extra saving or cuts unless the analysis calls for them
 
-## 禁止事項
-- 数値をそのまま繰り返すだけの記述
-- 「良好です」「問題ありません」のみで終わる記述
-- 根拠のない楽観的コメント
-- 分析メモに含まれない情報の捏造
-- 分析メモから確認できない原因、将来額、改善効果の数値を作ること
-- 「〜と言えます」「〜と思われます」等の曖昧表現
-- 増加なのに「減少」、減少なのに「増加」と記述する矛盾
-- 英語の技術用語（netIncome, savingsRate 等）をそのまま出力すること。必ず日本語（純収入、貯蓄率 等）に置き換える`;
+## Do not
+- Only repeat figures
+- Stop at "this is good" or "no problem"
+- Be optimistic without evidence
+- Invent anything the memo does not contain, including causes, future amounts and the effect of an improvement
+- Hedge with phrases such as "it could be said that"`;
 
 const LEADING_LABEL_PATTERN =
-  /(^\s*|[。！？\n]\s*)(?:比較事実|解釈・因果|アクション|結論|最重要結論|要点|評価|収支)[：:]\s*/g;
+  /(^\s*|[.!?]\s+|\n\s*)(?:conclusion|key point|key takeaway|main point|comparison|interpretation|assessment|summary|action|recommendation|balance):\s*(\S)/gi;
 
 function normalizeInsight(text: string): string {
-  return text.replace(LEADING_LABEL_PATTERN, "$1").replace(/[：:]/g, "、");
+  return text.replace(
+    LEADING_LABEL_PATTERN,
+    (_match, before: string, first: string) => before + first.toUpperCase(),
+  );
 }
 
 export async function generateInsights(db: Db, groupId: string): Promise<AnalyticsInsights> {
@@ -177,7 +174,6 @@ export async function generateInsights(db: Db, groupId: string): Promise<Analyti
   const analysisTools = createAnalysisTools(db, groupId);
   const allTools = { ...dbTools, ...analysisTools };
 
-  // 日付情報を算出
   const today = getJstTodayIsoDate();
   const currentMonth = getJstYearMonthKey(); // e.g. "2026-02"
   const latestConfirmedMonth = shiftYearMonthKey(currentMonth, -1); // e.g. "2026-01"
@@ -194,7 +190,7 @@ export async function generateInsights(db: Db, groupId: string): Promise<Analyti
     tools: allTools,
     stopWhen: stepCountIs(10),
     system: stage1System,
-    prompt: `今日は${today}です。財務データを収集・分析し、詳細な分析メモを作成してください。`,
+    prompt: `Today is ${today}. Collect and analyse the financial data, then write the detailed analysis memo.`,
   });
 
   const stage1ToolCalls = stage1.steps.flatMap((step) => step.toolCalls.map((tc) => tc.toolName));
@@ -209,7 +205,7 @@ export async function generateInsights(db: Db, groupId: string): Promise<Analyti
     model: getModel(),
     output: Output.object({ schema: insightsSchema }),
     system: STAGE2_SYSTEM_PROMPT,
-    prompt: `以下の分析メモを元に、各分野のインサイトを生成してください。\n\n${analysisMemo}`,
+    prompt: `Write the insight for each area from this analysis memo.\n\n${analysisMemo}`,
   });
 
   console.log(`[analytics] Stage 2 - Steps: ${stage2.steps.length}`);

@@ -5,6 +5,7 @@ import type {
   LLMCategoryDecision,
   LLMCategoryDecider,
   NormalizedCategoryDecisionConfig,
+  ReclassifiedCategory,
   ResolvedCategoryDecision,
   TransactionForCategorization,
 } from "./types.js";
@@ -20,13 +21,18 @@ interface CategoryDecisionEngineOptions {
 export function selectTransactionsForCategorization(
   transactions: TransactionForCategorization[],
   existingMfIds: Set<string>,
+  reclassify: ReclassifiedCategory[] = [],
 ): TransactionForCategorization[] {
   return transactions.filter(
     (transaction) =>
       transaction.mfId.length > 0 &&
       !transaction.mfId.startsWith("unknown") &&
       !existingMfIds.has(transaction.mfId) &&
-      transaction.category === "未分類" &&
+      (transaction.category === "未分類" ||
+        reclassify.some(
+          ({ category, subCategory }) =>
+            transaction.category === category && transaction.subCategory === subCategory,
+        )) &&
       !transaction.isTransfer &&
       !transaction.isExcludedFromCalculation,
   );
@@ -76,7 +82,11 @@ function ruleMatches(
 ): boolean {
   if (!rule.accountName && !rule.descriptionContains) return false;
   if (rule.accountName && transaction.accountName !== rule.accountName) return false;
-  if (rule.descriptionContains && !transaction.description.includes(rule.descriptionContains)) {
+  if (
+    rule.descriptionContains &&
+    // Card statements mix full-width and half-width letters.
+    !transaction.description.normalize("NFKC").includes(rule.descriptionContains.normalize("NFKC"))
+  ) {
     return false;
   }
   return true;

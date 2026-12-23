@@ -201,14 +201,33 @@ function countUniqueMonths(dates: string[]): number {
   return months.size;
 }
 
+const CARD_LIABILITY = /カード/;
+
+/** Months of expenses covered by liquid assets once card balances, due within weeks, are paid. */
+export function calculateEmergencyFundMonths(
+  liquidAssets: number,
+  liabilities: ReadonlyArray<{ category: string; amount: number }>,
+  monthlyExpenseAvg: number,
+): number {
+  if (monthlyExpenseAvg <= 0) return 0;
+  const cardBalance = liabilities
+    .filter(({ category }) => CARD_LIABILITY.test(category) && !category.includes("ローン"))
+    .reduce((sum, { amount }) => sum + amount, 0);
+  const available = Math.max(0, liquidAssets - cardBalance);
+  return Math.round((available / monthlyExpenseAvg) * 10) / 10;
+}
+
 function calculateSavings(data: CollectedData): AnalyticsMetrics["savings"] {
-  const { totalAssets, liquidAssets, transactions } = data;
+  const { totalAssets, liquidAssets, liabilities, transactions } = data;
   const expenses = transactions.filter((t) => t.type === "expense");
   const totalExpenses = expenses.reduce((sum, t) => sum + t.amount, 0);
   const monthsCount = countUniqueMonths(expenses.map((t) => t.date));
   const monthlyExpenseAvg = monthsCount > 0 ? Math.round(totalExpenses / monthsCount) : 0;
-  const emergencyFundMonths =
-    monthlyExpenseAvg > 0 ? Math.round((liquidAssets / monthlyExpenseAvg) * 10) / 10 : 0;
+  const emergencyFundMonths = calculateEmergencyFundMonths(
+    liquidAssets,
+    liabilities,
+    monthlyExpenseAvg,
+  );
   return { totalAssets, liquidAssets, monthlyExpenseAvg, emergencyFundMonths };
 }
 

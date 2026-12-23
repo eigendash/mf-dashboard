@@ -1,3 +1,6 @@
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { createInterface } from "node:readline/promises";
 import { mfUrls } from "@mf-dashboard/meta/urls";
 import type { BrowserContext, Page } from "playwright";
 import { log, debug } from "../logger.js";
@@ -21,10 +24,72 @@ const SELECTORS = {
   mfidPassword: 'input[name="mfid_user[password]"]',
   mfidSubmit: "#submitto",
   mfidOtpInput: 'input[autocomplete="one-time-code"], input[name*="otp"], input[name*="code"]',
+  mfidEmailOtpInput:
+    'input[inputmode="numeric"], input[type="tel"], input[autocomplete="one-time-code"], input[name*="otp"], input[name*="code"], input[type="text"]',
   mfidOtpSubmit: '#submitto, button:text-is("認証する"), button:text-is("Verify")',
   mePassword: 'input[type="password"]',
   meSignIn: 'button:has-text("Sign in")',
 };
+
+let traceStep = 0;
+
+/**
+ * Opt-in diagnostics (LOGIN_TRACE=true): screenshot + URL after each login step into ./debug.
+ * Password inputs are masked by the browser; screenshots still show the email and page content,
+ * so keep the debug directory private and delete it afterwards.
+ */
+async function trace(page: Page, name: string): Promise<void> {
+  if (process.env.LOGIN_TRACE !== "true") return;
+  try {
+    const dir = path.resolve("debug");
+    await mkdir(dir, { recursive: true });
+    traceStep += 1;
+    const file = path.join(dir, `login-${String(traceStep).padStart(2, "0")}-${name}.png`);
+    await page.screenshot({ path: file, fullPage: true });
+    debug(`[trace] ${name}: ${page.url().split("?")[0]}`);
+  } catch (err) {
+    debug(`[trace] ${name} failed:`, err);
+  }
+}
+
+/**
+ * Money Forward ID "additional verification": on a new/unfamiliar device it emails a 6-digit code
+ * (page /email_otp). It cannot be automated safely, so it is a one-time interactive approval:
+ * run the crawler in a terminal, type the emailed code, and the approved session is saved
+ * (auth state) and reused by later non-interactive runs.
+ */
+export async function handleEmailOtp(page: Page): Promise<void> {
+  if (!process.stdin.isTTY) {
+    throw new Error(
+      "Money Forward sent an email verification code (new-device check). " +
+        "Run scripts/lan-mf-login.sh once in a terminal to approve this browser; the session is then reused.",
+    );
+  }
+
+  await trace(page, "email-otp-page");
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  let code: string;
+  try {
+    code = (await rl.question("Enter the 6-digit code Money Forward emailed you: ")).trim();
+  } finally {
+    rl.close();
+  }
+  if (!/^\d{6}$/.test(code)) throw new Error("Expected a 6-digit verification code");
+
+  const input = page.locator(SELECTORS.mfidEmailOtpInput).first();
+  await input.waitFor({ state: "visible", timeout: TIMEOUTS.medium });
+  await input.fill(code);
+  await page.locator(SELECTORS.mfidOtpSubmit).first().click();
+
+  try {
+    await page.waitForURL((url) => !url.pathname.includes("/email_otp"), {
+      timeout: TIMEOUTS.login,
+    });
+  } catch {
+    throw new Error("Login failed: Money Forward did not accept the verification code");
+  }
+  await trace(page, "after-email-otp");
+}
 
 function isLoggedInUrl(url: string): boolean {
   try {
@@ -124,6 +189,8 @@ export async function loginWithAuthState(page: Page, context: BrowserContext): P
     const valid = await isSessionValid(page);
     if (valid) {
       debug("Using existing session from auth state");
+      // Persist cookies Money Forward refreshed during the validity check, so the session keeps sliding forward.
+      await saveAuthState(context);
       return;
     }
 
@@ -146,16 +213,20 @@ export async function login(page: Page): Promise<void> {
   await page.goto(mfUrls.auth.signIn, {
     waitUntil: "domcontentloaded",
   });
+  await trace(page, "01-login-page");
 
   // Enter email
   debug("Entering email...");
   const emailInput = page.locator(SELECTORS.mfidEmail);
   await emailInput.waitFor({ state: "visible", timeout: TIMEOUTS.medium });
   await emailInput.fill(username);
+  await trace(page, "email-filled");
 
   // Click sign in button
   debug("Clicking Sign in button...");
   await page.locator(SELECTORS.mfidSubmit).click();
+  await page.waitForTimeout(1500);
+  await trace(page, "after-email-submit");
 
   // Wait for password field
   debug("Waiting for password page...");
@@ -165,8 +236,28 @@ export async function login(page: Page): Promise<void> {
   // Enter password
   debug("Entering password...");
   await passwordInput.fill(password);
+  await trace(page, "password-filled");
   debug("Clicking Sign in button...");
   await page.locator(SELECTORS.mfidSubmit).click();
+  await page.waitForTimeout(2500);
+  await trace(page, "after-password-submit");
+
+  // Wait until the password submission has actually navigated away from the password page.
+  // Without this, the broad moneyforward.com URL wait below matches immediately (we are still on
+  // id.moneyforward.com/sign_in/password) and the next goto() cancels the in-flight login.
+  try {
+    await page.waitForURL((url) => !url.toString().startsWith(mfUrls.auth.password), {
+      timeout: TIMEOUTS.login,
+    });
+  } catch {
+    throw new Error(
+      "Login failed: Money Forward did not accept the password (still on the password page)",
+    );
+  }
+
+  if (new URL(page.url()).pathname.includes("/email_otp")) {
+    await handleEmailOtp(page);
+  }
 
   // Check if OTP is required
   await maybeHandleOtp(page, {
@@ -174,6 +265,8 @@ export async function login(page: Page): Promise<void> {
     submitSelector: SELECTORS.mfidOtpSubmit,
     label: "MFID",
   });
+
+  await trace(page, "after-otp-check");
 
   // Wait for redirect after login
   debug("Waiting for login to complete...");
@@ -188,6 +281,7 @@ export async function login(page: Page): Promise<void> {
 
   // Wait a bit for redirect to start
   await waitForUrlChange(page);
+  await trace(page, "after-me-signin-goto");
 
   // If we're still on the ME domain, we might be logged in or need more time
   let currentUrl = page.url();
@@ -254,6 +348,7 @@ export async function login(page: Page): Promise<void> {
   // publicly accessible and therefore cannot be used as proof of login.
   await navigateToAccountsPage(page);
   await waitForUrlChange(page);
+  await trace(page, "after-accounts-page");
 
   if (!isLoggedInUrl(page.url())) {
     throw new Error("Login failed: browser did not reach Money Forward ME");

@@ -5,12 +5,19 @@ export interface CategoryRuleConfig {
   subCategory: string;
 }
 
+/** A category Money Forward uses when it could not tell the merchant, for example 電子マネー. */
+export interface ReclassifiedCategory {
+  category: string;
+  subCategory: string;
+}
+
 export interface CategoryDecisionConfig {
   llm?: {
     enabled?: boolean;
     maxPerRun?: number;
     minConfidence?: number;
   };
+  reclassify?: ReclassifiedCategory[];
   rules?: CategoryRuleConfig[];
 }
 
@@ -20,6 +27,8 @@ export interface NormalizedCategoryDecisionConfig {
     maxPerRun: number;
     minConfidence: number;
   };
+  /** Treated like 未分類. Empty unless set in the file. */
+  reclassify?: ReclassifiedCategory[];
   rules: CategoryRuleConfig[];
 }
 

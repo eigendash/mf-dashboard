@@ -592,6 +592,28 @@ describe("executeReadOnlyQuery", () => {
     ).resolves.toMatchObject({ rows: [], rowCount: 0 });
   });
 
+  it("口座を持たない取引はglobal groupにのみ含める", async () => {
+    const now = new Date().toISOString();
+    await db.insert(schema.transactions).values({
+      mfId: "manual-entry",
+      date: "2026-07-13",
+      accountId: null,
+      description: "Manual entry",
+      amount: 500,
+      type: "expense",
+      createdAt: now,
+      updatedAt: now,
+    });
+    const sql = "SELECT description FROM transactions WHERE description = 'Manual entry'";
+
+    await expect(executeReadOnlyQuery(db, sql, "0", databasePath)).resolves.toMatchObject({
+      rowCount: 1,
+    });
+    await expect(executeReadOnlyQuery(db, sql, "group-a", databasePath)).resolves.toMatchObject({
+      rowCount: 0,
+    });
+  });
+
   it("global groupではfallback accountの未照合holdingを保持する", async () => {
     const now = new Date().toISOString();
     const fallbackAccount = await db

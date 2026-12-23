@@ -35,22 +35,25 @@ function toTransactionForCategorization(item: CashFlowItem): TransactionForCateg
 function toCategorizationTargets(
   items: CashFlowItem[],
   existingMfIds: Set<string>,
+  reclassify: NormalizedCategoryDecisionConfig["reclassify"],
 ): TransactionForCategorization[] {
   return selectTransactionsForCategorization(
     items
       .map(toTransactionForCategorization)
       .filter((item): item is TransactionForCategorization => item !== null),
     existingMfIds,
+    reclassify,
   );
 }
 
 async function findCategorizationTargets(
   db: Db,
   cashFlow: CashFlowSummary,
+  reclassify: NormalizedCategoryDecisionConfig["reclassify"],
 ): Promise<TransactionForCategorization[]> {
   const mfIds = cashFlow.items.map((item) => item.mfId);
   const existingMfIds = await findExistingTransactionMfIds(db, mfIds);
-  return toCategorizationTargets(cashFlow.items, existingMfIds);
+  return toCategorizationTargets(cashFlow.items, existingMfIds, reclassify);
 }
 
 function applyDecisionsToCashFlow(
@@ -94,7 +97,7 @@ export async function categorizeCashFlowMonth(options: {
   const { page, db, cashFlow, config, usage } = options;
 
   try {
-    const targets = await findCategorizationTargets(db, cashFlow);
+    const targets = await findCategorizationTargets(db, cashFlow, config.reclassify);
     if (targets.length === 0) return cashFlow;
 
     const candidates = await scrapeCategoryCandidates(page);

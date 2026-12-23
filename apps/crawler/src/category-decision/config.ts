@@ -4,6 +4,7 @@ import path from "node:path";
 import type {
   CategoryDecisionConfig,
   CategoryRuleConfig,
+  ReclassifiedCategory,
   NormalizedCategoryDecisionConfig,
 } from "./types.js";
 
@@ -60,6 +61,20 @@ function parseRules(value: unknown, warn: (...args: unknown[]) => void): Categor
   return rules;
 }
 
+function parseReclassify(
+  value: unknown,
+  warn: (...args: unknown[]) => void,
+): ReclassifiedCategory[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const category = isRecord(item) ? parseOptionalNonEmptyString(item.category) : undefined;
+    const subCategory = isRecord(item) ? parseOptionalNonEmptyString(item.subCategory) : undefined;
+    if (category && subCategory) return [{ category, subCategory }];
+    warn("Invalid reclassify entry ignored: category and subCategory must be non-empty strings");
+    return [];
+  });
+}
+
 function positiveNumberOrDefault(value: unknown, defaultValue: number): number {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : defaultValue;
 }
@@ -74,7 +89,9 @@ function normalizeCategoryDecisionConfig(
   rawConfig: CategoryDecisionConfig,
   warn: (...args: unknown[]) => void,
 ): NormalizedCategoryDecisionConfig {
+  const reclassify = parseReclassify(rawConfig.reclassify, warn);
   return {
+    ...(reclassify.length > 0 ? { reclassify } : {}),
     llm: {
       enabled: rawConfig.llm?.enabled === true,
       maxPerRun: positiveNumberOrDefault(rawConfig.llm?.maxPerRun, DEFAULT_MAX_PER_RUN),

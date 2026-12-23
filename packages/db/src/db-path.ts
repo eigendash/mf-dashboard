@@ -2,22 +2,18 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export function getDbPath(): string {
-  if (process.env.DB_PATH) {
-    return process.env.DB_PATH;
-  }
-
+export function getDataDir(): string {
   const cwdDataDir = join(process.cwd(), "data");
-  if (existsSync(cwdDataDir)) {
-    return join(cwdDataDir, "moneyforward.db");
-  }
+  if (existsSync(cwdDataDir)) return cwdDataDir;
 
   const rootDataDir = join(process.cwd(), "..", "..", "data");
-  if (existsSync(rootDataDir)) {
-    return join(rootDataDir, "moneyforward.db");
-  }
+  if (existsSync(rootDataDir)) return rootDataDir;
 
-  return join(cwdDataDir, "moneyforward.db");
+  return cwdDataDir;
+}
+
+export function getDbPath(): string {
+  return process.env.DB_PATH || join(getDataDir(), "moneyforward.db");
 }
 
 export function getDbUrl(): string {

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { createClient, type Client } from "@1password/sdk";
 import { debug, error } from "../logger.js";
 
@@ -33,7 +35,33 @@ async function getOpClient(): Promise<Client> {
   return _opClient;
 }
 
+/**
+ * File-based credentials (Docker/Kubernetes secrets).
+ * When MF_SECRETS_DIR is set, the username and password are read from
+ * `<dir>/mf_username` and `<dir>/mf_password` instead of 1Password.
+ * Values never pass through environment variables or logs.
+ */
+function getSecretsDir(): string | null {
+  return process.env.MF_SECRETS_DIR?.trim() || null;
+}
+
+async function readSecretFile(dir: string, name: string): Promise<string> {
+  const value = (await readFile(join(dir, name), "utf8")).replace(/\r?\n$/, "");
+  if (!value) throw new Error(`Secret file ${name} is empty`);
+  return value;
+}
+
 export async function getCredentials(): Promise<Credentials> {
+  const secretsDir = getSecretsDir();
+  if (secretsDir) {
+    debug("Reading credentials from secret files...");
+    const [username, password] = await Promise.all([
+      readSecretFile(secretsDir, "mf_username"),
+      readSecretFile(secretsDir, "mf_password"),
+    ]);
+    return { username, password };
+  }
+
   const vault = process.env.OP_VAULT || "";
   const item = process.env.OP_ITEM || "";
 
@@ -53,6 +81,13 @@ export async function getCredentials(): Promise<Credentials> {
 }
 
 export async function getOTP(): Promise<string> {
+  if (getSecretsDir()) {
+    throw new Error(
+      "Money Forward asked for a one-time password, but file-based credentials have no TOTP source. " +
+        "Use 1Password (OP_* variables) or turn off two-step verification.",
+    );
+  }
+
   const vault = process.env.OP_VAULT || "";
   const item = process.env.OP_ITEM || "";
   const totpField = process.env.OP_TOTP_FIELD || "";
