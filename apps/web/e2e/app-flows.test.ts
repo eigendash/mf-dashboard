@@ -217,6 +217,19 @@ test.describe("App flows", () => {
     await expectLocation(page, "/cf/2025-12");
   });
 
+  test("moves between months on the savings page", async ({ page }) => {
+    await page.goto("/savings");
+    await expectHeading(page, /^Savings - /);
+    await expect(page.getByRole("list", { name: "Goals" })).toContainText("Emergency fund");
+    await expect(page.getByText("In the bank now")).toBeVisible();
+    await page.getByRole("link", { name: "Next month" }).click();
+    await expect(page).toHaveURL(/\/savings\/\d{4}-\d{2}\/$/);
+    await expectHeading(page, /^Savings - /);
+
+    const missing = await page.goto("/savings/1990-01");
+    expect(missing?.status()).toBe(404);
+  });
+
   test("opens the transactions behind a budget line", async ({ page }) => {
     await page.goto("/budget/2025-12");
     await expectHeading(page, "Budget - Dec 2025");

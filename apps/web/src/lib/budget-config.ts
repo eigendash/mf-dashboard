@@ -1,4 +1,4 @@
-import { readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { getDbPath } from "@mf-dashboard/db/db-path";
 import {
@@ -9,6 +9,7 @@ import {
   type BudgetRule,
   type PreviousLimit,
 } from "./budget";
+import { writeJsonFile } from "./json-file";
 
 function line(
   id: string,
@@ -147,13 +148,6 @@ export async function loadBudget(path: string = getBudgetPath()): Promise<Loaded
   return { source: "invalid", config: null };
 }
 
-/** Writes next to the target and renames, so a reader never sees half a file. */
 export async function saveBudget(config: BudgetConfig, path: string = getBudgetPath()) {
-  const temporary = `${path}.${process.pid}.${Date.now()}.tmp`;
-  try {
-    await writeFile(temporary, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
-    await rename(temporary, path);
-  } finally {
-    await rm(temporary, { force: true });
-  }
+  await writeJsonFile(path, config);
 }

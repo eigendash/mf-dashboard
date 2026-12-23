@@ -7,6 +7,7 @@ import {
   Target,
   Landmark,
   Calculator,
+  HandCoins,
   Lightbulb,
   X,
 } from "lucide-react";
@@ -45,6 +46,11 @@ const navItems: NavItem[] = [
     title: "Budget",
     path: "budget",
     icon: Target,
+  },
+  {
+    title: "Savings",
+    path: "savings",
+    icon: HandCoins,
   },
   {
     title: "Assets",

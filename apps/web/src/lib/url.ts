@@ -1,4 +1,4 @@
-const KNOWN_PATHS = ["cf", "budget", "bs", "accounts", "simulator", "insights"] as const;
+const KNOWN_PATHS = ["cf", "budget", "savings", "bs", "accounts", "simulator", "insights"] as const;
 export type KnownPath = (typeof KNOWN_PATHS)[number];
 
 function isKnownPath(path: string): path is KnownPath {

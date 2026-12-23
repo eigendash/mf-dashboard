@@ -25,6 +25,7 @@ export const pages = [
     path: "/budget/category/groceries/2025",
     heading: "Groceries - 2025",
   },
+  { name: "Savings", path: "/savings", heading: /^Savings - / },
   { name: "Simulator", path: "/simulator", heading: "Simulator" },
   { name: "Insights", path: "/insights", heading: "Financial Insights" },
   {
@@ -49,6 +50,7 @@ export const pages = [
     path: "/demo_group_001/cf/2025-12",
     heading: "Cash Flow - Dec 2025",
   },
+  { name: "Group savings", path: "/demo_group_001/savings", heading: /^Savings - / },
   {
     name: "Group insights",
     path: "/demo_group_001/insights",
